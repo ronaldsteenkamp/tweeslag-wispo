@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { PANORAMA as P } from '../lib/bergen-bijgestuurd'
 import { isDruk } from '../lib/druk'
+import { isTestmodus } from '../lib/nu'
 import { lees, schrijf } from '../lib/opslag'
 import '../styles/update.css'
 
@@ -70,6 +71,12 @@ export function UpdateMelding() {
   } = useRegisterSW({
     onRegisteredSW(_url, registratie) {
       if (!registratie) return
+      // Testmodus: meteen en elke minuut kijken, zodat je na een wijziging de nieuwe versie ziet
+      if (isTestmodus()) {
+        registratie.update().catch(() => {})
+        window.setInterval(() => document.visibilityState === 'visible' && registratie.update().catch(() => {}), 60_000)
+        document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && registratie.update().catch(() => {}))
+      }
       // Elk uur kijken of er een nieuwe versie van de app is
       window.setInterval(() => {
         if (navigator.onLine) registratie.update().catch(() => {})
@@ -147,7 +154,16 @@ export function UpdateMelding() {
     reserve.current = window.setTimeout(() => window.location.reload(), 6000)
   }
 
-  if (nieuweVersie && (mag || stand === 'bezig') && stand !== 'weg') {
+  // Testmodus: niet vragen, meteen de nieuwe versie laden
+  const testVernieuw = useRef(false)
+  useEffect(() => {
+    if (!nieuweVersie || !isTestmodus() || testVernieuw.current) return
+    testVernieuw.current = true
+    vernieuw()
+    // vernieuw verandert bij elke render; één keer is genoeg
+  }, [nieuweVersie])
+
+  if (nieuweVersie &&(mag || stand === 'bezig') && stand !== 'weg') {
     if (stand === 'klein')
       return (
         <div className="vm-plek" role="status">

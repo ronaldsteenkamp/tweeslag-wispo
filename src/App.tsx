@@ -1,14 +1,15 @@
-import { lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Fragment, lazy, startTransition, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { BadgeMelding } from './components/Badges'
 import { ProfielVenster } from './components/Profiel'
 import { TabBalk } from './components/TabBalk'
 import { UpdateMelding } from './components/UpdateMelding'
+import { TestPaneel } from './components/TestPaneel'
 import { Welkom } from './components/Welkom'
 import { config } from './config'
 import { haalAllesVooraf } from './lib/data'
 import { reisFase, tabsVoor, type Tab } from './lib/navigatie'
 import { verwerkKopSchakelaar } from './lib/nieuweKoppen'
-import { useNu } from './lib/nu'
+import { isTestmodus, useNu, useTestVersie } from './lib/nu'
 import { lees, schrijfEnMeld, useOpgeslagen } from './lib/opslag'
 import { useSchermWakker } from './lib/wakker'
 import { useZuinig } from './lib/zuinig'
@@ -86,6 +87,8 @@ function tabUitAdres(tabs: Tab[]): Scherm {
 export default function App() {
   // De middelste tab schuift mee met de reis (Paklijst → Kaart → Clubblad); eens per minuut kijken
   const fase = reisFase(useNu(60_000))
+  // Testmodus (lib/nu.ts): bij een andere app-tijd of testdata alle schermen opnieuw opbouwen
+  const testVersie = useTestVersie()
   const tabInfo = useMemo(() => tabsVoor(fase), [fase])
   const TABS = useMemo(() => tabInfo.map((t) => t.id), [tabInfo])
 
@@ -315,7 +318,9 @@ export default function App() {
               className={`inhoud inhoud--${b.id}${extraKlasse(b.id)} huidig`}
               ref={(el) => el?.removeAttribute('inert')}
             >
-              <Suspense fallback={<div className="scherm" />}>{scherm(b.id)}</Suspense>
+              <Suspense fallback={<div className="scherm" />}>
+                <Fragment key={testVersie}>{scherm(b.id)}</Fragment>
+              </Suspense>
             </div>
           ) : (
             <div
@@ -324,7 +329,9 @@ export default function App() {
               aria-hidden="true"
               ref={(el) => el?.setAttribute('inert', '')}
             >
-              <Suspense fallback={null}>{scherm(b.id)}</Suspense>
+              <Suspense fallback={null}>
+                <Fragment key={testVersie}>{scherm(b.id)}</Fragment>
+              </Suspense>
             </div>
           ),
         )}
@@ -333,6 +340,7 @@ export default function App() {
       <ProfielVenster />
       <BadgeMelding />
       <UpdateMelding />
+      {isTestmodus() && <TestPaneel />}
       <TabBalk tabs={tabInfo} actief={basisTab(tab)} onKies={kies} badges={badges} />
     </>
   )

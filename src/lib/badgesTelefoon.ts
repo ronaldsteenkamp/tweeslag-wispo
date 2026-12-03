@@ -17,7 +17,7 @@ import {
 } from './badgeregels'
 import { isGeinstalleerd } from './installatie'
 import { abonneerMeldingen, meldingStatus } from './meldingen'
-import { nu } from './nu'
+import { echteNu, nu } from './nu'
 import { spelBegint } from './testperiode'
 import { lokaalNaarDate } from './tijd'
 import type { Weer } from './weer'
@@ -68,7 +68,8 @@ export const voorVertrek = (moment = nu().getTime()) => moment < REIS.vertrek
 
 /** Badges die horen bij het moment waarop de app open is */
 function kijkNaarTijd() {
-  const moment = nu().getTime()
+  // Echte tijd: badges gaan naar de server, ook in testmodus met een verzette app-tijd
+  const moment = echteNu().getTime()
   if (!opReis(moment, REIS)) return
   if (isEersteLift(moment, REIS)) verdien('eerste-lift')
   if (isNachtuil(moment, REIS)) verdien('nachtuil')
@@ -82,7 +83,7 @@ function kijkNaarTijd() {
  * hebt aangezet ("Waar ben ik?" of je locatie delen). Hier wordt niet extra om gevraagd.
  */
 export function kijkNaarPlek(p: { lat: number; lon: number; nauwkeurigheid?: number | null }) {
-  if (!opReis(nu().getTime(), REIS) || !eigenaarGekozen()) return
+  if (!opReis(echteNu().getTime(), REIS) || !eigenaarGekozen()) return
   if ((p.nauwkeurigheid ?? 0) > BERG_NAUWKEURIGHEID_M) return
   if (inGebied(p.lat, p.lon, config.badges.gletsjer)) verdien('bergbeklimmer')
 }

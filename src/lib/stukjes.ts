@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { abonneerBackend, backendIngesteld, backendStand, supabase } from './backend'
 import { meldWijziging } from './fotos'
 import { lees, schrijf } from './opslag'
+import { useTestVersie } from './nu'
+import { testDataAan, testStukjes } from './testdata'
 
 /*
  * Ingezonden stukjes voor het clubblad (migratie 0019): een korte tekst, los (rubriek "Ingezonden",
@@ -166,8 +168,11 @@ export function useGeplaatsteStukjes(actief: boolean) {
     // Niets veranderd: dezelfde lijst houden, dan rekent het blad niets opnieuw uit
     setLijst((oud) => (oud && JSON.stringify(oud) === JSON.stringify(nieuw) ? oud : nieuw))
   }, [])
+  // Testmodus met testdata (lib/testdata.ts)
+  useTestVersie()
+  const test = testDataAan()
   useEffect(() => {
-    if (!actief || !backendIngesteld) return
+    if (!actief || !backendIngesteld || test) return
     let weg = false
     let kanaal: { unsubscribe: () => void } | null = null
     void ververs()
@@ -184,8 +189,8 @@ export function useGeplaatsteStukjes(actief: boolean) {
       stop()
       kanaal?.unsubscribe()
     }
-  }, [actief, ververs])
-  return lijst
+  }, [actief, ververs, test])
+  return test ? testStukjes() : lijst
 }
 
 export async function verwijderStukje(id: string): Promise<string | null> {

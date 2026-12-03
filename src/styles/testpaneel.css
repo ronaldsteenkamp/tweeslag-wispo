@@ -1,0 +1,291 @@
+/*
+ * Testmodus (components/TestPaneel.tsx). Een memo-geel lipje aan de bovenrand dat je nooit vergeet
+ * dat je test, en uitgeklapt een blad boven de tabbalk. Alleen bestaande tokens.
+ */
+
+.testlabel {
+  position: fixed;
+  top: var(--boven);
+  left: 50%;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 10px;
+  transform: translateX(-50%);
+  border: 0;
+  border-radius: 0 0 var(--rond-bord) var(--rond-bord);
+  background: var(--memo);
+  color: var(--memo-inkt);
+  box-shadow: 0 2px 6px rgba(13, 0, 88, 0.18);
+  font: 600 12px/1 var(--font-smal);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.testlabel b {
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.testlabel b::after {
+  content: '·';
+  margin-left: 6px;
+  font-weight: 600;
+}
+
+.testlabel i {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: var(--memo-inkt);
+  color: var(--memo);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.testpaneel {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--tabbalk-hoogte) + var(--onder) + 8px);
+  z-index: 35;
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+  max-height: calc(100dvh - var(--tabbalk-hoogte) - var(--onder) - var(--boven) - 24px);
+  margin: 0 auto;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--lijn);
+  border-top: 0;
+  border-radius: var(--rond-blok);
+  background: var(--papier-vlak);
+  color: var(--inkt);
+  box-shadow: var(--schaduw-zweef);
+  font-family: var(--font);
+}
+
+/* Memo-gele kop: hetzelfde geel als het lipje */
+.testpaneel__kop {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 -12px;
+  padding: 8px 6px 8px 12px;
+  border-radius: var(--rond-blok) var(--rond-blok) 0 0;
+  background: var(--memo);
+  color: var(--memo-inkt);
+}
+
+.testpaneel__kop p {
+  margin: 0;
+  font: 600 15px/1.2 var(--font-smal);
+  font-variant-numeric: tabular-nums;
+}
+
+.testpaneel__kop p b {
+  margin-right: 4px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.testpaneel__kop small {
+  display: block;
+  font: 600 12px/1.3 var(--font-smal);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.testpaneel__dicht {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.testpaneel__dicht svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(180deg);
+}
+
+/* Knoppen die aan of uit staan: segmenten zoals elders in de app */
+.testpaneel__fases,
+.testpaneel__tijden {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--papier-diep);
+}
+
+.testpaneel__fases button,
+.testpaneel__tijden button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--inkt-zacht);
+  font: 700 15px/1 var(--font-smal);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  touch-action: manipulation;
+}
+
+.testpaneel__tijden button {
+  min-height: 32px;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.testpaneel__fases button[aria-pressed='true'],
+.testpaneel__tijden button[aria-pressed='true'] {
+  background: var(--papier-vlak);
+  color: var(--inkt);
+  box-shadow: 0 1px 3px rgba(13, 0, 88, 0.14);
+}
+
+.testpaneel__dagen {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.testpaneel__dagen button {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 1px solid var(--lijn);
+  border-radius: var(--rond-bord);
+  background: var(--papier-vlak);
+  color: var(--inkt);
+  touch-action: manipulation;
+}
+
+.testpaneel__dagen b {
+  font: 700 17px/1 var(--font-smal);
+}
+
+.testpaneel__dagen small {
+  font: 600 11px/1.1 var(--font-smal);
+  color: var(--inkt-zacht);
+  text-transform: lowercase;
+}
+
+.testpaneel__dagen button[aria-pressed='true'] {
+  border-color: var(--knop);
+  background: var(--knop);
+  color: var(--op-knop);
+}
+
+.testpaneel__dagen button[aria-pressed='true'] small {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.testpaneel__moment {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 6px;
+}
+
+.testpaneel__moment input {
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--lijn);
+  border-radius: var(--rond-bord);
+  background: var(--papier-vlak);
+  color: var(--inkt);
+  font: 500 16px var(--font);
+}
+
+.testpaneel__schakel {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 2px 2px;
+  border-top: 1px solid var(--lijn);
+}
+
+.testpaneel__schakel input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--knop);
+}
+
+.testpaneel__schakel b {
+  display: block;
+  font: 600 16px/1.3 var(--font);
+}
+
+.testpaneel__schakel small {
+  display: block;
+  font: 14px/1.35 var(--font);
+  color: var(--inkt-zacht);
+}
+
+.testpaneel__knoppen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.testpaneel__knoppen button {
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--lijn-sterk);
+  border-radius: var(--rond-bord);
+  background: none;
+  color: var(--inkt);
+  font: 700 14px/1 var(--font-smal);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  touch-action: manipulation;
+}
+
+.testpaneel__knoppen button:disabled {
+  border-color: var(--lijn);
+  color: var(--inkt-zacht);
+  opacity: 0.6;
+}
+
+.testpaneel__knoppen .is-gevaar {
+  border-color: var(--piste-rood);
+  color: var(--piste-rood);
+}
+
+.testpaneel button:focus-visible,
+.testlabel:focus-visible {
+  outline: 2px solid var(--ijsblauw);
+  outline-offset: 2px;
+}
