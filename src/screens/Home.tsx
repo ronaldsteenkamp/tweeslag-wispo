@@ -793,7 +793,7 @@ function Terugblik({ naam, naarStemmen }: { naam: string | null; naarStemmen: ()
 
       <p className="home__bedankt">
         Bedankt voor een geweldige week{naam ? `, ${toon(naam)}` : ''}. Tot de volgende wispo!
-        <span>De reiscommissie</span>
+        <span>De VakanCie</span>
       </p>
     </>
   )
