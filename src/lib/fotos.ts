@@ -4,6 +4,8 @@ import { abonneerBackend, backendIngesteld, backendStand, supabase } from './bac
 import { leesExifDatum } from './exifdatum'
 import { lees, schrijf } from './opslag'
 import { lokaalNaarDate } from './tijd'
+import { useTestVersie } from './nu'
+import { isTestId, testDataAan, testFotos } from './testdata'
 
 /*
  * Fotomuur. Foto's worden in de browser verkleind (max. 1600 px, ~300 kB) plus een kleine
@@ -347,6 +349,8 @@ export async function zetJury(f: Foto, aan: boolean): Promise<string | null> {
 
 /** Alle foto's (zonder links), oudste eerst; optioneel alleen tussen twee momenten */
 export async function alleFotos(van?: Date, tot?: Date): Promise<Foto[]> {
+  // Testmodus met testdata: oud naar nieuw, net als hieronder
+  if (testDataAan()) return testFotos(van, tot).reverse()
   const cb = supabase()
   if (!cb) throw new Error('Geen verbinding.')
   const c = await cb
@@ -426,6 +430,7 @@ export async function downloadZip(
 
 /** Tijdelijke link naar de grote versie (bij het openen van een foto) */
 export async function grooteLink(f: Foto): Promise<string | null> {
+  if (isTestId(f.id)) return f.klein ?? null
   const cb = supabase()
   if (!cb) return null
   const { data } = await (await cb).storage.from(BUCKET).createSignedUrl(f.pad, LINK_GELDIG)
@@ -496,6 +501,9 @@ export function useFotos(aantal: number, actief = true) {
   const weg = useRef(false)
   /** Tijdstip van het laatste gelukte ophalen */
   const opgehaald = useRef(0)
+  // Testmodus met testdata (lib/testdata.ts): niets ophalen, niets bewaren
+  useTestVersie()
+  const test = testDataAan()
 
   const ververs = useCallback(async () => {
     const cb = supabase()
@@ -556,7 +564,7 @@ export function useFotos(aantal: number, actief = true) {
 
   useEffect(() => {
     weg.current = false
-    if (!actief || !backendIngesteld) return
+    if (!actief || !backendIngesteld || test) return
     let wacht: number | undefined
     let kanaal: RealtimeChannel | null = null
     const straks = () => {
@@ -589,7 +597,11 @@ export function useFotos(aantal: number, actief = true) {
       wijzigingLuisteraars.delete(straks)
       if (kanaal) void cb?.then((c) => c.removeChannel(kanaal!))
     }
-  }, [actief, ververs, aantal])
+  }, [actief, ververs, aantal, test])
 
+  if (test) {
+    const alle = testFotos()
+    return { fotos: alle.slice(0, limiet), mislukt: false, meer: alle.length > limiet, laadMeer: () => setLimiet((l) => l + aantal) }
+  }
   return { fotos, mislukt, meer, laadMeer: () => setLimiet((l) => l + aantal) }
 }

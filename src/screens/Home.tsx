@@ -8,7 +8,7 @@ import { Bergen, MEIJE, cameraVoor } from '../components/Bergen'
 import { openMijnProfiel } from '../components/Profiel'
 import { Sneeuw } from '../components/Sneeuw'
 import { StemmingOpHome } from '../components/Stemmen'
-import type { Tab } from '../lib/navigatie'
+import { reisFase, type Tab } from '../lib/navigatie'
 import { config } from '../config'
 import { NAAM_OVERGENOMEN, useBackend } from '../lib/backend'
 import { useToonNaam } from '../lib/bijnamen'
@@ -17,7 +17,8 @@ import { useFotos } from '../lib/fotos'
 import { heeftIets, useMijnProfiel } from '../lib/profiel'
 import { platform } from '../lib/installatie'
 import { useNu } from '../lib/nu'
-import { schrijf, useOpgeslagen } from '../lib/opslag'
+import { lees, schrijf, useOpgeslagen } from '../lib/opslag'
+import { testDataAan, testFiches } from '../lib/testdata'
 import { dagStatus, duur, type ItemMetStatus } from '../lib/programma'
 import { useKlassement } from '../lib/scorebord'
 import { paklijstZin } from '../lib/paklijstZinnen'
@@ -43,7 +44,6 @@ import '../styles/home.css'
 type Fase = 'voor' | 'vertrekdag' | 'tijdens' | 'na'
 
 const vertrek = lokaalNaarDate(config.vertrek)
-const thuiskomst = lokaalNaarDate(config.thuiskomst)
 const vertrekTijd = config.vertrek.slice(11)
 
 /** Pistekleur bij een soort activiteit: rustig = groen, op de berg = blauw, feest = rood, verplicht = zwart */
@@ -93,8 +93,9 @@ export default function Home({
   const dagen = planning?.dagen ?? []
   const vandaag = datumISO(nu)
   const index = dagen.findIndex((d) => d.datum === vandaag)
-  const fase: Fase =
-    nu > thuiskomst ? 'na' : nu < vertrek ? (index === 0 ? 'vertrekdag' : 'voor') : 'tijdens'
+  // Zelfde grenzen als de tabbalk (lib/navigatie.ts): vertrek van de bus en thuiskomst uit config.ts
+  const reis = reisFase(nu)
+  const fase: Fase = reis === 'voor' && index === 0 ? 'vertrekdag' : reis
   const dag = index >= 0 ? dagen[index] : undefined
 
   const naarStemmen = () => {
@@ -133,6 +134,7 @@ export default function Home({
               <h2 className="home__kopje">Voor de bus</h2>
               <PaklijstRij pak={pak} naarPaklijst={() => naarTab('paklijst')} />
               {profielOpen && <ProfielRij />}
+              <KamerRij naam={naam} naarGroep={() => naarTab('groep')} />
               <WeerRij nu={nu} naarWeer={naarWeer} />
               <Rij
                 bord={<Bord kleur="zwart" icoon="kaart" vierkant />}
@@ -665,6 +667,17 @@ function Borden({ naam, naarTab }: { naam: string | null; naarTab: (t: Tab) => v
         <b>Spel</b>
         <small>{plek > 0 ? `Kamer ${eigenKamer} staat ${plek}e` : 'Challenges van vandaag'}</small>
       </button>
+      <button
+        type="button"
+        onClick={() => {
+          schrijf('spel.onderdeel', 'rad')
+          naarTab('spel')
+        }}
+      >
+        <Bord kleur="groen" icoon="rad" />
+        <b>Rad</b>
+        <small>Wie moet er klossen?</small>
+      </button>
       <button type="button" onClick={() => (window.location.hash = '#fotos')}>
         <Bord kleur="rood" icoon="camera" />
         <b>Foto’s</b>
@@ -774,7 +787,71 @@ function Terugblik({ naam, naarStemmen }: { naam: string | null; naarStemmen: ()
         </section>
       )}
 
+      <CasinoEindstand />
+
       <StemmingOpHome naarStemmen={naarStemmen} />
+
+      <p className="home__bedankt">
+        Bedankt voor een geweldige week{naam ? `, ${toon(naam)}` : ''}. Tot de volgende wispo!
+        <span>De reiscommissie</span>
+      </p>
     </>
+  )
+}
+
+/** Jouw stand in het Jaccasino aan het eind (de fiches staan alleen op je eigen telefoon) */
+function CasinoEindstand() {
+  const [eigen] = useOpgeslagen<number>('casino.fiches', CASINO_START)
+  const fiches = testDataAan() ? testFiches() : eigen
+  const geleend = testDataAan() ? 0 : lees<number>('casino.geleend', 0)
+  const verschil = fiches - CASINO_START - geleend
+  return (
+    <section>
+      <Kopje
+        titel="Jaccasino"
+        knop="Casino"
+        onKlik={() => {
+          schrijf('spel.onderdeel', 'rad')
+          window.location.hash = '#spel'
+        }}
+      />
+      <p className="home__casino">
+        <b>{fiches.toLocaleString('nl-NL')}</b> fiches
+        <small>
+          {verschil > 0
+            ? `${verschil.toLocaleString('nl-NL')} meer dan je begon. De bank heeft het zwaar gehad.`
+            : verschil < 0
+              ? `${(-verschil).toLocaleString('nl-NL')} kwijt. Het huis wint altijd.`
+              : 'Precies quitte. Verstandig.'}
+        </small>
+      </p>
+    </section>
+  )
+}
+
+const CASINO_START = 1000
+
+/** Vóór de reis: in welke kamer je slaapt (of dat de verdeling nog komt) */
+function KamerRij({ naam, naarGroep }: { naam: string | null; naarGroep: () => void }) {
+  const { data: kamers } = useData('kamers')
+  if (!kamers) return null
+  const kamer = naam ? kamers.kamers.find((k) => k.bewoners.includes(naam)) : undefined
+  const anderen = kamer && naam ? kamer.bewoners.filter((b) => b !== naam) : []
+  return (
+    <Rij
+      bord={<Bord kleur="blauw" icoon="kamers" vierkant />}
+      titel={kamer ? `Kamer ${kamer.nummer}${kamer.naam ? ` · ${kamer.naam}` : ''}` : 'Kamers'}
+      onder={
+        kamer
+          ? anderen.length
+            ? `Met ${anderen.join(', ').replace(/, ([^,]*)$/, ' en $1')}`
+            : 'Je hebt de kamer voor jezelf'
+          : `Indeling in ${kamers.verblijf ?? config.bestemming}`
+      }
+      onKlik={() => {
+        schrijf('groep.onderdeel', 'kamers')
+        naarGroep()
+      }}
+    />
   )
 }

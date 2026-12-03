@@ -6,6 +6,8 @@ import { bingoScore, maakKaart } from './bingo'
 import { laad } from './data'
 import { abonneer, lees, schrijf } from './opslag'
 import { abonneerKlaar, klaarVoorVersturen } from './persoonsdata'
+import { useTestVersie } from './nu'
+import { testDataAan, testKlassement } from './testdata'
 
 /*
  * Scorebord: de spelvoortgang van deze telefoon gaat naar de server, het klassement komt terug.
@@ -207,9 +209,12 @@ export const KLASSEMENT_CACHE = 'scorebord.klassement'
 export function useKlassement(actief: boolean) {
   const [klassement, setKlassement] = useState<Klassement | null>(() => lees<Klassement | null>(KLASSEMENT_CACHE, null))
   const [mislukt, setMislukt] = useState(false)
+  // Testmodus met testdata (lib/testdata.ts): niets ophalen, niets bewaren
+  useTestVersie()
+  const test = testDataAan()
 
   useEffect(() => {
-    if (!actief || !backendIngesteld) return
+    if (!actief || !backendIngesteld || test) return
     let weg = false
     let wacht: number | undefined
     let kanaal: RealtimeChannel | null = null
@@ -257,8 +262,9 @@ export function useKlassement(actief: boolean) {
       stop()
       if (kanaal) void cb?.then((c) => c.removeChannel(kanaal!))
     }
-  }, [actief])
+  }, [actief, test])
 
+  if (test) return { klassement: testKlassement(), mislukt: false }
   return { klassement, mislukt }
 }
 

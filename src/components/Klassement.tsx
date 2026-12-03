@@ -7,6 +7,8 @@ import { useOpgeslagen } from '../lib/opslag'
 import { tabToetsen } from '../lib/tabbladen'
 import { useKlassement, useSyncStatus, verwijderCorrectie, voegCorrectieToe, type Klassement as KlassementData } from '../lib/scorebord'
 import { minderBeweging } from '../lib/spelgeluid'
+import { nu } from '../lib/nu'
+import { testDataAan } from '../lib/testdata'
 import { datumISO, datumLabel, tijdUUMM } from '../lib/tijd'
 import { BevestigDialoog } from './BevestigDialoog'
 import { toonProfiel } from './Profiel'
@@ -23,7 +25,7 @@ const SYNC_TEKST = {
 
 function tijdstip(ms: number) {
   const d = new Date(ms)
-  return datumISO(d) === datumISO(new Date()) ? tijdUUMM(d) : `${datumLabel(datumISO(d), 'kort')} ${tijdUUMM(d)}`
+  return datumISO(d) === datumISO(nu()) ? tijdUUMM(d) : `${datumLabel(datumISO(d), 'kort')} ${tijdUUMM(d)}`
 }
 
 /** Klassement per kamer en per persoon, met correcties en (voor beheerders) bonuspunten geven */
@@ -48,13 +50,14 @@ export function Klassement() {
   const vorige = useVorigeStand(klassement)
   const kamerLabel = (nr: string | null) => (nr ? `${nr}${kamerNaam.get(nr) ? ` · ${kamerNaam.get(nr)}` : ''}` : '–')
 
-  if (backend.status === 'uit') {
+  const test = testDataAan()
+  if (backend.status === 'uit' && !test) {
     return (
       <p className="spel__voetnoot">Het klassement is in deze versie niet gekoppeld. Je eigen score staat hierboven.</p>
     )
   }
 
-  const geenVerbinding = backend.status !== 'verbonden'
+  const geenVerbinding = backend.status !== 'verbonden' && !test
 
   return (
     <>

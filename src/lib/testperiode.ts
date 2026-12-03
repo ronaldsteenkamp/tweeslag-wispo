@@ -1,6 +1,6 @@
 import { config } from '../config'
 import type { Stemming } from './data'
-import { nu } from './nu'
+import { echteNu, nu } from './nu'
 import { abonneer, lees, schrijf, schrijfEnMeld } from './opslag'
 import { datumISO, lokaalNaarDate } from './tijd'
 
@@ -58,7 +58,8 @@ export function testStemmingen(moment = nu()): Stemming[] {
 }
 
 function wisAlsBegonnen() {
-  if (nu() < spelBegint || lees<number | null>(TESTMOMENT, null) === null) return
+  // Echte tijd: wie in testmodus de app-tijd verzet, mag zijn voortgang niet kwijtraken
+  if (echteNu() < spelBegint || lees<number | null>(TESTMOMENT, null) === null) return
   schrijfEnMeld('spel.challenges', [])
   schrijfEnMeld('spel.bingo.vinkjes', [])
   schrijfEnMeld('spel.bingo.kaart', null) // nieuwe, geschudde busbingokaart (ook op een open scherm)
@@ -86,7 +87,7 @@ export function startTestperiode() {
   wisAlsBegonnen()
   for (const sleutel of TESTSLEUTELS) {
     abonneer(sleutel, () => {
-      if (nu() < spelBegint) schrijf(TESTMOMENT, Date.now())
+      if (echteNu() < spelBegint) schrijf(TESTMOMENT, Date.now())
     })
   }
   // De app kan openstaan als het spel begint (in de bus om 18:00)

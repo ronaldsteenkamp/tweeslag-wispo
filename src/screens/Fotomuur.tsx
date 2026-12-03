@@ -11,7 +11,8 @@ import { veiligeNaam } from '../lib/zip'
 import { lokaalNaarDate } from '../lib/tijd'
 import { gooiWeg, probeerOpnieuw, useFotoWachtrijLijst, type WachtendeFoto } from '../lib/fotowachtrij'
 import { BevestigDialoog } from '../components/BevestigDialoog'
-import { useNu } from '../lib/nu'
+import { nu, useNu } from '../lib/nu'
+import { testDataAan } from '../lib/testdata'
 import { lees, schrijfEnMeld } from '../lib/opslag'
 import { StukjeSchrijven } from '../components/Bewijs'
 import { minderBeweging, useSpelGeluid } from '../lib/spelgeluid'
@@ -38,7 +39,7 @@ import '../styles/bewijs.css'
 
 export function wanneerGemaakt(iso: string) {
   const d = new Date(iso)
-  return datumISO(d) === datumISO(new Date()) ? `vandaag ${tijdUUMM(d)}` : `${datumLabel(datumISO(d), 'kort')} ${tijdUUMM(d)}`
+  return datumISO(d) === datumISO(nu()) ? `vandaag ${tijdUUMM(d)}` : `${datumLabel(datumISO(d), 'kort')} ${tijdUUMM(d)}`
 }
 
 /** Kamerlabel zoals elders in de app: '101 · Gletsjer' */
@@ -221,7 +222,7 @@ export default function Fotomuur({ terug, naarSpel, keuze }: { terug?: () => voi
         {keuze}
       </SchermKop>
 
-      {backend.status === 'uit' && !DEMO ? (
+      {backend.status === 'uit' && !DEMO && !testDataAan() ? (
         <p className="fotomuur__tekst">Het clubblad is in deze versie niet gekoppeld.</p>
       ) : (
         <>
