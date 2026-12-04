@@ -18,7 +18,7 @@ import { nu } from '../lib/nu'
 import { lees, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
 import { lokaalNaarDate } from '../lib/tijd'
 import { netjes } from '../lib/typografie'
-import { kiesCategorie, kiesUitvinken, kiesVoortgang, niveau, vulIn, type Melding } from '../lib/paklijstMelding'
+import { dagNummer, kiesCategorie, kiesUitvinken, niveau, vasteVoortgang, vulIn, type Melding } from '../lib/paklijstMelding'
 import { minderBeweging } from '../lib/zuinig'
 import '../styles/barlow.css'
 import '../styles/paklijst.css'
@@ -153,11 +153,25 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
   // ---- De melding bovenaan (teksten: lib/paklijstTeksten.ts). Wisselt alleen bij af- of uitvinken. ----
   const [kopMelding, setKopMelding] = useState<Melding | null>(null)
   const meldKop = (m: Omit<Melding, 'nr'>) => setKopMelding((o) => ({ ...m, nr: (o?.nr ?? 0) + 1 }))
+  // De vaste voortgangstekst bij een lijst vinkjes (zie vasteVoortgang): telt de standaardlijst apart
+  const voortgangBij = (lijst: string[]) => {
+    const aan = new Set(lijst)
+    let std = 0
+    let stdTotaal = 0
+    let k = 0
+    for (const o of onderwerpen)
+      for (const i of o.items) {
+        const is = aan.has(i.s)
+        if (is) k++
+        if (i.eigenId) continue
+        stdTotaal++
+        if (is) std++
+      }
+    return vasteVoortgang({ std, stdTotaal, klaar: k, totaal, dag: dagNummer(nu()) })
+  }
   useEffect(() => {
-    if (data && !kopMelding)
-      setKopMelding((o) => o ?? { soort: 'voortgang', sjabloon: kiesVoortgang(klaar, totaal), nr: 1 })
+    if (data && !kopMelding) setKopMelding((o) => o ?? { soort: 'voortgang', sjabloon: voortgangBij(vinkjes), nr: 1 })
   }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
-  const telVinkjes = (lijst: string[]) => onderwerpen.reduce((n, o) => n + o.items.filter((i) => lijst.includes(i.s)).length, 0)
 
   const wissel = (o: Onderwerp, s: string) => {
     const wordtAan = !aangevinkt.has(s)
@@ -172,7 +186,7 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
     const wordtKlaar = o.items.every((i) => i.s === s || aangevinkt.has(i.s))
     // Onderwerp af (en niet meteen de hele lijst): de mijlpaal; anders gewoon de voortgang (ook de top)
     if (wordtKlaar && klaar + 1 < totaal) meldKop({ soort: 'categorie', sjabloon: kiesCategorie(o.naam), categorie: o.id })
-    else meldKop({ soort: 'voortgang', sjabloon: kiesVoortgang(klaar + 1, totaal) })
+    else meldKop({ soort: 'voortgang', sjabloon: voortgangBij([...vinkjes, s]) })
     if (!wordtKlaar) return
     setNetGestempeld(o.id)
     tril([6, 40, 10])
@@ -207,10 +221,10 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
     const oud = vinkjes
     setVinkjes([])
     setHandmatig(new Map())
-    meldKop({ soort: 'voortgang', sjabloon: kiesVoortgang(0, totaal) })
+    meldKop({ soort: 'voortgang', sjabloon: voortgangBij([]) })
     meld('Terug naar het dorp: alles uitgevinkt', () => {
       setVinkjes(oud)
-      meldKop({ soort: 'voortgang', sjabloon: kiesVoortgang(telVinkjes(oud), totaal) })
+      meldKop({ soort: 'voortgang', sjabloon: voortgangBij(oud) })
     })
   }
 

@@ -2,8 +2,10 @@ import { CATEGORIE_ALGEMEEN, CATEGORIE_SPECIAAL, UITVINKEN, VOORTGANG, type Nive
 
 /*
  * Kiest en vult de melding bovenaan de Paklijst (teksten: lib/paklijstTeksten.ts).
- * Willekeurig, maar nooit twee keer achter elkaar dezelfde tekst: de laatst gekozen index wordt per
- * pool onthouden (in het geheugen, dus zolang de app open is).
+ *
+ * Voortgang is vast: bij hetzelfde aantal ingepakte spullen ziet iedereen dezelfde tekst (zie
+ * vasteVoortgang). Uitvinken en een compleet onderwerp blijven willekeurig, maar nooit twee keer
+ * achter elkaar dezelfde: de laatst gekozen index wordt per pool onthouden (zolang de app open is).
  */
 
 export type MeldingSoort = 'voortgang' | 'uit' | 'categorie'
@@ -41,10 +43,33 @@ export function niveau(klaar: number, totaal: number): Niveau {
   return 'zwart'
 }
 
-export const kiesVoortgang = (klaar: number, totaal: number) => {
-  const n = niveau(klaar, totaal)
-  return kies(VOORTGANG[n], n)
+/**
+ * De vaste voortgangstekst. Telt alleen de standaardlijst (`std` van `stdTotaal`), want eigen spullen
+ * verschillen per persoon; `klaar`/`totaal` = alles samen (ook eigen spullen).
+ * - Binnen een pistekleur krijgt elk aantal de volgende tekst uit de pool: het eerste aantal van dat
+ *   niveau de eerste tekst, enzovoort (zijn er meer aantallen dan teksten, dan begint hij opnieuw).
+ * - Leeg, één ding en de top hebben maar één moment: daar wisselt de tekst per dag (voor iedereen gelijk).
+ * - De top pas als alles erin zit, ook eigen spullen; tot dan blijft het op zwart.
+ */
+export function vasteVoortgang(w: { std: number; stdTotaal: number; klaar: number; totaal: number; dag: number }) {
+  // zonder standaardlijst (alleen eigen spullen): dan maar alles tellen
+  const T = w.stdTotaal || w.totaal
+  let s = w.stdTotaal ? w.std : w.klaar
+  if (w.totaal > 0 && w.klaar >= w.totaal) s = T
+  else s = Math.min(s, T - 1)
+  // al eigen spullen ingepakt maar nog niks van de standaardlijst: geen 'lege tas'
+  if (s === 0 && w.klaar > 0) s = 1
+  const n = niveau(s, T)
+  const pool = VOORTGANG[n]
+  if (!pool.length) return ''
+  if (n === 'leeg' || n === 'een' || n === 'top') return pool[((w.dag % pool.length) + pool.length) % pool.length]
+  let eerste = s
+  while (eerste > 2 && niveau(eerste - 1, T) === n) eerste--
+  return pool[(s - eerste) % pool.length]
 }
+
+/** Dagnummer van de (app-)datum, voor de teksten die per dag wisselen */
+export const dagNummer = (d: Date) => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5)
 
 export const kiesUitvinken = () => kies(UITVINKEN, 'uit')
 
