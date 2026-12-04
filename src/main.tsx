@@ -76,15 +76,15 @@ const klaarVoorHome = Promise.all([
  * midden van wat je ziet: zo voelt openen als een gewone app die opengaat, niet als een plaatje dat
  * wegvaagt. Niet bij minder beweging of Zuinig op de berg (daar staan animaties uit).
  */
-function groeiHome() {
+function groeiHome(): boolean {
   const root = document.getElementById('root')
   const html = document.documentElement
   if (!root?.animate || html.hasAttribute('data-zuinig') || matchMedia('(prefers-reduced-motion: reduce)').matches)
-    return
+    return false
   // Tijdens het groeien zijn vaste onderdelen (tabbalk) vast ten opzichte van #root i.p.v. het scherm.
   // Daarom #root even precies schermhoog maken, dan blijft de tabbalk onderaan het scherm staan.
   // Bij het opstarten staat de pagina bovenaan, dus er verspringt niets.
-  if (window.scrollY > 0) return
+  if (window.scrollY > 0) return false
   const s = root.style
   s.height = '100dvh'
   s.overflow = 'hidden'
@@ -99,6 +99,22 @@ function groeiHome() {
     s.removeProperty('transform-origin')
   }
   a.finished.then(herstel, herstel)
+  return true
+}
+
+/**
+ * Bij elke start (behalve de eenmalige intro): de verre bergen van het scherm waarmee de app opent
+ * schuiven in een halve seconde omhoog, tegelijk met het groeien van Home. De tekst staat er meteen,
+ * dus openen duurt niet langer. De voorste kam blijft staan (geen naad). Alleen transform en opacity.
+ */
+function bergenOp() {
+  const achter = document.querySelector('.inhoud.huidig .bergen-vlak__svg--achter')
+  if (!achter) return
+  const a = achter.animate(
+    [{ transform: 'translateY(36px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }],
+    { duration: 520, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' },
+  )
+  a.finished.then(() => a.cancel(), () => {})
 }
 
 /**
@@ -116,11 +132,26 @@ function speelIntro() {
     a.finished.then(() => a.cancel(), () => {})
   }
   speel(kop?.querySelector('.bergen-vlak__svg--achter'), [{ transform: 'translateY(80px)', opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 950, delay: 60 })
+  // De vlag wordt geplant: de stok valt van boven in de top en plooit even in, dan waait de vlag uit
+  const stok = kop?.querySelector<SVGElement>('.vlag-stok')
   const vlag = kop?.querySelector<SVGElement>('.vlag')
-  if (vlag) {
+  if (stok && vlag) {
+    stok.style.transformBox = 'fill-box'
+    stok.style.transformOrigin = '50% 100%'
     vlag.style.transformBox = 'fill-box'
     vlag.style.transformOrigin = '0 50%'
-    speel(vlag, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 360, delay: 950, easing: 'cubic-bezier(0.3, 1.45, 0.5, 1)' })
+    speel(
+      stok,
+      [
+        { transform: 'translateY(-34px)', opacity: 0, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' },
+        { opacity: 1, offset: 0.15 },
+        { transform: 'translateY(0) scaleY(1)', offset: 0.7, easing: 'ease-out' },
+        { transform: 'translateY(1px) scaleY(0.9)', offset: 0.82 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 420, delay: 850, easing: 'linear' },
+    )
+    speel(vlag, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 420, delay: 1250, easing: 'cubic-bezier(0.3, 1.45, 0.5, 1)' })
   }
   kop?.querySelectorAll('.homekop__rij, .homekop__titel, .homekop__zin').forEach((t, i) =>
     speel(t, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 320 + i * 90 }),
@@ -144,8 +175,9 @@ function verbergLaadscherm() {
     requestAnimationFrame(() =>
       window.setTimeout(() => {
         laden.classList.add('weg')
-        groeiHome()
+        const gegroeid = groeiHome()
         if (intro) speelIntro()
+        else if (gegroeid) bergenOp()
         let klaar = false
         const weg = () => {
           if (klaar) return

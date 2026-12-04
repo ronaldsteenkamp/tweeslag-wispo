@@ -278,7 +278,7 @@ export function Bergen({
   const top = vlag ? getekendeTop(vlag, lagen) : undefined
   const vlagje = top && (
     <g className="laag" data-diepte={DIEPTE[top.laag]}>
-      <path d={`M${top.x} ${top.y + 1}V${top.y - 18}`} stroke="#fff" strokeWidth="1.6" />
+      <path className="vlag-stok" d={`M${top.x} ${top.y + 1}V${top.y - 18}`} stroke="#fff" strokeWidth="1.6" />
       <path className="vlag" d={`M${top.x} ${top.y - 18}l14 5-14 5Z`} />
     </g>
   )
