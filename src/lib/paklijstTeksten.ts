@@ -7,7 +7,8 @@
  * volgende aantal de tweede, enz. De volgorde hieronder telt dus! Wil je een tekst op een vast moment,
  * zet hem dan op die plek. (Leeg, één ding en de top wisselen per dag, voor iedereen gelijk.)
  * Bij 46 spullen: groen = 2–9, blauw = 10–20, rood = 21–34, zwart = 35–45.
- * Uitvinken en een compleet onderwerp blijven willekeurig (nooit twee keer achter elkaar dezelfde).
+ * Een compleet onderwerp is ook voor iedereen gelijk: per onderwerp één tekst per dag, de volgende dag
+ * de volgende uit zijn rijtje. Alleen uitvinken is willekeurig (nooit twee keer achter elkaar dezelfde).
  *
  * Invullen (placeholders):
  *   {n}         aantal ingepakt
