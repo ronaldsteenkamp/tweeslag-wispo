@@ -51,6 +51,8 @@ export interface Omgeving {
   app: string | null
   /** Alleen bij Safari op iOS: de Safari-versie (Safari 26+ zet in de UA een bevroren iOS 18_6, dus die niet gebruiken) */
   safariVersie: number | null
+  /** iPad (ook als hij zich als Mac voordoet): andere plek van de knoppen in Safari */
+  ipad: boolean
 }
 
 const APPS: [RegExp, string][] = [
@@ -67,20 +69,21 @@ const APPS: [RegExp, string][] = [
 export function omgeving(ua = navigator.userAgent): Omgeving {
   const os = platform() === 'ios' ? 'ios' : platform() === 'android' ? 'android' : 'computer'
   const app = APPS.find(([re]) => re.test(ua))?.[1] ?? null
+  const ipad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
   if (os === 'ios') {
     const browser: Browser = /CriOS/.test(ua) ? 'chrome' : /FxiOS/.test(ua) ? 'firefox' : /EdgiOS/.test(ua) ? 'edge' : /Safari\//.test(ua) ? 'safari' : 'ander'
     // Een ingebouwde browser (WKWebView) heeft geen 'Safari/' in de UA; een losse browser-app wel een eigen naam
     const inApp = app !== null || (browser === 'ander' && !/OPiOS|DuckDuckGo|Brave/.test(ua))
     const v = /Version\/(\d+)/.exec(ua)
-    return { os, browser: inApp ? 'ander' : browser, inApp, app, safariVersie: browser === 'safari' && v ? Number(v[1]) : null }
+    return { os, browser: inApp ? 'ander' : browser, inApp, app, safariVersie: browser === 'safari' && v ? Number(v[1]) : null, ipad }
   }
   if (os === 'android') {
     const browser: Browser = /SamsungBrowser/.test(ua) ? 'samsung' : /Firefox\//.test(ua) ? 'firefox' : /EdgA\//.test(ua) ? 'edge' : /Chrome\//.test(ua) ? 'chrome' : 'ander'
     // Android WebView zet '; wv)' in de UA
     const inApp = app !== null || /; wv\)/.test(ua)
-    return { os, browser: inApp ? 'ander' : browser, inApp, app, safariVersie: null }
+    return { os, browser: inApp ? 'ander' : browser, inApp, app, safariVersie: null, ipad: false }
   }
-  return { os, browser: /Edg\//.test(ua) ? 'edge' : /Firefox\//.test(ua) ? 'firefox' : /Chrome\//.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : 'ander', inApp: false, app, safariVersie: null }
+  return { os, browser: /Edg\//.test(ua) ? 'edge' : /Firefox\//.test(ua) ? 'firefox' : /Chrome\//.test(ua) ? 'chrome' : /Safari\//.test(ua) ? 'safari' : 'ander', inApp: false, app, safariVersie: null, ipad: false }
 }
 
 export function iosUitleg(o: Omgeving): IosUitleg {
@@ -90,6 +93,16 @@ export function iosUitleg(o: Omgeving): IosUitleg {
   return v >= 27 ? 'safari-27' : v >= 26 ? 'safari-26' : 'safari-18'
 }
 
+/** Draait de app nu zelf als app (vanaf het beginscherm), dus niet in een browsertabblad */
+export function draaitAlsApp(): boolean {
+  return (
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches
+  )
+}
+
+/** Staat de app op het beginscherm: draait als app, of is net vanuit dit tabblad geïnstalleerd (Android) */
 export function isGeinstalleerd(): boolean {
   const iosStandalone = (navigator as Navigator & { standalone?: boolean }).standalone === true
   return (
@@ -113,6 +126,9 @@ export function useInstallatie() {
     platform: platform(),
     omgeving: omgeving(),
     geinstalleerd: isGeinstalleerd(),
+    alsApp: draaitAlsApp(),
+    /** Vanuit dit tabblad geïnstalleerd (appinstalled), terwijl we nog in de browser staan */
+    netGeinstalleerd: netGeinstalleerd && !draaitAlsApp(),
     kanDirectInstalleren: uitgesteld !== null,
     async installeer() {
       if (!uitgesteld) return

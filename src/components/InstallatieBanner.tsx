@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { iosUitleg, type Omgeving, useInstallatie } from '../lib/installatie'
 import { useOpgeslagen } from '../lib/opslag'
 import { Icoon, type IcoonNaam } from './Icoon'
@@ -59,6 +59,17 @@ function iosStappen(o: Omgeving): { stappen: Stap[]; voet: ReactNode } {
     woord: 'Voeg toe',
   }
   const nietGevonden = 'Zie je Zet op beginscherm niet? Open deze pagina dan in Safari.'
+  // iPad: Safari heeft de knoppen bovenaan
+  if (o.ipad && o.browser === 'safari') {
+    return {
+      stappen: [
+        { tekst: <>Tik rechtsboven op <strong>Deel</strong> (soms onder <strong>•••</strong>)</>, icoon: 'deelIos' },
+        zet(' (soms onder Toon meer)'),
+        voegToe,
+      ],
+      voet: nietGevonden,
+    }
+  }
   switch (iosUitleg(o)) {
     case 'safari-18':
       return {
@@ -188,12 +199,50 @@ function InAppUitleg({ o }: { o: Omgeving }) {
   )
 }
 
-/** Installatieknop (Android/Chrome) of de stappen voor iPhone, Android of de in-app browser */
+/**
+ * Waar de pijl van het welkomstscherm naar wijst: de knop van de browser die je als eerste nodig hebt.
+ * Alleen waar die plek vaststaat; null = geen pijl (iPad, Safari 27, Firefox, onbekend, of er is een knop).
+ */
+export type WijzerPlek = 'boven-rechts' | 'onder-rechts' | 'onder-midden'
+export function wijzerPlek(o: Omgeving, kanDirectInstalleren: boolean): WijzerPlek | null {
+  if (o.inApp) return 'boven-rechts'
+  if (kanDirectInstalleren || o.ipad) return null
+  if (o.os === 'ios') {
+    const v = iosUitleg(o)
+    return v === 'safari-18' ? 'onder-midden' : v === 'safari-26' ? 'onder-rechts' : v === 'chrome' ? 'boven-rechts' : null
+  }
+  if (o.os === 'android') {
+    return o.browser === 'samsung' ? 'onder-rechts' : o.browser === 'chrome' || o.browser === 'edge' ? 'boven-rechts' : null
+  }
+  return null
+}
+
+/** Android: Chrome geeft beforeinstallprompt soms pas na een tel; zo lang wachten we op de knop */
+const WACHT_OP_KNOP = 3000
+
+/**
+ * Installatieknop (Android/Chrome) of de stappen voor iPhone, Android of de in-app browser.
+ * `direct`: meteen de stappen (welkomstscherm), anders eerst een knop 'Hoe doe ik dat?' (banner op Home).
+ */
 export function InstallatieUitleg({ direct = false }: { direct?: boolean }) {
   const { omgeving: o, kanDirectInstalleren, installeer } = useInstallatie()
   const [uitleg, setUitleg] = useState(direct)
+  // Op het welkomstscherm op Android: de eerste 3 s (sinds het openen) nog op de knop wachten
+  const [geduld, setGeduld] = useState(() => direct && o.os === 'android' && !o.inApp && performance.now() < WACHT_OP_KNOP)
+  useEffect(() => {
+    if (!geduld) return
+    const t = window.setTimeout(() => setGeduld(false), Math.max(0, WACHT_OP_KNOP - performance.now()))
+    return () => window.clearTimeout(t)
+  }, [geduld])
 
   if (o.inApp) return <InAppUitleg o={o} />
+  if (!kanDirectInstalleren && geduld) {
+    return (
+      <button type="button" className="knop knop--primair knop--breed" disabled aria-busy="true">
+        <Icoon naam="installeer" /> Even klaarzetten…
+      </button>
+    )
+  }
   if (kanDirectInstalleren) {
     return (
       <button type="button" className="knop knop--primair knop--breed" onClick={installeer}>
@@ -212,7 +261,8 @@ export function InstallatieUitleg({ direct = false }: { direct?: boolean }) {
     const { stappen, voet } = iosStappen(o)
     return <Stappen stappen={stappen} voet={voet} />
   }
-  if (o.os === 'android') return <Stappen stappen={androidStappen(o)} />
+  if (o.os === 'android')
+    return <Stappen stappen={androidStappen(o)} voet="Staat Wispo al op je telefoon? Open hem dan vanaf je beginscherm." />
   return <p>Open deze pagina op je telefoon om Wispo op je beginscherm te zetten.</p>
 }
 

@@ -207,3 +207,99 @@
     animation: none;
   }
 }
+
+.welkom__groot {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+/* ---------- Pijl naar de knop van de browser (buiten de pagina) ---------- */
+
+.welkom__wijzer {
+  position: fixed;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--w-blauw);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(13, 0, 88, 0.3);
+  pointer-events: none;
+  animation: wijzer-op-neer 1.1s ease-in-out infinite alternate;
+  --richting: rotate(90deg);
+}
+
+.welkom__wijzer svg {
+  transform: var(--richting);
+}
+
+.welkom__wijzer--onder-rechts {
+  right: 14px;
+  bottom: calc(var(--onder) + 10px);
+}
+
+.welkom__wijzer--onder-midden {
+  left: calc(50% - 26px);
+  bottom: calc(var(--onder) + 10px);
+}
+
+.welkom__wijzer--boven-rechts {
+  right: 12px;
+  top: calc(var(--boven) + 10px);
+  --richting: rotate(-90deg);
+  --hop: -8px;
+}
+
+@keyframes wijzer-op-neer {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(var(--hop, 8px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welkom__wijzer {
+    animation: none;
+  }
+}
+
+html[data-zuinig] .welkom__wijzer {
+  animation: none;
+}
+
+/* ---------- Skipas-blad over Home (components/SkipasBlad.tsx) ---------- */
+
+.skipasblad {
+  --w-papier: var(--papier);
+  --w-kaart: var(--papier-vlak);
+  --w-inkt: var(--inkt);
+  --w-zacht: var(--inkt-zacht);
+  --w-lijn: var(--lijn);
+  --w-blauw: var(--piste-blauw);
+  --w-rood: var(--piste-rood);
+  --w-smal: var(--font-smal);
+  --w-tekst: var(--font);
+  background: var(--papier);
+  color: var(--inkt);
+  padding-bottom: calc(var(--onder) + 22px);
+}
+
+.skipasblad h2 {
+  font: 700 34px/1 var(--font-smal);
+}
+
+.skipasblad .zoekveld--naam .invoer {
+  border: 0;
+  border-bottom: 2px solid var(--inkt);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Ruimte onder de inhoud, zodat de pijl onderaan nooit over tekst valt */
+.welkom:has(.welkom__wijzer--onder-rechts, .welkom__wijzer--onder-midden) .welkom__inhoud {
+  padding-bottom: calc(var(--onder) + 96px);
+}
