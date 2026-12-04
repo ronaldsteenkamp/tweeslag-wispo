@@ -5,7 +5,6 @@ import {
   useState,
   type CSSProperties,
   type FormEvent,
-  type ReactNode,
 } from 'react'
 import { DataStatus } from '../components/DataStatus'
 import { Icoon } from '../components/Icoon'
@@ -19,6 +18,8 @@ import { nu } from '../lib/nu'
 import { lees, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
 import { lokaalNaarDate } from '../lib/tijd'
 import { netjes } from '../lib/typografie'
+import { kiesCategorie, kiesUitvinken, kiesVoortgang, niveau, vulIn, type Melding } from '../lib/paklijstMelding'
+import { NIVEAU_NAAM } from '../lib/paklijstTeksten'
 import { minderBeweging } from '../lib/zuinig'
 import '../styles/barlow.css'
 import '../styles/paklijst.css'
@@ -150,16 +151,29 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
   }, [melding])
   const meld = (tekst: string, terug: () => void) => setMelding((m) => ({ tekst, terug, nr: (m?.nr ?? 0) + 1 }))
 
+  // ---- De melding bovenaan (teksten: lib/paklijstTeksten.ts). Wisselt alleen bij af- of uitvinken. ----
+  const [kopMelding, setKopMelding] = useState<Melding | null>(null)
+  const meldKop = (m: Omit<Melding, 'nr'>) => setKopMelding((o) => ({ ...m, nr: (o?.nr ?? 0) + 1 }))
+  useEffect(() => {
+    if (data && !kopMelding)
+      setKopMelding((o) => o ?? { soort: 'voortgang', sjabloon: kiesVoortgang(klaar, totaal), nr: 1 })
+  }, [data]) // eslint-disable-line react-hooks/exhaustive-deps
+  const telVinkjes = (lijst: string[]) => onderwerpen.reduce((n, o) => n + o.items.filter((i) => lijst.includes(i.s)).length, 0)
+
   const wissel = (o: Onderwerp, s: string) => {
     const wordtAan = !aangevinkt.has(s)
     setVinkjes((oud) => (oud.includes(s) ? oud.filter((x) => x !== s) : [...oud, s]))
     if (!wordtAan) {
       // Niet meer klaar: de volgende keer dat het klaar is, klapt het weer in
       zetOpen(o.id, null)
+      meldKop({ soort: 'uit', sjabloon: kiesUitvinken() })
       return
     }
     tril(8)
     const wordtKlaar = o.items.every((i) => i.s === s || aangevinkt.has(i.s))
+    // Onderwerp af (en niet meteen de hele lijst): de mijlpaal; anders gewoon de voortgang (ook de top)
+    if (wordtKlaar && klaar + 1 < totaal) meldKop({ soort: 'categorie', sjabloon: kiesCategorie(o.naam), categorie: o.id })
+    else meldKop({ soort: 'voortgang', sjabloon: kiesVoortgang(klaar + 1, totaal) })
     if (!wordtKlaar) return
     setNetGestempeld(o.id)
     tril([6, 40, 10])
@@ -194,7 +208,11 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
     const oud = vinkjes
     setVinkjes([])
     setHandmatig(new Map())
-    meld('Terug naar het dorp: alles uitgevinkt', () => setVinkjes(oud))
+    meldKop({ soort: 'voortgang', sjabloon: kiesVoortgang(0, totaal) })
+    meld('Terug naar het dorp: alles uitgevinkt', () => {
+      setVinkjes(oud)
+      meldKop({ soort: 'voortgang', sjabloon: kiesVoortgang(telVinkjes(oud), totaal) })
+    })
   }
 
   // De kop bestaat pas als de data er is: daarom een ref-functie (dan weet de hook wanneer hij er is)
@@ -264,9 +282,7 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
           </p>
         </div>
         <Profiel perCat={perCat} p={p} vol={allesKlaar} netVol={netVol} klaar={klaar} totaal={totaal} />
-        <p className="pakkop__status" aria-live="polite">
-          {statusTekst(klaar, totaal, dagen)}
-        </p>
+        <KopMelding melding={kopMelding} onderwerpen={onderwerpen} klaar={klaar} totaal={totaal} dagen={dagen} />
       </header>
 
       <div className="pak-lijst">
@@ -374,36 +390,76 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
   )
 }
 
-function statusTekst(klaar: number, totaal: number, dagen: number): ReactNode {
-  if (!totaal) return null
-  if (klaar === 0)
-    return (
-      <>
-        <strong>Nog in het dorp, tas nog leeg.</strong> Nog {dagen} {dagen === 1 ? 'nachtje' : 'nachtjes'} tot de bus vertrekt.
-      </>
-    )
-  if (klaar === totaal)
-    return (
-      <>
-        <strong>Op de top van La Meije.</strong> Tas dicht, paspoort bovenop. Tot in de bus!
-      </>
-    )
-  const rest = totaal - klaar
-  if (klaar / totaal < 0.5)
-    return (
-      <>
-        <strong>
-          {klaar} van {totaal} in de tas.
-        </strong>{' '}
-        Rustig aan, het is nog een eind naar boven.
-      </>
-    )
+/** Kleur van het bolletje bij de stand: de piste waar je nu op staat */
+const NIVEAU_KLEUR = { leeg: 'groen', een: 'groen', groen: 'groen', blauw: 'blauw', rood: 'rood', zwart: 'zwart', top: 'top' } as const
+
+/**
+ * De melding bovenaan: een wisselende tekst (sjabloon, steeds ingevuld met de stand van nu) en daaronder
+ * altijd klein '{n} van {totaal}' met de pistekleur. Is een onderwerp net af, dan staat er even een
+ * mijlpaal in de kleur van dat onderwerp; op de top dwarrelt er kort sneeuw rond de regel.
+ */
+function KopMelding({
+  melding,
+  onderwerpen,
+  klaar,
+  totaal,
+  dagen,
+}: {
+  melding: Melding | null
+  onderwerpen: Onderwerp[]
+  klaar: number
+  totaal: number
+  dagen: number
+}) {
+  if (!totaal) return <div className="pakkop__status" />
+  const nv = niveau(klaar, totaal)
+  const catIndex = melding?.soort === 'categorie' ? onderwerpen.findIndex((o) => o.id === melding.categorie) : -1
+  const mijlpaal = catIndex >= 0
+  const naam = mijlpaal ? onderwerpen[catIndex].naam : undefined
+  const tekst = melding ? netjes(vulIn(melding.sjabloon, { klaar, totaal, dagen, categorie: naam })) : ''
+  // nieuw = na een tik (de eerste melding bij openen komt gewoon binnen, zonder beweging)
+  const nieuw = !!melding && melding.nr > 1
+  const feest = nieuw && nv === 'top' && melding.soort === 'voortgang'
   return (
-    <>
-      <strong>Over de helft.</strong> Nog {rest} {rest === 1 ? 'ding' : 'dingen'}, dan sta je op de top.
-    </>
+    <div className={`pakkop__status${nv === 'top' ? ' is-top' : ''}`} aria-live="polite">
+      <p
+        key={melding?.nr ?? 0}
+        className={`pakkop__melding${nieuw ? ' is-nieuw' : ''}${mijlpaal ? ` is-mijlpaal pak--${kleur(catIndex)}` : ''}${
+          feest ? ' is-feest' : ''
+        }`}
+      >
+        <span>{tekst}</span>
+        {feest && (
+          <span className="pakkop__vlokken" aria-hidden="true">
+            {VLOKKEN.map((v, i) => (
+              <i key={i} style={{ '--x': `${v[0]}%`, '--y': `${v[1]}%`, '--d': `${v[2]}ms`, '--s': v[3] } as CSSProperties} />
+            ))}
+          </span>
+        )}
+      </p>
+      <p className="pakkop__stand">
+        <span className={`pakkop__bol pakkop__bol--${NIVEAU_KLEUR[nv]}`} aria-hidden="true" />
+        {klaar} van {totaal} in de tas
+        <span aria-hidden="true"> · {NIVEAU_NAAM[nv]}</span>
+      </p>
+    </div>
   )
 }
+
+/** Sneeuwvlokjes rond de top-regel: [links %, boven %, vertraging ms, grootte] */
+const VLOKKEN: [number, number, number, number][] = [
+  [4, 10, 0, 1],
+  [16, -30, 160, 0.7],
+  [29, 60, 80, 0.9],
+  [41, -20, 280, 1.1],
+  [53, 40, 40, 0.7],
+  [64, -35, 200, 1],
+  [75, 70, 120, 0.8],
+  [86, -10, 320, 1.2],
+  [95, 45, 60, 0.7],
+  [22, 95, 240, 0.8],
+  [70, 15, 360, 0.9],
+]
 
 /** Hoogteprofiel: de piste over de flank van La Meije, in stukken per onderwerp, met bordjes, de skiër en het stempel bij 100% */
 function Profiel({

@@ -103,12 +103,12 @@ export default function App() {
   const [naam] = useOpgeslagen<string | null>('naam', null)
   // De kamerverdeling is alleen voor de reisleiding (zie config.ts)
   const magVerdelen = naam !== null && config.reisleiding.includes(naam)
-  // Op de kaart, bij het rad en bij de busbingo gaat het scherm niet op slot (elders wel, voor de batterij)
   const [spelOnderdeel] = useOpgeslagen<string>('spel.onderdeel', 'challenges')
   const [groepOnderdeel] = useOpgeslagen<string>('groep.onderdeel', 'kamers')
-  // ...behalve als Zuinig op de berg aan staat (Instellingen)
+  // Zolang de app open is gaat het scherm niet op slot, behalve als Zuinig op de berg aan staat
+  // (Instellingen): dan laten we los, en zet je hem weer uit, dan vragen we het meteen opnieuw.
   const zuinig = useZuinig().aan
-  useSchermWakker(!zuinig && (tab === 'kaart' || (tab === 'spel' && (spelOnderdeel === 'bingo' || spelOnderdeel === 'rad'))))
+  useSchermWakker(!zuinig)
   useToetsenbord()
 
   // Badge op de tabbalk: nieuwe kiekjes in het clubblad (nog niet geopend, en niet van jezelf)

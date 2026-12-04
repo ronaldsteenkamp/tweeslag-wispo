@@ -110,15 +110,161 @@
 .pakkop__status {
   order: 1;
   margin-top: 10px;
-  min-height: 2.8em;
   font-family: var(--font-tekst);
   font-size: 1rem;
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.92);
 }
 
-.pakkop__status strong {
+/* De wisselende melding (lib/paklijstTeksten.ts): altijd twee regels hoog, zodat de berg niet verspringt */
+.pakkop__melding {
+  position: relative;
+  min-height: 2.8em;
+  margin: 0;
   color: #fff;
+  font-weight: 500;
+}
+
+.pakkop__melding > span:first-child {
+  position: relative;
+}
+
+.pakkop__melding.is-nieuw {
+  animation: pak-melding-in var(--duur-wissel) var(--gemak) both;
+}
+
+@keyframes pak-melding-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Mijlpaal (onderwerp af): een streep in de kleur van dat onderwerp, en een markeerstift die er één
+   keer overheen gaat en wegzakt. Zwart is op de donkere kop wit, zoals het bordje in de route. */
+.pakkop__melding.is-mijlpaal {
+  --accent: var(--kleur);
+}
+.pakkop__melding.pak--zwart {
+  --accent: rgba(255, 255, 255, 0.9);
+}
+.pakkop__melding.is-mijlpaal::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 0.2em;
+  width: 3px;
+  height: 1.05em;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.pakkop__melding.is-mijlpaal::after {
+  content: '';
+  position: absolute;
+  inset: -1px -6px;
+  z-index: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+  transform-origin: left center;
+  opacity: 0;
+  pointer-events: none;
+  animation: pak-markeer 1400ms var(--gemak) both;
+}
+.pakkop__melding.is-mijlpaal > span:first-child {
+  z-index: 1;
+}
+
+@keyframes pak-markeer {
+  0% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  30% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+/* De top: een handvol vlokjes dwarrelt één keer rond de regel */
+.pakkop__vlokken {
+  position: absolute;
+  inset: -10px -8px;
+  pointer-events: none;
+}
+.pakkop__vlokken i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(5px * var(--s));
+  height: calc(5px * var(--s));
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  opacity: 0;
+  animation: pak-vlok 1800ms ease-out var(--d) both;
+}
+
+@keyframes pak-vlok {
+  0% {
+    opacity: 0;
+    transform: translate(0, -6px) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(2px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-4px, 22px) scale(0.7);
+  }
+}
+
+/* Vaste kleine regel: de stand, met het bolletje van de piste waar je op staat */
+.pakkop__stand {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 4px 0 0;
+  font-family: var(--font-kop);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  font-variant-numeric: tabular-nums;
+}
+
+.pakkop__stand > span:last-child {
+  margin-left: -4px;
+}
+
+.pakkop__bol {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bol);
+  /* ring: zwart en blauw blijven zo zichtbaar op de donkere kop */
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+  transition: background-color var(--duur-wissel) ease;
+}
+.pakkop__bol--groen { --bol: var(--pak-groen); }
+.pakkop__bol--blauw { --bol: var(--pak-blauw); }
+.pakkop__bol--rood { --bol: var(--pak-rood); }
+.pakkop__bol--zwart { --bol: var(--pak-zwart); }
+/* Op de top: een bergtopje in plaats van een bolletje */
+.pakkop__bol--top {
+  width: 12px;
+  height: 9px;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+  clip-path: polygon(0 100%, 38% 18%, 52% 42%, 68% 0, 100% 100%);
 }
 
 /* ---------- Hoogteprofiel ---------- */
@@ -708,10 +854,27 @@
   .pak-vink__tekst > span {
     transition: none;
   }
+  .pakkop__melding.is-nieuw {
+    animation: vervaag-in var(--duur-tik) linear both;
+  }
+  .pakkop__melding.is-mijlpaal::after {
+    animation: none;
+  }
+  .pakkop__vlokken {
+    display: none;
+  }
   .pakprofiel__stempel.is-net,
   .pak-cat.net-gestempeld .pak-cat__nr::after,
   .pak-vink.is-net,
   .pak-vink.is-net .pak-vink__vak {
     animation: none;
   }
+}
+
+/* Zuinig: geen vlokjes, geen markeerstift (de streep blijft) */
+html[data-zuinig] .pakkop__vlokken {
+  display: none;
+}
+html[data-zuinig] .pakkop__melding.is-mijlpaal::after {
+  animation: none;
 }
