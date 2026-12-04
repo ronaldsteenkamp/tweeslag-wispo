@@ -303,3 +303,145 @@ html[data-zuinig] .welkom__wijzer {
 .welkom:has(.welkom__wijzer--onder-rechts, .welkom__wijzer--onder-midden) .welkom__inhoud {
   padding-bottom: calc(var(--onder) + 96px);
 }
+
+/* ---------- Concept C 'Uit de mist' (design-review/welkom/mockups/concept-c-mist.html) ----------
+   De mist trekt op, de verre bergen komen achter de voorste kam omhoog, de vlag gaat op La Meije en
+   het aftellen rolt in beeld (± 1,8 s). De installeerknop staat er vanaf het begin: niets wacht hierop.
+   Alleen transform en opacity. De voorste kam en het dal blijven staan, zodat er nooit een naad is. */
+
+.welkom__getal {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.04em;
+}
+
+.welkom__getal > span {
+  display: inline-block;
+}
+
+.welkom__mist {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.welkom__mist--0 {
+  left: -30%;
+  right: 10%;
+  bottom: 0;
+  height: 110px;
+  background: radial-gradient(closest-side, rgba(233, 241, 245, 0.75), rgba(233, 241, 245, 0));
+}
+
+.welkom__mist--1 {
+  left: 15%;
+  right: -35%;
+  bottom: 24px;
+  height: 100px;
+  background: radial-gradient(closest-side, rgba(195, 203, 224, 0.7), rgba(195, 203, 224, 0));
+}
+
+.welkom__mist--2 {
+  left: -10%;
+  right: -10%;
+  bottom: -20px;
+  height: 90px;
+  background: radial-gradient(closest-side, rgba(243, 247, 250, 0.85), rgba(243, 247, 250, 0));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-zuinig]) .welkom--uit-de-mist .welkom__bergen .bergen-vlak__svg--achter {
+    animation: welkom-berg-op 1000ms 150ms var(--gemak) both;
+  }
+
+  html:not([data-zuinig]) .welkom--uit-de-mist .welkom__bergen .vlag {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    animation: welkom-vlag 380ms 1150ms var(--veer) both;
+  }
+
+  html:not([data-zuinig]) .welkom--uit-de-mist .welkom__mist {
+    animation: welkom-mist 1500ms 100ms cubic-bezier(0.4, 0, 0.6, 1) both;
+  }
+
+  html:not([data-zuinig]) .welkom--uit-de-mist .welkom__mist--1 {
+    animation-delay: 220ms;
+    --mist-weg: 60px;
+  }
+
+  html:not([data-zuinig]) .welkom--uit-de-mist .welkom__mist--2 {
+    animation-delay: 340ms;
+  }
+
+  html:not([data-zuinig]) .welkom--uit-de-mist .welkom__kop h1 {
+    animation: welkom-tekst 420ms 450ms var(--gemak) both;
+  }
+
+  html:not([data-zuinig]) .welkom--uit-de-mist .welkom__zin {
+    animation: welkom-tekst 420ms 600ms var(--gemak) both;
+  }
+
+  html:not([data-zuinig]) .welkom--uit-de-mist .welkom__getal > span {
+    animation: welkom-getal 650ms 650ms var(--gemak) both;
+  }
+}
+
+@keyframes welkom-berg-op {
+  from {
+    transform: translateY(70px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes welkom-vlag {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes welkom-mist {
+  from {
+    opacity: 0.95;
+    transform: translateX(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(var(--mist-weg, -70px)) scale(1.15);
+  }
+}
+
+@keyframes welkom-tekst {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes welkom-getal {
+  from {
+    transform: translateY(105%);
+  }
+  75% {
+    transform: translateY(-6%);
+  }
+  to {
+    transform: none;
+  }
+}

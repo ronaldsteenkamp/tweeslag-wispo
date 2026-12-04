@@ -7,6 +7,8 @@ import { TestPaneel } from './components/TestPaneel'
 import { Welkom } from './components/Welkom'
 import { SkipasBlad } from './components/SkipasBlad'
 import { draaitAlsApp } from './lib/installatie'
+import { useNaIntro } from './lib/intro'
+import { flushSync } from 'react-dom'
 import { config } from './config'
 import { haalAllesVooraf } from './lib/data'
 import { reisFase, tabsVoor, type Tab } from './lib/navigatie'
@@ -86,6 +88,17 @@ function tabUitAdres(tabs: Tab[]): Scherm {
   return (SCHERMEN as string[]).includes(h) ? (h as Scherm) : 'home'
 }
 
+/**
+ * Van het welkomstscherm naar Home met het skipas-blad: met de View Transitions API een zachte
+ * overgang (het welkom vervaagt, Home en het blad komen op). Zonder die API, bij minder beweging of
+ * Zuinig op de berg gewoon meteen.
+ */
+function metOvergang(wissel: () => void) {
+  const doc = document as Document & { startViewTransition?: (f: () => void) => unknown }
+  if (!doc.startViewTransition || minderBeweging() || document.documentElement.hasAttribute('data-zuinig')) return wissel()
+  doc.startViewTransition(() => flushSync(wissel))
+}
+
 export default function App() {
   // De middelste tab schuift mee met de reis (Paklijst → Kaart → Clubblad); eens per minuut kijken
   const fase = reisFase(useNu(60_000))
@@ -110,6 +123,8 @@ export default function App() {
   const toonInstalleren = !welkomGehad && !installatieGezien && !draaitAlsApp()
   // Testmodus, 'Welkomstscherm bekijken': eerst het installatie-welkom, dan het skipas-blad
   const [proefSkipas, setProefSkipas] = useState(false)
+  // Bij de eerste start vanaf het beginscherm komt het skipas-blad pas na de intro (lib/intro.ts)
+  const naIntro = useNaIntro()
   const [naam] = useOpgeslagen<string | null>('naam', null)
   // De kamerverdeling is alleen voor de reisleiding (zie config.ts)
   const magVerdelen = naam !== null && config.reisleiding.includes(naam)
@@ -347,9 +362,9 @@ export default function App() {
         )}
       </main>
       {toonInstalleren ? (
-        <Welkom onVerder={() => setInstallatieGezien(true)} />
+        <Welkom onVerder={() => metOvergang(() => setInstallatieGezien(true))} />
       ) : !welkomGehad ? (
-        <SkipasBlad onKlaar={welkomKlaar} />
+        naIntro && <SkipasBlad onKlaar={welkomKlaar} />
       ) : proefSkipas && welkomInBeeld() ? (
         <SkipasBlad
           proef
@@ -359,7 +374,7 @@ export default function App() {
           }}
         />
       ) : (
-        welkomInBeeld() && <Welkom proef onVerder={() => setProefSkipas(true)} />
+        welkomInBeeld() && <Welkom proef onVerder={() => metOvergang(() => setProefSkipas(true))} />
       )}
       <ProfielVenster />
       <BadgeMelding />
