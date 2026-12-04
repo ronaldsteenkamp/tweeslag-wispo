@@ -11,10 +11,9 @@
  *   {nachtjes}  '12 nachtjes' / '1 nachtje' tot de bus (alleen zinnig vóór vertrek)
  *   {categorie} naam van het onderwerp (alleen bij een compleet onderwerp)
  *
- * '{n} van {totaal}' staat altijd ook klein onder de melding, dus een tekst hoeft het getal niet te noemen.
+ * Een tekst hoeft het getal niet te noemen: de stand zie je aan de skiër en de hoogtemeter in de kop.
  * Houd teksten kort (±12 woorden): op een telefoon passen er twee regels.
- * Liever geen emoji: die tekent elke telefoon anders en ze vloeken met de eigen stempels en het
- * bergtopje. Een afgerond onderwerp krijgt vanzelf al een streep in zijn pistekleur.
+ * Liever geen emoji: die tekent elke telefoon anders en ze vloeken met de eigen stempels. Een afgerond onderwerp krijgt vanzelf al een streep in zijn pistekleur.
  * Zet na {rest} geen zelfstandig naamwoord ('nog {rest} dingen'), anders staat er straks 'nog 1 dingen'.
  *
  * Niveaus volgen de pistekleuren, net als de route in de kop:
@@ -183,15 +182,4 @@ export const CATEGORIE_SPECIAAL: Record<string, string[]> = {
     'Je eigen lijstje compleet. Zelf bedacht, zelf ingepakt.',
     'Ook je eigen spullen erin. Niks vergeten, knap.',
   ],
-}
-
-/** Kleine regel onder de melding (altijd zichtbaar) */
-export const NIVEAU_NAAM: Record<Niveau, string> = {
-  leeg: 'nog in het dal',
-  een: 'groene piste',
-  groen: 'groene piste',
-  blauw: 'blauwe piste',
-  rood: 'rode piste',
-  zwart: 'zwarte piste',
-  top: 'op de top',
 }
