@@ -273,6 +273,10 @@
   touch-action: manipulation;
 }
 
+.testpaneel__knoppen .is-breed {
+  grid-column: 1 / -1;
+}
+
 .testpaneel__knoppen button:disabled {
   border-color: var(--lijn);
   color: var(--inkt-zacht);

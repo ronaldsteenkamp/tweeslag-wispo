@@ -298,8 +298,11 @@ export function ProfielFormulier({
   profiel,
   onKlaar,
   laterLabel = 'Later',
+  proef = false,
 }: {
   profiel: Profiel
+  /** Testmodus (welkomstscherm bekijken): niets bewaren */
+  proef?: boolean
   /** opgeslagen: true na Plakken, false na Later/Annuleren */
   onKlaar: (opgeslagen: boolean) => void
   laterLabel?: string
@@ -351,7 +354,7 @@ export function ProfielFormulier({
 
   const opslaan = (e: React.FormEvent) => {
     e.preventDefault()
-    slaProfielOp({ ...profiel, ski, niveau, feitje, karaoke, artiest, angst, foto, fotoLokaal })
+    if (!proef) slaProfielOp({ ...profiel, ski, niveau, feitje, karaoke, artiest, angst, foto, fotoLokaal })
     onKlaar(true)
   }
 
@@ -565,9 +568,11 @@ function Tekstveld({
  * Je bijnaam invullen of aanpassen. Wordt los van de rest van het profiel opgeslagen,
  * zodat dat ook kan als je profiel nog niet af is.
  */
-export function BijnaamVeld({ namen }: { namen: string[] }) {
-  const [naam] = useOpgeslagen<string | null>('naam', null)
-  const { bijnaam, fout: serverFout, teVersturen } = useEigenBijnaam()
+export function BijnaamVeld({ namen, proefNaam }: { namen: string[]; /** Testmodus: deze naam, niets bewaren */ proefNaam?: string }) {
+  const [eigenNaam] = useOpgeslagen<string | null>('naam', null)
+  const eigen = useEigenBijnaam()
+  const { bijnaam, fout: serverFout, teVersturen } = proefNaam ? { bijnaam: null, fout: null, teVersturen: false } : eigen
+  const naam = proefNaam ?? eigenNaam
   const [tekst, setTekst] = useState(bijnaam ?? '')
   const [opgeslagen, setOpgeslagen] = useState(false)
   // Komt er van de server een andere bijnaam binnen (bijv. al bezet), dan het veld bijwerken
@@ -579,7 +584,7 @@ export function BijnaamVeld({ namen }: { namen: string[] }) {
   const opslaan = (e: React.FormEvent) => {
     e.preventDefault()
     if (fout || !gewijzigd) return
-    slaBijnaamOp(tekst)
+    if (!proefNaam) slaBijnaamOp(tekst)
     setOpgeslagen(true)
   }
 
