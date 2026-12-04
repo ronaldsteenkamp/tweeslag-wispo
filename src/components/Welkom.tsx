@@ -12,6 +12,8 @@ import { Sneeuw } from './Sneeuw'
 import { Bergen, MEIJE, cameraVoor } from './Bergen'
 // Ingebakken in de bundel (?inline), zodat het logo er bij de allereerste keer openen meteen staat
 import woordmerk from '../assets/2slag-winter.svg?inline'
+// QR-code naar de app (npm run qr), voor wie de link op de computer opent
+import qrCode from '../../qr/tweeslag-wispo-qr.svg?inline'
 import '../styles/barlow.css'
 import '../styles/welkom.css'
 
@@ -23,6 +25,10 @@ import '../styles/welkom.css'
  * `proef` (testmodus, 'Welkomstscherm bekijken'): precies hetzelfde scherm, maar de naam, het
  * plaatje en de bijnaam die je kiest worden niet bewaard of verstuurd, er wordt niet om meldingen
  * gevraagd, en de stap 'op je beginscherm' komt ook als de app al geïnstalleerd is.
+ *
+ * Op de computer begint het met de QR-code (Wispo is voor je telefoon). In de ingebouwde browser van
+ * een andere app (WhatsApp, Instagram, scanner) begint het met 'open in Safari/Chrome', want daar
+ * kan installeren niet en ben je wat je invult straks kwijt. Zie design-review/welkom/evaluatie.md.
  */
 export function Welkom({ onKlaar, proef = false }: { onKlaar: () => void; proef?: boolean }) {
   const { data, fout } = useData('kamers')
@@ -31,13 +37,21 @@ export function Welkom({ onKlaar, proef = false }: { onKlaar: () => void; proef?
   const [proefNaam, setProefNaam] = useState<string | null>(null)
   const naam = proef ? proefNaam : echteNaam
   const setNaam = proef ? setProefNaam : setEchteNaam
-  const { platform, geinstalleerd, kanDirectInstalleren } = useInstallatie()
-  const [stap, setStap] = useState<'naam' | 'profiel' | 'installeren'>('naam')
+  const { platform, omgeving, geinstalleerd, kanDirectInstalleren } = useInstallatie()
+  const opComputer = omgeving.os === 'computer'
+  const inApp = omgeving.inApp && !geinstalleerd
+  const [stap, setStap] = useState<'computer' | 'naam' | 'profiel' | 'installeren'>(() =>
+    opComputer ? 'computer' : inApp ? 'installeren' : 'naam',
+  )
+  // In de in-app browser toch hier verder: dan na je naam niet nog eens de uitleg
+  const [hierVerder, setHierVerder] = useState(false)
   const mijnProfiel = useMijnProfiel()
   const profiel = proef ? (proefNaam ? leegProfiel(proefNaam) : null) : mijnProfiel
   const toon = useToonNaam()
   const vak = useRef<HTMLDivElement>(null)
-  const vraagMeldingen = proef ? () => {} : vraagMeldingenBijWelkom
+  // Niet op de computer en niet in een in-app browser: daar heeft het geen zin (en op een iPhone kan het
+  // alleen in de app op het beginscherm; vraagMeldingenBijWelkom doet dan zelf al niets)
+  const vraagMeldingen = proef || opComputer || inApp ? () => {} : vraagMeldingenBijWelkom
 
   // Installeren heeft alleen zin als de app nog niet op het beginscherm staat
   const kanInstalleren = proef || (!geinstalleerd && (platform !== 'anders' || kanDirectInstalleren))
@@ -51,7 +65,8 @@ export function Welkom({ onKlaar, proef = false }: { onKlaar: () => void; proef?
     if (stap === 'installeren' && geinstalleerd && !proef) onKlaar()
   }, [stap, geinstalleerd, onKlaar, proef])
 
-  const naNaam = () => (kanInstalleren ? setStap('installeren') : onKlaar())
+  const naNaam = () => (kanInstalleren && !hierVerder ? setStap('installeren') : onKlaar())
+  const browserNaam = omgeving.os === 'ios' ? 'Safari' : 'Chrome'
 
   return (
     <div className="welkom" role="dialog" aria-modal="true" aria-labelledby="welkom-titel" ref={vak}>
@@ -59,7 +74,17 @@ export function Welkom({ onKlaar, proef = false }: { onKlaar: () => void; proef?
         <Sneeuw aantal={8} />
         <img src={woordmerk} alt="Tweeslag" className="welkom__logo" width={86} height={40} />
         <h1 id="welkom-titel">
-          {stap === 'naam' ? 'Pak je skipas' : stap === 'profiel' ? 'Maak je plaatje' : naam ? `Hoi ${toon(naam)}` : 'Bijna klaar'}
+          {stap === 'computer'
+            ? 'Pak je telefoon'
+            : stap === 'naam'
+              ? 'Pak je skipas'
+              : stap === 'profiel'
+                ? 'Maak je plaatje'
+                : inApp && !hierVerder
+                  ? `Even naar ${browserNaam}`
+                  : naam
+                    ? `Hoi ${toon(naam)}`
+                    : 'Bijna klaar'}
         </h1>
         {stap === 'naam' && (
           <p className="welkom__zin">Er hangt er een met jouw naam. Daarmee weet de app welke kamer en score bij jou horen.</p>
@@ -68,7 +93,22 @@ export function Welkom({ onKlaar, proef = false }: { onKlaar: () => void; proef?
       </header>
 
       <div className="welkom__inhoud">
-        {stap === 'naam' ? (
+        {stap === 'computer' ? (
+          <>
+            <h2>Open Wispo op je telefoon</h2>
+            <p>
+              Wispo is gemaakt voor in je broekzak op de berg. Richt de camera van je telefoon op de code: binnen een
+              minuut staat hij op je beginscherm.
+            </p>
+            <img className="welkom__qr" src={qrCode} alt="QR-code naar Wispo" width={220} height={220} />
+            <p className="klein">
+              Of typ op je telefoon: <strong className="kies-tekst">{`${location.host}${import.meta.env.BASE_URL}`}</strong>
+            </p>
+            <button type="button" className="tekstknop welkom__later" onClick={() => setStap('naam')}>
+              Toch hier op de computer verder
+            </button>
+          </>
+        ) : stap === 'naam' ? (
           <>
             {data ? (
               <NaamKiezer
@@ -107,6 +147,22 @@ export function Welkom({ onKlaar, proef = false }: { onKlaar: () => void; proef?
             </p>
             <BijnaamVeld namen={namen} proefNaam={proef ? (proefNaam ?? undefined) : undefined} />
             <ProfielFormulier profiel={profiel} onKlaar={naNaam} proef={proef} />
+          </>
+        ) : inApp && !hierVerder ? (
+          <>
+            <div className="kaartje installatie">
+              <InstallatieUitleg direct />
+            </div>
+            <button
+              type="button"
+              className="tekstknop welkom__later"
+              onClick={() => {
+                setHierVerder(true)
+                setStap('naam')
+              }}
+            >
+              Toch hier verder
+            </button>
           </>
         ) : (
           <>

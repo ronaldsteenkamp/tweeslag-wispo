@@ -83,6 +83,17 @@
   font: 700 26px/1.05 var(--w-smal);
 }
 
+/* QR-code op de computer */
+.welkom__qr {
+  display: block;
+  width: 220px;
+  height: 220px;
+  padding: 10px;
+  border-radius: var(--rond-blok);
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--w-lijn), var(--schaduw-zweef);
+}
+
 .welkom__later {
   align-self: flex-start;
   color: var(--w-zacht);
