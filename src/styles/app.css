@@ -35,8 +35,7 @@ p {
 .melding--test,
 .tijdlijn__locatie,
 .kaartvak__hint,
-.kaartvak__melding,
-.voortgang__tekst {
+.kaartvak__melding {
   font-family: var(--font-kop);
 }
 
@@ -281,11 +280,13 @@ button {
   text-decoration: none;
   text-align: center;
   touch-action: manipulation;
-  transition: transform 0.08s ease;
+  transition: transform var(--duur-tik) var(--gemak);
 }
 
+/* Indrukken meteen (0 ms), loslaten zacht terug */
 .knop:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
+  transition-duration: 0ms;
 }
 
 .knop:disabled {
@@ -476,6 +477,44 @@ button {
   }
 }
 
+/* ---------- Stempelslag (motion-lab, voorstel 5) ----------
+   Eén gebaar voor elk stempel in de app: valt schuin van boven, drukt even in, veert één keer terug.
+   Elk stempel zet zijn eigen ruststand in --stempel-basis (bijv. rotate(-14deg)), de slag komt erbovenop. */
+@keyframes stempelslag {
+  0% {
+    transform: var(--stempel-basis, none) rotate(-9deg) scale(1.7);
+    opacity: 0;
+  }
+  55% {
+    transform: var(--stempel-basis, none) scale(0.94);
+    opacity: 1;
+  }
+  78% {
+    transform: var(--stempel-basis, none) scale(1.03);
+  }
+  100% {
+    transform: var(--stempel-basis, none);
+    opacity: 1;
+  }
+}
+
+/* ---------- Klep (motion-lab, voorstel 9): een getal klapt om als een vertrekbord ---------- */
+.klep {
+  display: inline-block;
+  transform-origin: 50% 0;
+}
+
+.klep.is-om {
+  animation: klep-om var(--duur-wissel) var(--gemak);
+}
+
+@keyframes klep-om {
+  from {
+    transform: perspective(300px) rotateX(-80deg);
+    opacity: 0.25;
+  }
+}
+
 /* ---------- Toast & dialoog ---------- */
 
 .toast {
@@ -483,7 +522,7 @@ button {
   left: 12px;
   right: 12px;
   bottom: calc(var(--tabbalk-hoogte) + var(--onder) + 12px);
-  z-index: 30;
+  z-index: 19; /* net onder de tabbalk (20): de toast komt van erachter vandaan */
   max-width: 600px;
   margin: 0 auto;
   display: flex;
@@ -497,6 +536,18 @@ button {
   color: var(--achtergrond);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
   font-weight: 600;
+  animation: toast-op var(--duur-wissel) var(--gemak) both;
+}
+
+/* Van achter de tabbalk omhoog (weggaan: lib/uitgang.ts) */
+@keyframes toast-op {
+  from {
+    transform: translateY(calc(100% + 16px));
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 .toast--succes {
@@ -522,6 +573,14 @@ button {
   place-items: end center;
   padding: 16px 16px calc(16px + var(--onder));
   background: rgba(3, 6, 24, 0.55);
+  animation: sluier-in var(--duur-wissel) var(--gemak) both;
+}
+
+/* De achtergrond wordt rustig donker; alleen de kleur, zodat het blad zelf meteen vol staat */
+@keyframes sluier-in {
+  from {
+    background-color: rgba(3, 6, 24, 0);
+  }
 }
 
 .dialoog {
@@ -533,7 +592,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  animation: omhoog 0.2s ease-out;
+  animation: blad-op var(--duur-blad) var(--gemak) both;
 }
 
 .dialoog__knoppen {
@@ -541,6 +600,13 @@ button {
   grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-top: 6px;
+}
+
+/* Een blad schuift vanaf de onderrand van het scherm omhoog (weggaan: lib/uitgang.ts) */
+@keyframes blad-op {
+  from {
+    transform: translateY(calc(100% + 32px));
+  }
 }
 
 @keyframes omhoog {
@@ -1135,108 +1201,6 @@ html.venster-open body {
 .tijdlijn__item.is-straks::after {
   background: var(--opvallend);
   border-color: var(--opvallend);
-}
-
-/* ---------- Paklijst ---------- */
-
-.voortgang {
-  position: sticky;
-  top: calc(var(--boven) + 8px);
-  z-index: 5;
-}
-
-.voortgang__tekst {
-  display: flex;
-  justify-content: space-between;
-  font-size: 1.05rem;
-}
-
-.voortgang__balk {
-  height: 14px;
-  border-radius: 999px;
-  background: var(--oppervlak-2);
-  overflow: hidden;
-}
-
-.voortgang__balk > div {
-  height: 100%;
-  border-radius: inherit;
-  background: var(--voortgang);
-  transition: width 0.3s ease;
-}
-
-.teller {
-  flex: none;
-  font-weight: 700;
-  color: var(--tekst-zacht);
-  font-variant-numeric: tabular-nums;
-}
-
-.teller--klaar {
-  color: var(--succes);
-}
-
-.vinklijst {
-  list-style: none;
-  margin: 0 -8px;
-  padding: 0;
-}
-
-.vinklijst__eigen {
-  display: flex;
-  align-items: center;
-}
-
-.vinklijst__eigen .vinkregel {
-  flex: 1;
-}
-
-.vinkregel {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 56px;
-  padding: 6px 8px;
-  border-radius: 12px;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.vinkregel:active {
-  background: var(--oppervlak-2);
-}
-
-.vinkregel input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-
-.vinkregel__vak {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 2.5px solid var(--tekst-zacht);
-  border-radius: 10px;
-  color: #fff;
-}
-
-.vinkregel input:focus-visible + .vinkregel__vak {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.vinkregel.is-aan .vinkregel__vak {
-  background: var(--succes);
-  border-color: var(--succes);
-}
-
-.vinkregel.is-aan .vinkregel__tekst {
-  color: var(--tekst-zacht);
-  text-decoration: line-through;
 }
 
 .toevoegen {
@@ -2199,7 +2163,7 @@ html.venster-open body {
   color: #fff;
   font-size: 0.85rem;
   pointer-events: none;
-  animation: vervaag 0.4s 4s forwards;
+  animation: vervaag var(--duur-blad) 4s forwards;
 }
 
 @keyframes vervaag {
@@ -2461,7 +2425,7 @@ body:has(.huidig .kaartbalk) .toast {
   border-radius: 14px 14px 0 0;
   background: var(--papier-vlak);
   box-shadow: 0 -1px 0 rgba(13, 0, 88, 0.12);
-  animation: omhoog 0.2s ease-out;
+  animation: blad-op var(--duur-blad) var(--gemak) both;
 }
 
 .kaartblad p {
@@ -2630,7 +2594,7 @@ body:has(.huidig .kaartbalk) .toast {
   height: 30px;
   border-radius: 999px;
   background: #8e8da3;
-  transition: background 0.15s;
+  transition: background var(--duur-tik) var(--gemak);
 }
 
 .deelschakelaar i::after {
@@ -2642,7 +2606,7 @@ body:has(.huidig .kaartbalk) .toast {
   height: 24px;
   border-radius: 50%;
   background: var(--papier-vlak);
-  transition: transform 0.15s;
+  transition: transform var(--duur-tik) var(--gemak);
 }
 
 .deelschakelaar input:checked + i {
@@ -3013,7 +2977,7 @@ body:has(.huidig .kaartbalk) .toast {
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  animation: knal 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+  animation: knal var(--duur-blad) var(--veer);
 }
 
 @keyframes knal {
@@ -3040,6 +3004,41 @@ html[data-zuinig] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/*
+ * Minder beweging en Zuinig: wat erbij komt of wisselt, vervaagt kort in plaats van te springen.
+ * Geen verplaatsing, schaal of draai; alleen dekking, in --duur-tik. (Weggaan: lib/uitgang.ts.)
+ * Deze regels winnen van de 0,01 ms hierboven, omdat ze specifieker zijn.
+ */
+@keyframes vervaag-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialoog-achtergrond,
+  .dialoog,
+  .kaartblad,
+  .casino__popup,
+  .toast,
+  .spel__toast,
+  .bewijs-achtergrond,
+  .redenblad,
+  .welkom,
+  .blad {
+    animation: vervaag-in var(--duur-tik) linear both !important;
+  }
+}
+html[data-zuinig] :is(.dialoog-achtergrond, .dialoog, .kaartblad, .casino__popup, .toast, .spel__toast, .bewijs-achtergrond, .redenblad, .welkom, .blad) {
+  animation: vervaag-in var(--duur-tik) linear both !important;
+}
+/* Een kopie die weggaat (lib/uitgang.ts) speelt zijn binnenkomst niet nog eens af */
+:root [data-uitgang][data-uitgang],
+:root [data-uitgang][data-uitgang] * {
+  animation: none !important;
+  transition: none !important;
+  pointer-events: none !important;
 }
 
 html[data-zuinig] .sneeuw {
@@ -3278,7 +3277,6 @@ html[data-zuinig] .sneeuw {
   width: 100%;
   accent-color: var(--accent);
 }
-
 
 .verdelen__github summary {
   display: flex;
@@ -4093,7 +4091,15 @@ html[data-zuinig] .sneeuw {
     0 6px 14px rgba(0, 0, 0, 0.45),
     inset 0 0 10px rgba(0, 0, 0, 0.35);
   color: #fff;
-  animation: omhoog 0.2s ease-out;
+  animation: popup-in var(--duur-wissel) var(--gemak) both;
+}
+
+/* De uitslag wordt op het vilt neergelegd */
+@keyframes popup-in {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
 }
 
 .casino__uitslagrij {
@@ -4236,8 +4242,8 @@ html[data-zuinig] .sneeuw {
   font-weight: 700;
   touch-action: manipulation;
   transition:
-    transform 0.15s ease-out,
-    box-shadow 0.15s ease-out;
+    transform var(--duur-tik) var(--gemak),
+    box-shadow var(--duur-tik) var(--gemak);
 }
 
 .fiche--10 {
@@ -4345,7 +4351,6 @@ html[data-zuinig] .sneeuw {
     border-top-left-radius: 12px;
   }
 }
-
 
 /* =====================================================================================
  * NIEUWE SCHERMKOPPEN (config.nieuweKoppen, components/SchermKop.tsx)
@@ -4541,37 +4546,6 @@ html[data-zuinig] .sneeuw {
   opacity: 0.85;
 }
 
-/* Voortgangsbalk in de kop (Paklijst) */
-.schermkop__extra .voortgang__balk {
-  height: 10px;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.schermkop__extra .voortgang__balk > div {
-  background: linear-gradient(90deg, #7fd3ea, var(--tweeslag-lichtblauw));
-}
-
-/* Alles ingepakt: groene balk met het vinkje van de klare categorieën aan het eind */
-.voortgang__houder {
-  position: relative;
-}
-
-.voortgang__houder.is-klaar .voortgang__balk > div,
-.schermkop__extra .voortgang__houder.is-klaar .voortgang__balk > div {
-  background: var(--succes);
-}
-
-.voortgang__vinkje {
-  position: absolute;
-  right: -4px;
-  top: 50%;
-  width: 24px;
-  height: 24px;
-  margin-top: -12px;
-  /* Een wit randje, zodat het rondje ook op de donkerblauwe kop goed te zien is */
-  filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.9));
-}
-
 /* Tijdens het wegscrollen wordt de inhoud kleiner en lichter; de balk komt er zacht in.
    Alleen zonder 'minder beweging': anders scrolt de kop gewoon weg en staat de balk er ineens. */
 @media (prefers-reduced-motion: no-preference) {
@@ -4667,130 +4641,6 @@ html[data-zuinig] .sneeuw {
     0 0 0 8px var(--accent);
   margin: 8px 0;
 }
-/* ---- Paklijst: vinkanimatie, klare categorie die inklapt (tik op de kop: open/dicht), feest bij 100% ---- */
-
-/* Groene rand zonder dat de kaart groter wordt: de rand blijft 1px, een schaduw aan de binnenkant
-   maakt hem dikker */
-.categorie--klaar {
-  border-color: var(--succes);
-  box-shadow:
-    inset 0 0 0 1px var(--succes),
-    var(--schaduw);
-}
-
-.categorie__kop {
-  margin: -18px; /* de hele bovenkant van de kaart is de knop */
-}
-
-.categorie__knop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  padding: 18px; /* geen min-height: dan is de kop precies even hoog als bij een open categorie */
-  border: 0;
-  border-radius: var(--radius);
-  background: none;
-  font: inherit;
-  text-align: left;
-  touch-action: manipulation;
-}
-
-.categorie__knop:active {
-  background: var(--succes-zacht);
-}
-
-.categorie__knop .teller {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 1rem; /* niet de grote letters van de kop */
-  white-space: nowrap;
-}
-
-/* Vinkje bij een klare categorie: groen rondje met een wit vinkje dat zich even tekent */
-.categorie__vinkje {
-  width: 26px;
-  height: 26px;
-  flex: none;
-  animation: vinkje-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.categorie__vinkje circle {
-  fill: var(--succes);
-}
-
-.categorie__vinkje path {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 20;
-  stroke-dashoffset: 0;
-  animation: vinkje-teken 0.35s ease-out 0.15s both;
-}
-
-@keyframes vinkje-in {
-  from {
-    transform: scale(0.4);
-    opacity: 0;
-  }
-}
-
-@keyframes vinkje-teken {
-  from {
-    stroke-dashoffset: 20;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .categorie__vinkje,
-  .categorie__vinkje path {
-    animation: none;
-  }
-}
-
-/* Pijltje: wijst omlaag als de categorie dicht is, omhoog als hij open is */
-.categorie__pijl {
-  width: 9px;
-  height: 9px;
-  border-right: 2.5px solid currentColor;
-  border-bottom: 2.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform 0.25s ease;
-}
-
-.categorie:not(.is-ingeklapt) .categorie__pijl {
-  transform: translateY(2px) rotate(-135deg);
-}
-
-/* Inklappen: de lijst schuift soepel dicht (grid-rij van 1fr naar 0fr), de kaart houdt dezelfde opbouw */
-.categorie__inhoud {
-  display: grid;
-  grid-template-rows: 1fr;
-  margin-top: 0;
-  transition:
-    grid-template-rows 0.3s ease,
-    margin-top 0.3s ease,
-    visibility 0s;
-}
-
-.categorie__inhoud > .vinklijst {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.categorie.is-ingeklapt .categorie__inhoud {
-  grid-template-rows: 0fr;
-  margin-top: -10px; /* de tussenruimte van .kaartje opheffen */
-  visibility: hidden; /* niet meer aan te tikken of voor te lezen */
-  transition:
-    grid-template-rows 0.3s ease,
-    margin-top 0.3s ease,
-    visibility 0s 0.3s;
-}
 
 /* Feest over het hele scherm (components/Feestregen.tsx) */
 .feestregen {
@@ -4800,34 +4650,6 @@ html[data-zuinig] .sneeuw {
   width: 100%;
   height: 100%;
   pointer-events: none;
-}
-@keyframes vink-plop {
-  0% {
-    transform: scale(0.8);
-  }
-  55% {
-    transform: scale(1.18);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes vink-teken {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .vinkregel.is-net .vinkregel__vak {
-    animation: vink-plop 0.35s ease-out;
-  }
-  .vinkregel.is-net .vinkregel__vak path {
-    stroke-dasharray: 22;
-    stroke-dashoffset: 22;
-    animation: vink-teken 0.3s 0.05s ease-out forwards;
-  }
 }
 
 /* Spel: de score staat in de kop; een korte regel eronder */
@@ -5027,7 +4849,7 @@ button.badge {
   background: var(--oppervlak);
   box-shadow: var(--schaduw), 0 6px 18px rgba(13, 0, 88, 0.14);
   font-size: 0.9rem;
-  animation: badgeballon-in 0.15s ease-out;
+  animation: badgeballon-in var(--duur-tik) var(--gemak);
 }
 
 .badgeballon strong {

@@ -223,8 +223,10 @@ function Blad({
   vorige,
   volgende,
   naar,
+  richting = 1,
 }: {
   dag: Dag
+  richting?: 1 | -1
   nummer: number
   aantal: number
   nu: Date
@@ -243,7 +245,7 @@ function Blad({
   ].sort((a, b) => a.t - b.t)
 
   return (
-    <article className="blad" aria-labelledby="bladkop">
+    <article className="blad" aria-labelledby="bladkop" style={{ '--richting': richting } as CSSProperties}>
       <p className="blad__kicker" aria-hidden="true">
         <span>
           {isVandaag ? 'Vandaag · ' : ''}
@@ -353,6 +355,8 @@ export default function Planning({ naarWeer }: { naarWeer: () => void }) {
   const weerPerDag = new Map((weer?.locaties[0]?.dagen ?? []).map((d) => [d.datum, d]))
   const [weergave, setWeergave] = useState<'dag' | 'reis'>('reis')
   const [gekozen, setGekozen] = useState<string | null>(null)
+  // Waar de nieuwe dag vandaan komt: 1 = van rechts (later), -1 = van links (eerder)
+  const [richting, setRichting] = useState<1 | -1>(1)
   /** Voor welke datum we al naar "vandaag" gesprongen zijn */
   const gezet = useRef<string | null>(null)
 
@@ -402,6 +406,8 @@ export default function Planning({ naarWeer }: { naarWeer: () => void }) {
   }
 
   const naar = (datum: string) => {
+    const oud = data.dagen.findIndex((d) => d.datum === (gekozen ?? data.dagen[0]?.datum))
+    setRichting(data.dagen.findIndex((d) => d.datum === datum) < oud ? -1 : 1)
     setGekozen(datum)
     setWeergave('dag')
     window.scrollTo({ top: 0 })
@@ -476,6 +482,7 @@ export default function Planning({ naarWeer }: { naarWeer: () => void }) {
         <Blad
           key={dag.datum}
           dag={dag}
+          richting={richting}
           nummer={dagNr + 1}
           aantal={data.dagen.length}
           nu={nu}

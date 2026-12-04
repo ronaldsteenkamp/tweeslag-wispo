@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { curve } from '../lib/beweging'
 import { useBackend } from '../lib/backend'
 import { metEchteNaam, useToonNaam } from '../lib/bijnamen'
 import { useData } from '../lib/data'
@@ -236,7 +237,7 @@ function RangLijst({ rijen, vorige, leeg }: { rijen: Rij[]; vorige?: Record<stri
       nieuw.set(el.dataset.sleutel!, top)
       const oud = posities.current.get(el.dataset.sleutel!)
       if (oud !== undefined && oud !== top && !minderBeweging()) {
-        el.animate([{ transform: `translateY(${oud - top}px)` }, { transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.2,.8,.2,1)' })
+        el.animate([{ transform: `translateY(${oud - top}px)` }, { transform: 'none' }], { duration: 800, easing: curve('--gemak', 'ease-out') })
       }
     }
     posities.current = nieuw

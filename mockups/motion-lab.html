@@ -1,0 +1,1329 @@
+<title>Wispo Motion-lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/*
+ * Motion-lab van de Wispo-app: losse demo, niet in de app-navigatie.
+ * Kleuren en letters = src/styles/theme.css (licht 'verse sneeuw', donker 'nacht op de berg').
+ * Opbouw: kop als SchermKop, bedieningsbalk sticky, per voorstel een kaart met NU | VOORSTEL.
+ */
+:root {
+  --tweeslag-donkerblauw: #0d0058;
+  --tweeslag-lichtblauw: #099fc4;
+  --font: Barlow, 'Trebuchet MS', system-ui, sans-serif;
+  --font-smal: 'Barlow Condensed', 'Trebuchet MS', system-ui, sans-serif;
+  --lucht: #0d0058;
+  --op-lucht: #ffffff;
+  --op-lucht-zacht: #9fe3f4;
+  --papier: #f5f8fb;
+  --papier-vlak: #ffffff;
+  --papier-diep: #e6edf3;
+  --inkt: #0d0058;
+  --inkt-zacht: #4b4e6b;
+  --lijn: #d3dde7;
+  --lijn-sterk: #0d0058;
+  --ijsblauw: #099fc4;
+  --ijsblauw-inkt: #05607a;
+  --ijsblauw-zacht: #d3eff7;
+  --memo: #fff1a8;
+  --memo-inkt: #3a3000;
+  --piste-groen: #1e7a4c;
+  --piste-blauw: #1d5fc4;
+  --piste-rood: #c4212f;
+  --piste-zwart: #17171c;
+  --knop: #0d0058;
+  --op-knop: #ffffff;
+  --glas: rgba(255, 255, 255, 0.82);
+  --sluier: rgba(3, 6, 24, 0.55);
+  --schaduw-zweef: 0 10px 30px rgba(13, 0, 88, 0.18), 0 2px 6px rgba(13, 0, 88, 0.08);
+  --berg-0: #5f6aa8;
+  --berg-1: #8e97c4;
+  --berg-2: #c3cbe0;
+  --berg-3: #e9f1f5;
+  --rond-blok: 14px;
+
+  /* ===== HET VOORGESTELDE MOTION-SYSTEEM (komt in theme.css; de eerste vijf bestaan al) ===== */
+  --duur-tik: 120ms;     /* feedback op een tik: indrukken loslaten, kleur, vinkje */
+  --duur-wissel: 240ms;  /* iets wisselt op dezelfde plek: tab, dag, segment, toast, inklappen */
+  --duur-blad: 320ms;    /* een vlak komt erbij: blad, dialoog, kaartblad */
+  --duur-weg: 180ms;     /* alles wat weggaat: korter dan binnenkomen */
+  --duur-feest: 600ms;   /* beloningsmoment: stempel, uitslag, ter perse, hoogtemeter */
+  --gemak: cubic-bezier(0.2, 0.8, 0.2, 1);   /* binnenkomen en wisselen: snel weg, zacht neerzetten */
+  --gemak-uit: cubic-bezier(0.4, 0, 1, 1);   /* weggaan: rustig los, dan weg */
+  --veer: cubic-bezier(0.3, 1.45, 0.5, 1);   /* één keer doorschieten: alleen voor beloningen */
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --papier: #0c0a2c; --papier-vlak: #16133d; --papier-diep: #221e54;
+    --inkt: #eef0fa; --inkt-zacht: #b4b7d4; --lijn: #302c68; --lijn-sterk: #c9cdf0;
+    --ijsblauw-inkt: #6fd6ef; --ijsblauw-zacht: #123a55; --memo: #e8d77a;
+    --piste-groen: #2f9e66; --piste-blauw: #3f7ff0; --piste-rood: #e0444f; --piste-zwart: #000000;
+    --knop: #099fc4; --op-knop: #04203a; --glas: rgba(22, 19, 61, 0.82); --sluier: rgba(0, 0, 0, 0.6);
+    --schaduw-zweef: 0 10px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+    --berg-0: #262a63; --berg-1: #3a3f7e; --berg-2: #6b72a8; --berg-3: #c7d0e6;
+  }
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --papier: #0c0a2c; --papier-vlak: #16133d; --papier-diep: #221e54;
+  --inkt: #eef0fa; --inkt-zacht: #b4b7d4; --lijn: #302c68; --lijn-sterk: #c9cdf0;
+  --ijsblauw-inkt: #6fd6ef; --ijsblauw-zacht: #123a55; --memo: #e8d77a;
+  --piste-groen: #2f9e66; --piste-blauw: #3f7ff0; --piste-rood: #e0444f; --piste-zwart: #000000;
+  --knop: #099fc4; --op-knop: #04203a; --glas: rgba(22, 19, 61, 0.82); --sluier: rgba(0, 0, 0, 0.6);
+  --schaduw-zweef: 0 10px 30px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --berg-0: #262a63; --berg-1: #3a3f7e; --berg-2: #6b72a8; --berg-3: #c7d0e6;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--inkt);
+  font: 400 16px/1.5 var(--font);
+  -webkit-text-size-adjust: 100%;
+}
+body::before {
+  content: ''; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--lucht);
+}
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--tweeslag-lichtblauw); outline-offset: 2px; }
+.wrap { max-width: 820px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* ---------- Kop (zoals SchermKop: lucht, bovenregel, grote kop, bergen) ---------- */
+.kop {
+  position: relative;
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
+  background: var(--lucht);
+  color: var(--op-lucht);
+  overflow: hidden;
+}
+.kop .wrap { position: relative; z-index: 1; padding-bottom: 92px; }
+.bovenregel { margin: 0; font: 700 14px/1.2 var(--font-smal); letter-spacing: 0.16em; text-transform: uppercase; color: var(--op-lucht-zacht); }
+.kop h1 { margin: 4px 0 6px; font: 700 clamp(44px, 12vw, 64px)/0.95 var(--font-smal); letter-spacing: -0.01em; }
+.kop p.lead { margin: 0; max-width: 34em; font-size: 17px; color: rgba(255, 255, 255, 0.92); }
+.kop__bergen { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 120px; display: block; }
+
+/* ---------- Bedieningsbalk ---------- */
+.bediening {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9;
+  background: var(--glas);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4);
+  border-bottom: 1px solid var(--lijn);
+}
+.bediening .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding-block: 8px; }
+.speelalles {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border: 2px solid var(--inkt); border-radius: 4px; background: var(--knop); color: var(--op-knop);
+  font: 700 16px/1 var(--font-smal); letter-spacing: 0.05em; text-transform: uppercase;
+  box-shadow: 0 4px 0 var(--tweeslag-lichtblauw); touch-action: manipulation;
+  transition: transform var(--duur-tik) var(--gemak), box-shadow var(--duur-tik) var(--gemak);
+}
+.speelalles:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--tweeslag-lichtblauw); transition-duration: 0ms; }
+.speelalles svg { width: 14px; height: 14px; fill: currentColor; }
+.schakel { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; font: 600 14px/1.2 var(--font); cursor: pointer; user-select: none; }
+.schakel input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.schakel i {
+  position: relative; flex: none; width: 42px; height: 26px; border-radius: 13px; background: var(--papier-diep);
+  border: 1.5px solid var(--lijn); transition: background-color var(--duur-tik) var(--gemak);
+}
+.schakel i::after {
+  content: ''; position: absolute; left: 2px; top: 2px; width: 19px; height: 19px; border-radius: 50%;
+  background: var(--papier-vlak); box-shadow: 0 1px 3px rgba(13, 0, 88, 0.3);
+  transition: transform var(--duur-tik) var(--gemak);
+}
+.schakel input:checked + i { background: var(--tweeslag-lichtblauw); border-color: var(--tweeslag-lichtblauw); }
+.schakel input:checked + i::after { transform: translateX(16px); }
+.schakel input:focus-visible + i { outline: 3px solid var(--tweeslag-lichtblauw); outline-offset: 2px; }
+
+/* ---------- Inhoud ---------- */
+main .wrap { padding-block: 22px 60px; }
+.intro { max-width: 40em; margin: 0 0 8px; color: var(--inkt-zacht); }
+.sectiekop { margin: 34px 0 12px; font: 700 26px/1.05 var(--font-smal); text-transform: uppercase; letter-spacing: 0.02em; text-wrap: balance; }
+.sectiekop small { display: block; margin-bottom: 4px; font: 700 13px/1.2 var(--font-smal); letter-spacing: 0.16em; color: var(--inkt-zacht); }
+
+.kaart { padding: 16px 0 22px; border-top: 2px solid var(--inkt); }
+.kaart + .kaart { margin-top: 6px; }
+.kaart__kop { display: flex; align-items: flex-start; gap: 12px; }
+.kaart__nr {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 4px;
+  background: var(--kleur, var(--piste-blauw)); color: #fff; font: 700 21px/1 var(--font-smal);
+}
+.kaart__titel { flex: 1; min-width: 0; margin: 0; font: 700 22px/1.1 var(--font-smal); text-transform: uppercase; letter-spacing: 0.02em; text-wrap: balance; }
+.kaart__labels { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.label {
+  display: inline-block; padding: 2px 7px 1px; border-radius: 3px; font: 700 12px/1.3 var(--font-smal);
+  letter-spacing: 0.1em; text-transform: uppercase; border: 1.5px solid currentColor; color: var(--inkt-zacht);
+}
+.label--nieuw { color: var(--ijsblauw-inkt); }
+.label--beter { color: var(--piste-blauw); }
+.label--basis { color: var(--piste-groen); }
+.label--impact { color: var(--inkt); border-style: dotted; }
+
+.podium { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0 10px; }
+.podium figure { margin: 0; min-width: 0; }
+.podium figcaption {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 6px; margin-bottom: 5px;
+  font: 700 14px/1.2 var(--font-smal); letter-spacing: 0.14em; text-transform: uppercase; color: var(--inkt-zacht);
+}
+.podium figure.vs figcaption { color: var(--ijsblauw-inkt); }
+.podium figcaption span { letter-spacing: 0.02em; font-weight: 600; text-transform: none; font-size: 12px; text-align: right; }
+.stage { position: relative; width: 100%; height: calc(var(--h) * var(--s, 0.6) * 1px); }
+.scene {
+  position: absolute; left: 50%; top: 0; width: 240px; height: calc(var(--h) * 1px);
+  transform: translateX(-50%) scale(var(--s, 0.6)); transform-origin: 50% 0;
+  overflow: hidden; border-radius: 16px; background: var(--papier); border: 1.5px solid var(--lijn);
+  font-size: 14px; line-height: 1.35; contain: layout paint;
+}
+.figuur-vs .scene, figure.vs .scene { border-color: color-mix(in srgb, var(--tweeslag-lichtblauw) 55%, var(--lijn)); }
+
+.kaart__bedien { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.speel {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px;
+  border: 2px solid var(--inkt); border-radius: 4px; background: transparent; color: var(--inkt);
+  font: 700 15px/1 var(--font-smal); letter-spacing: 0.06em; text-transform: uppercase; touch-action: manipulation;
+  transition: transform var(--duur-tik) var(--gemak), background-color var(--duur-tik) var(--gemak);
+}
+.speel:active { transform: scale(0.96); transition-duration: 0ms; }
+.speel svg { width: 12px; height: 12px; fill: currentColor; }
+.speel[aria-busy='true'] { background: var(--ijsblauw-zacht); }
+.specs { font: 600 13px/1.35 var(--font-smal); letter-spacing: 0.03em; color: var(--inkt-zacht); font-variant-numeric: tabular-nums; }
+.uitleg { margin: 10px 0 0; max-width: 40em; }
+.uitleg b { font-weight: 600; }
+.uitleg + .uitleg { margin-top: 6px; }
+
+/* Tabel met tokens en inventaris */
+.tabelvak { overflow-x: auto; margin: 10px 0; border: 1.5px solid var(--lijn); border-radius: 10px; background: var(--papier-vlak); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--lijn); }
+th { font: 700 13px/1.2 var(--font-smal); letter-spacing: 0.1em; text-transform: uppercase; color: var(--inkt-zacht); background: var(--papier-diep); position: sticky; top: 0; }
+td code, .uitleg code { font: 600 13px/1.3 var(--font-smal); letter-spacing: 0.02em; background: var(--papier-diep); padding: 0 4px; border-radius: 3px; white-space: nowrap; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.groep td { background: var(--papier); font: 700 14px/1.2 var(--font-smal); letter-spacing: 0.12em; text-transform: uppercase; color: var(--inkt); }
+.oordeel { font: 700 12px/1.2 var(--font-smal); letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+.oordeel--goed { color: var(--piste-groen); }
+.oordeel--beter { color: var(--piste-blauw); }
+.oordeel--weg { color: var(--piste-rood); }
+details.inventaris { margin-top: 10px; }
+details.inventaris summary {
+  cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px;
+  font: 700 17px/1.2 var(--font-smal); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.inventaris .tabelvak { max-height: 70vh; }
+.punten { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px 22px; margin: 6px 0 0; }
+.punten h3 { margin: 0 0 4px; font: 700 18px/1.1 var(--font-smal); text-transform: uppercase; letter-spacing: 0.04em; }
+.punten ol { margin: 0; padding-left: 1.3em; }
+.punten li { margin-bottom: 5px; }
+.metingen td:nth-child(n+2) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ============================================================================================
+ * Scènes: mini-schermen op 240 px breed, met de echte vormen en maten uit de app.
+ * NU = .nu, VOORSTEL = .vs. Minder beweging: [data-rm] op <html>.
+ * NU volgt bij minder beweging de huidige app-regel (alles 0,01 ms). VOORSTEL heeft eigen regels.
+ * ============================================================================================ */
+[data-rm] .nu *, [data-rm] .nu *::before, [data-rm] .nu *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; animation-delay: 0s !important; transition-delay: 0s !important; }
+
+.m-kop { position: relative; padding: 14px 14px 30px; background: var(--lucht); color: #fff; overflow: hidden; }
+.m-kop small { display: block; font: 700 10px/1.2 var(--font-smal); letter-spacing: 0.16em; text-transform: uppercase; color: var(--op-lucht-zacht); }
+.m-kop b { display: block; font: 700 30px/1 var(--font-smal); }
+.m-kop::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 22px; background: var(--papier);
+  clip-path: polygon(0 60%, 14% 30%, 26% 55%, 40% 10%, 55% 50%, 70% 25%, 84% 55%, 100% 35%, 100% 100%, 0 100%);
+}
+.m-inhoud { padding: 8px 14px; }
+.m-regel { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px dotted var(--lijn); }
+.m-regel b { font: 700 16px/1.1 var(--font-smal); font-variant-numeric: tabular-nums; min-width: 40px; }
+.m-regel span { color: var(--inkt); }
+.m-regel small { display: block; color: var(--inkt-zacht); font-size: 12px; }
+
+/* Tabbalk (glas, actieve tab als pistebord) */
+.m-tabbalk {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: grid; grid-template-columns: repeat(5, 1fr);
+  padding: 4px 4px 6px; background: var(--papier-vlak); border-top: 1px solid var(--lijn);
+}
+.m-tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--inkt-zacht); font: 600 9.5px/1.2 var(--font); }
+.m-tab__icoon { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 22px; border-radius: 5px; }
+.m-tab svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.m-tab.is-actief { color: var(--inkt); font-weight: 700; }
+
+/* Knoppen */
+.m-knop { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; border: 2px solid transparent; border-radius: 13px; font: 700 14px/1 var(--font); }
+.m-knop--primair { background: var(--knop); color: var(--op-knop); }
+.m-knop--rand { border-color: var(--lijn-sterk); color: var(--inkt); background: transparent; }
+.m-knop--rood { background: var(--piste-rood); color: #fff; }
+.m-spelknop {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px;
+  border: 2px solid var(--inkt); border-radius: 4px; background: var(--knop); color: var(--op-knop);
+  font: 700 17px/1 var(--font-smal); letter-spacing: 0.04em; text-transform: uppercase; box-shadow: 0 4px 0 var(--tweeslag-lichtblauw);
+}
+
+/* ---- 1 Toast ---- */
+.m-toast {
+  position: absolute; left: 8px; right: 8px; bottom: 58px; z-index: 3; display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-radius: 12px; background: var(--inkt); color: var(--papier); font: 600 13px/1.3 var(--font);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+}
+.m-toast svg { flex: none; width: 18px; height: 18px; fill: none; stroke: var(--tweeslag-lichtblauw); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.nu .m-toast { display: none; }
+.nu .is-open .m-toast { display: flex; }
+.vs .m-toast {
+  opacity: 0; transform: translateY(calc(100% + 26px));
+  transition: transform var(--duur-weg) var(--gemak-uit), opacity var(--duur-weg) var(--gemak-uit);
+}
+.vs .is-open .m-toast { opacity: 1; transform: none; transition: transform var(--duur-wissel) var(--gemak), opacity calc(var(--duur-wissel) * 0.5) linear; }
+[data-rm] .vs .m-toast { transform: none !important; transition-property: opacity !important; transition-duration: var(--duur-tik) !important; }
+
+/* ---- 2 Paklijst afvinken ---- */
+.pk { --kleur: var(--piste-groen); height: 100%; background: var(--papier); }
+.pk-balk { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--lucht); color: #fff; border-bottom: 3px solid var(--tweeslag-lichtblauw); }
+.pk-balk b { font: 700 17px/1 var(--font); }
+.pk-spoor { flex: 1; display: flex; gap: 2px; height: 9px; padding: 2px; border-radius: 3px; background: #f5f8fb; }
+.pk-spoor span { flex: 1; position: relative; overflow: hidden; background: #d3dde7; }
+.pk-spoor span::after { content: ''; position: absolute; inset: 0; background: var(--k); transform-origin: 0 50%; transform: scaleX(var(--v, 0)); }
+.nu .pk-spoor span::after { transform: none; width: calc(var(--v, 0) * 100%); transition: width 0.25s ease-out; }
+.vs .pk-spoor span::after { transition: transform var(--duur-feest) var(--gemak); }
+.pk-hoogte { font: 600 18px/1 var(--font-smal); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pk-hoogte small { font-size: 12px; opacity: 0.85; margin-left: 1px; }
+.pk-cat { display: flex; align-items: center; gap: 8px; margin: 10px 12px 2px; padding-top: 8px; border-top: 2px solid var(--inkt); }
+.pk-cat__nr { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 3px; background: var(--kleur); color: #fff; font: 700 15px/1 var(--font-smal); }
+.pk-cat__naam { flex: 1; font: 700 16px/1 var(--font-smal); text-transform: uppercase; }
+.pk-cat__teller { font: 600 14px/1 var(--font-smal); color: var(--inkt-zacht); font-variant-numeric: tabular-nums; }
+.pk-items { list-style: none; margin: 0 12px; padding: 0; }
+.pk-vink { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--lijn); border-radius: 5px; }
+.pk-vak { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border: 2.2px solid var(--kleur); border-radius: 50%; color: var(--papier); transition: background-color 0.15s ease; }
+.pk-vak svg { width: 100%; height: 100%; padding: 3px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.pk-vak path { stroke-dasharray: 20; stroke-dashoffset: 20; transition: stroke-dashoffset 0.2s ease-out 0.03s; }
+.pk-vink.is-aan .pk-vak { background: var(--kleur); }
+.pk-vink.is-aan .pk-vak path { stroke-dashoffset: 0; }
+.pk-vink.is-net .pk-vak { animation: pk-plop 0.2s ease-out; }
+.pk-vink.is-net { animation: pk-flits 450ms var(--gemak); }
+@keyframes pk-plop { 0% { transform: scale(0.82); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes pk-flits { 0% { background: color-mix(in srgb, var(--kleur) 22%, transparent); } 100% { background: transparent; } }
+.pk-tekst { position: relative; font-size: 14px; }
+.nu .pk-vink.is-aan .pk-tekst { color: var(--inkt-zacht); text-decoration: line-through 2px var(--kleur); }
+/* Voorstel: de doorhaling is een penstreep die na het vinkje van links naar rechts wordt getrokken */
+.vs .pk-vink.is-aan .pk-tekst { color: var(--inkt-zacht); transition: color var(--duur-wissel) var(--gemak) 80ms; }
+.vs .pk-tekst::after {
+  content: ''; position: absolute; left: -1px; right: -2px; top: 54%; height: 2px; border-radius: 1px; background: var(--kleur);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform var(--duur-weg) var(--gemak-uit);
+}
+.vs .pk-vink.is-aan .pk-tekst::after { transform: scaleX(1); transition: transform var(--duur-wissel) var(--gemak) 90ms; }
+.pk-skier { position: absolute; right: 14px; bottom: 12px; width: 70px; height: 60px; }
+.pk-profiel { position: relative; height: 92px; overflow: hidden; background: linear-gradient(var(--lucht), var(--lucht) 30%, #1d1670); }
+.pk-profiel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pk-route { fill: none; stroke: #fff; stroke-width: 1.6; stroke-dasharray: 1 5; stroke-linecap: round; opacity: 0.6; }
+.pk-loper { transition: transform 0.25s ease-out; }
+.vs .pk-loper { transition: transform var(--duur-feest) var(--gemak); }
+[data-rm] .vs .pk-tekst::after, [data-rm] .vs .pk-loper, [data-rm] .vs .pk-spoor span::after { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+[data-rm] .vs .pk-vink.is-net, [data-rm] .vs .pk-vink.is-net .pk-vak { animation: none; }
+
+/* ---- 3 Bladen & dialogen ---- */
+.m-sluier { position: absolute; inset: 0; z-index: 5; background: var(--sluier); }
+.m-dialoog {
+  position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6; display: flex; flex-direction: column; gap: 8px;
+  padding: 16px; border-radius: 20px; background: var(--papier-vlak); color: var(--inkt);
+}
+.m-dialoog h4 { margin: 0; font: 700 20px/1.1 var(--font-smal); }
+.m-dialoog p { margin: 0; font-size: 13px; color: var(--inkt-zacht); }
+.m-dialoog .rij { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.nu .m-sluier, .nu .m-dialoog { display: none; }
+.nu .is-open .m-sluier { display: block; }
+.nu .is-open .m-dialoog { display: flex; animation: omhoog 0.2s ease-out; }
+@keyframes omhoog { from { transform: translateY(20px); opacity: 0; } }
+.vs .m-sluier { opacity: 0; visibility: hidden; transition: opacity var(--duur-weg) var(--gemak-uit), visibility 0s var(--duur-weg); }
+.vs .is-open .m-sluier { opacity: 1; visibility: visible; transition: opacity var(--duur-wissel) var(--gemak); }
+.vs .m-dialoog { transform: translateY(calc(100% + 12px)); visibility: hidden; transition: transform var(--duur-weg) var(--gemak-uit), visibility 0s var(--duur-weg); }
+.vs .is-open .m-dialoog { transform: none; visibility: visible; transition: transform var(--duur-blad) var(--gemak); }
+[data-rm] .vs .m-dialoog { transform: none !important; opacity: 0; transition: opacity var(--duur-tik) linear, visibility 0s var(--duur-tik) !important; }
+[data-rm] .vs .is-open .m-dialoog { opacity: 1; transition: opacity var(--duur-tik) linear !important; }
+
+/* ---- 4 Planning: dag wisselen ---- */
+.pl { padding: 12px 14px 0; }
+.pl-blad { will-change: transform; }
+.pl-kicker { display: flex; justify-content: space-between; font: 700 10.5px/1.2 var(--font-smal); letter-spacing: 0.14em; text-transform: uppercase; color: var(--inkt-zacht); }
+.pl-titel { margin: 4px 0 8px; padding-bottom: 8px; border-bottom: 2px solid var(--inkt); font: 400 25px/1.05 var(--font); }
+.pl-nav { position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pl-nav div { padding: 7px 9px; border: 1.5px solid var(--lijn); border-radius: 8px; background: var(--papier-vlak); transition: background-color var(--duur-tik) var(--gemak); }
+.pl-nav div:last-child { text-align: right; }
+.pl-nav small { display: block; font: 700 9.5px/1.2 var(--font-smal); letter-spacing: 0.14em; text-transform: uppercase; color: var(--inkt-zacht); }
+.pl-nav span { font-size: 14px; }
+.pl-nav div.is-druk { background: var(--papier-diep); transition-duration: 0ms; }
+.nu .pl-blad.is-in { animation: blad-in 0.25s ease-out; }
+@keyframes blad-in { from { opacity: 0; transform: translateX(12px); } }
+.vs .pl-blad.is-in { animation: pl-in var(--duur-wissel) var(--gemak); }
+@keyframes pl-in { from { opacity: 0; transform: translateX(calc(var(--richting, 1) * 28px)); } }
+[data-rm] .vs .pl-blad.is-in { animation: rm-vervaag var(--duur-tik) linear; }
+@keyframes rm-vervaag { from { opacity: 0; } }
+
+/* ---- 5 Stempelslag ---- */
+.st { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 12px; }
+.st-vak { position: relative; display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 8px 10px; border: 1.5px solid var(--lijn); border-radius: 8px; background: var(--papier-vlak); }
+.st-vak small { display: block; font: 700 9.5px/1.2 var(--font-smal); letter-spacing: 0.14em; text-transform: uppercase; color: var(--inkt-zacht); }
+.st-vak span { font: 700 15px/1.1 var(--font-smal); text-transform: uppercase; }
+.st-stempel {
+  position: absolute; right: 10px; top: 50%; padding: 4px 8px 3px; border: 2.5px solid var(--k); border-radius: 4px;
+  outline: 1px solid var(--k); outline-offset: 2px; color: var(--k); font: 700 15px/1 var(--font-smal); letter-spacing: 0.08em; text-transform: uppercase;
+  transform: translateY(-50%) rotate(-9deg); opacity: 0; background: color-mix(in srgb, var(--papier-vlak) 85%, transparent);
+}
+.is-open .st-stempel { opacity: 1; }
+/* NU: drie verschillende stempels uit de app */
+.nu .is-open .st-stempel--pak { animation: st-pak 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+@keyframes st-pak { from { transform: translateY(-50%) rotate(-9deg) scale(1.9); opacity: 0; } }
+.nu .is-open .st-stempel--spel { animation: st-spel 0.42s cubic-bezier(0.3, 0, 0.5, 1); }
+@keyframes st-spel { 0% { transform: translateY(-50%) rotate(-25deg) scale(2.2); opacity: 0; } 60% { transform: translateY(-50%) rotate(-9deg) scale(0.92); opacity: 1; } }
+.nu .is-open .st-stempel--pas { animation: st-pas 0.25s ease-out; }
+@keyframes st-pas { from { transform: translateY(-50%) rotate(-9deg) scale(1.4); opacity: 0; } }
+/* VOORSTEL: één stempelslag. Valt van boven, landt met één veer, inkt zakt even na */
+.vs .is-open .st-stempel { animation: stempelslag 420ms var(--gemak) both; }
+@keyframes stempelslag {
+  0% { transform: translateY(-50%) rotate(-18deg) scale(1.7); opacity: 0; }
+  55% { transform: translateY(-50%) rotate(-9deg) scale(0.94); opacity: 1; }
+  78% { transform: translateY(-50%) rotate(-9deg) scale(1.03); }
+  100% { transform: translateY(-50%) rotate(-9deg) scale(1); opacity: 1; }
+}
+.vs .is-open .st-vak { animation: st-tik 420ms linear; }
+@keyframes st-tik { 0%, 52% { transform: none; } 58% { transform: translateY(1.5px); } 70%, 100% { transform: none; } }
+[data-rm] .vs .is-open .st-stempel { animation: rm-vervaag var(--duur-tik) linear both; }
+[data-rm] .vs .is-open .st-vak { animation: none; }
+
+/* ---- 6 Tikfeedback ---- */
+.tk { display: grid; gap: 14px; padding: 18px 14px; }
+.tk-rij { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-radius: 10px; background: var(--papier-vlak); border: 1.5px solid var(--lijn); font-weight: 600; }
+.tk-rij i { width: 8px; height: 8px; border-right: 2px solid var(--inkt-zacht); border-bottom: 2px solid var(--inkt-zacht); transform: rotate(-45deg); }
+.tk .m-knop, .tk .m-spelknop { width: 100%; touch-action: manipulation; cursor: pointer; }
+.nu .tk .m-knop { transition: transform 0.08s ease; }
+.nu .tk .m-knop.is-druk { transform: scale(0.97); }
+.nu .tk .m-spelknop { transition: transform 0.06s, box-shadow 0.06s; }
+.nu .tk .m-spelknop.is-druk { transform: translateY(3px); box-shadow: 0 1px 0 var(--tweeslag-lichtblauw); }
+/* Voorstel: indrukken meteen (0 ms), loslaten met --duur-tik en --gemak; rijen krijgen ook een indruk */
+.vs .tk .m-knop { transition: transform var(--duur-tik) var(--gemak), filter var(--duur-tik) var(--gemak); }
+.vs .tk .m-knop.is-druk { transform: scale(0.96); filter: brightness(1.15); transition-duration: 0ms; }
+.vs .tk .m-spelknop { transition: transform var(--duur-tik) var(--gemak), box-shadow var(--duur-tik) var(--gemak); }
+.vs .tk .m-spelknop.is-druk { transform: translateY(3px); box-shadow: 0 1px 0 var(--tweeslag-lichtblauw); transition-duration: 0ms; }
+.vs .tk-rij { transition: background-color var(--duur-wissel) var(--gemak), transform var(--duur-tik) var(--gemak); }
+.vs .tk-rij.is-druk { background: var(--papier-diep); transform: scale(0.985); transition-duration: 0ms; }
+[data-rm] .vs .tk .is-druk { transform: none !important; }
+
+/* ---- 7 Minder beweging ---- */
+.rm-label { position: absolute; top: 8px; right: 8px; z-index: 7; padding: 2px 6px; border-radius: 3px; background: var(--memo); color: var(--memo-inkt); font: 700 9.5px/1.3 var(--font-smal); letter-spacing: 0.1em; text-transform: uppercase; }
+.vs .rm7 .m-sluier { opacity: 0; visibility: hidden; transition: opacity var(--duur-tik) linear, visibility 0s var(--duur-tik); }
+.vs .rm7.is-open .m-sluier { opacity: 1; visibility: visible; transition: opacity var(--duur-tik) linear; }
+.vs .rm7 .m-dialoog { transform: none; opacity: 0; visibility: hidden; transition: opacity var(--duur-tik) linear, visibility 0s var(--duur-tik); }
+.vs .rm7.is-open .m-dialoog { opacity: 1; visibility: visible; transition: opacity var(--duur-tik) linear; }
+.nu .rm7 * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+
+/* ---- 8 Pistebord schuift mee (tabbalk + segment) ---- */
+.pb .m-kop { padding-bottom: 46px; }
+.m-segment { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-top: 10px; padding: 3px; border: 1.5px solid rgba(255, 255, 255, 0.28); border-radius: 12px; background: rgba(255, 255, 255, 0.08); }
+.m-segment span:not(.m-segment__pil) { position: relative; z-index: 1; padding: 7px 0; text-align: center; font: 600 13px/1 var(--font); color: rgba(255, 255, 255, 0.85); transition: color var(--duur-wissel) var(--gemak); }
+.m-segment span.is-actief { color: var(--lucht); }
+.nu .m-segment span { transition: none; }
+.nu .m-segment span.is-actief { background: #fff; border-radius: 9px; }
+.m-segment > .m-segment__pil { position: absolute; left: 3px; top: 3px; bottom: 3px; width: calc(50% - 3px); border-radius: 9px; background: #fff; transition: transform var(--duur-wissel) var(--gemak); }
+.nu .m-segment__pil { display: none; }
+.nu .m-tab.is-actief .m-tab__icoon { background: var(--knop); color: var(--op-knop); }
+.nu .m-tab__icoon { transition: background-color 240ms cubic-bezier(0.2, 0.8, 0.2, 1), color 240ms; }
+.m-pistebord { position: absolute; z-index: 0; top: 4px; left: 4px; width: calc((100% - 8px) / 5); height: 22px; display: flex; justify-content: center; pointer-events: none; transition: transform var(--duur-wissel) var(--gemak); }
+.m-pistebord::before { content: ''; width: 32px; height: 22px; border-radius: 5px; background: var(--knop); }
+.nu .m-pistebord { display: none; }
+.vs .m-tab__icoon { transition: color var(--duur-wissel) var(--gemak); }
+.vs .m-tab.is-actief .m-tab__icoon { color: var(--op-knop); }
+.pb-titel { transition: opacity var(--duur-tik) linear; }
+[data-rm] .vs .m-pistebord, [data-rm] .vs .m-segment__pil { transition-duration: 0.01ms !important; }
+
+/* ---- 9 Aftelklok als vertrekbord ---- */
+.ak { height: 100%; padding: 16px 12px; background: var(--lucht); color: #fff; }
+.ak small { display: block; font: 700 10px/1.2 var(--font-smal); letter-spacing: 0.16em; text-transform: uppercase; color: var(--op-lucht-zacht); }
+.ak h4 { margin: 2px 0 14px; font: 700 26px/1 var(--font-smal); }
+.ak-klok { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ak-blok { position: relative; display: flex; flex-direction: column; align-items: center; padding: 9px 2px 6px; border-radius: 11px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22); perspective: 300px; }
+.ak-blok::before { content: ''; position: absolute; top: -5px; left: 4px; right: 4px; height: 9px; border-radius: 8px 10px 4px 4px; background: linear-gradient(#fff 40%, #dceef7); }
+.ak-getal { display: block; font: 700 25px/1 var(--font); font-variant-numeric: tabular-nums; transform-origin: 50% 0; backface-visibility: hidden; }
+.ak-label { font-size: 10px; opacity: 0.85; }
+.vs .ak-getal.is-klep { animation: ak-klep var(--duur-wissel) var(--gemak); }
+@keyframes ak-klep { from { transform: rotateX(-80deg); opacity: 0.25; } }
+[data-rm] .vs .ak-getal.is-klep { animation: none; }
+.ak-voet { margin-top: 16px; font-size: 12.5px; color: rgba(255, 255, 255, 0.85); }
+
+/* ---- 10 Ter perse ---- */
+.tp { padding: 12px; }
+.tp-naam { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; border-bottom: 3px double var(--inkt); font: 700 10px/1.2 var(--font-smal); letter-spacing: 0.16em; text-transform: uppercase; color: var(--inkt-zacht); }
+.tp-naam b { font-size: 22px; letter-spacing: 0; color: var(--inkt); text-transform: none; }
+.tp-pers { margin-top: 10px; padding: 8px 10px 10px; border: 2px solid var(--inkt); }
+.tp-pers h5 { margin: 0 0 6px; font: 700 15px/1.1 var(--font-smal); letter-spacing: 0.06em; text-transform: uppercase; }
+.tp-lijst { display: grid; gap: 8px; }
+.tp-item { position: relative; display: flex; gap: 9px; align-items: center; }
+.tp-foto { position: relative; flex: none; width: 70px; height: 52px; overflow: hidden; border: 3px solid #fff; outline: 1px solid var(--lijn); background: var(--papier-diep); }
+.tp-foto svg { display: block; width: 100%; height: 100%; }
+.tp-item p { margin: 0; font-size: 12.5px; line-height: 1.3; }
+.tp-item small { display: block; font: 700 9.5px/1.2 var(--font-smal); letter-spacing: 0.12em; text-transform: uppercase; color: var(--inkt-zacht); }
+.tp-stempel { position: absolute; left: 8px; top: 12px; padding: 2px 5px 1px; border: 2px solid var(--piste-rood); color: var(--piste-rood); font: 700 10px/1 var(--font-smal); letter-spacing: 0.08em; transform: rotate(-10deg); background: color-mix(in srgb, #fff 80%, transparent); opacity: 0; }
+.tp-item.is-nieuw .tp-stempel { opacity: 1; }
+.nu .tp-item.is-nieuw .tp-stempel { opacity: 0; }
+.tp-melding { margin-top: 8px; padding: 6px 8px; border: 2px solid var(--piste-rood); color: var(--piste-rood); font: 700 13px/1.2 var(--font-smal); }
+.tp-item.is-weg, .tp-melding.is-weg { display: none; }
+.vs .tp-item.is-nieuw { animation: tp-in var(--duur-wissel) var(--gemak) both; }
+@keyframes tp-in { from { opacity: 0; transform: translateY(-8px); } }
+.vs .tp-item.is-nieuw .tp-foto svg { animation: tp-druk var(--duur-feest) steps(6, end) 120ms both; }
+@keyframes tp-druk { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.vs .tp-item.is-nieuw .tp-foto::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(13, 0, 88, 0.18) 2px 3px); animation: tp-raster var(--duur-feest) linear 120ms both; }
+@keyframes tp-raster { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.vs .tp-item.is-nieuw .tp-stempel { animation: tp-stempel 420ms var(--gemak) 760ms both; }
+@keyframes tp-stempel { 0% { transform: rotate(-22deg) scale(1.8); opacity: 0; } 55% { transform: rotate(-10deg) scale(0.94); opacity: 1; } 100% { transform: rotate(-10deg) scale(1); opacity: 1; } }
+.vs .tp-melding { animation: tp-in var(--duur-wissel) var(--gemak) 1100ms both; }
+[data-rm] .vs .tp-item.is-nieuw, [data-rm] .vs .tp-melding { animation: rm-vervaag var(--duur-tik) linear both; }
+[data-rm] .vs .tp-item.is-nieuw .tp-foto svg, [data-rm] .vs .tp-item.is-nieuw .tp-foto::after { animation: none; }
+[data-rm] .vs .tp-item.is-nieuw .tp-stempel { animation: rm-vervaag var(--duur-tik) linear both; }
+
+/* ---- 11 Inklappen ---- */
+.ik { --kleur: var(--piste-groen); }
+.ik .pk-cat__pijl { width: 8px; height: 8px; margin: 0 4px; border-right: 2px solid var(--inkt-zacht); border-bottom: 2px solid var(--inkt-zacht); transform: translateY(2px) rotate(-135deg); }
+.ik .is-dicht .pk-cat__pijl { transform: translateY(-2px) rotate(45deg); }
+.ik-inhoud { display: grid; grid-template-rows: 1fr; }
+.ik-inhoud > ul { min-height: 0; overflow: hidden; }
+.ik .is-dicht .ik-inhoud { grid-template-rows: 0fr; visibility: hidden; }
+.nu .ik .pk-cat__pijl { transition: transform 0.2s ease; }
+.nu .ik-inhoud { transition: grid-template-rows 0.22s ease, visibility 0s; }
+.nu .ik .is-dicht .ik-inhoud { transition: grid-template-rows 0.22s ease, visibility 0s 0.22s; }
+.vs .ik .pk-cat__pijl { transition: transform var(--duur-wissel) var(--gemak); }
+.vs .ik-inhoud { transition: grid-template-rows var(--duur-wissel) var(--gemak), visibility 0s; }
+.vs .ik .is-dicht .ik-inhoud { transition: grid-template-rows var(--duur-wissel) var(--gemak-uit), visibility 0s var(--duur-wissel); }
+.vs .ik-inhoud .pk-vink { transition: opacity var(--duur-wissel) var(--gemak), transform var(--duur-wissel) var(--gemak); }
+.vs .ik .is-dicht .ik-inhoud .pk-vink { opacity: 0; transform: translateY(-6px); transition-duration: var(--duur-weg); transition-timing-function: var(--gemak-uit); }
+.ik .pk-cat.is-klaar .pk-cat__teller { color: var(--kleur); }
+[data-rm] .vs .ik-inhoud, [data-rm] .vs .ik .pk-cat__pijl { transition-duration: 0.01ms !important; }
+[data-rm] .vs .ik .is-dicht .ik-inhoud .pk-vink { transform: none; }
+
+/* ---- 0 Basis ---- */
+.bs { padding: 12px 10px; display: grid; gap: 7px; }
+.bs-rij { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 6px; }
+.bs-rij small { font: 700 9.5px/1.15 var(--font-smal); letter-spacing: 0.04em; color: var(--inkt-zacht); }
+.bs-baan { position: relative; height: 22px; border-radius: 4px; background: var(--papier-diep); }
+.bs-baan::after { content: ''; position: absolute; right: 3px; top: 3px; bottom: 3px; width: 2px; background: var(--lijn); }
+.bs-bord { position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 3px; background: var(--k, var(--knop)); }
+</style>
+
+<header class="kop">
+  <div class="wrap">
+    <p class="bovenregel">Wispo 2027 · alleen voor de VakanCie</p>
+    <h1>Motion-lab</h1>
+    <p class="lead">Alle beweging in de app op een rij: hoe het nu is, en hoe het zou worden. Druk op Speel af bij een kaart, of speel alles achter elkaar af.</p>
+  </div>
+  <svg class="kop__bergen" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 78 L46 52 L80 66 L132 28 L170 58 L214 40 L262 70 L300 34 L352 62 L400 48 V120 H0Z" style="fill:var(--berg-0)"/>
+    <path d="M0 92 L60 70 L104 86 L160 60 L214 84 L268 64 L318 88 L366 72 L400 82 V120 H0Z" style="fill:var(--berg-1)"/>
+    <path d="M0 104 C60 96 110 108 170 100 C240 92 300 106 400 98 V120 H0Z" style="fill:var(--papier)"/>
+  </svg>
+</header>
+
+<div class="bediening">
+  <div class="wrap">
+    <button type="button" class="speelalles" id="alles"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg><span>Alles afspelen</span></button>
+    <label class="schakel" for="traag"><input type="checkbox" id="traag"><i></i>Slow-motion 0,25×</label>
+    <label class="schakel" for="rm"><input type="checkbox" id="rm"><i></i>Minder beweging</label>
+    <label class="schakel" for="nacht"><input type="checkbox" id="nacht"><i></i>Nacht</label>
+  </div>
+</div>
+
+<main>
+<div class="wrap">
+  <p class="intro">Links staat telkens wat de app nu doet, rechts het voorstel. Beide kanten zijn nagebouwd met de echte kleuren, letters en maten van de app, en de NU-kant met de huidige tijden en curves uit de code. Je kunt de knoppen in de scènes ook zelf indrukken.</p>
+  <p class="intro">De nummers 1 t/m 12 staan op volgorde van <b>impact tegenover moeite</b>: bovenaan levert het meeste op voor het minste werk. Het motion-systeem (0) is de basis onder alles en gaat altijd mee.</p>
+
+  <h2 class="sectiekop"><small>Basis</small>Het motion-systeem</h2>
+  <article class="kaart" data-kaart="basis" style="--kleur: var(--piste-groen)">
+    <div class="kaart__kop"><span class="kaart__nr">0</span><div><h3 class="kaart__titel">Vijf duren, drie curves</h3><div class="kaart__labels"><span class="label label--basis">altijd</span></div></div></div>
+    <div class="podium" data-scene="basis" data-h="190"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">Vijf keer ‘een vlak komt binnen’: nu vijf verschillende waarden, straks één.</span></div>
+    <p class="uitleg">Nu verzint bijna elk onderdeel zijn eigen tijd en curve: in de code staan ruim twintig verschillende duren en vijftien curves. De tokens bestaan al in <code>theme.css</code>, maar worden maar op zes plekken gebruikt. Het voorstel breidt die tokens uit, zodat alles wat hetzelfde soort beweging is, ook hetzelfde voelt.</p>
+    <div class="tabelvak">
+      <table>
+        <thead><tr><th>Token</th><th>Waarde</th><th>Wanneer</th></tr></thead>
+        <tbody>
+          <tr><td><code>--duur-tik</code></td><td class="num">120 ms</td><td>Feedback op een tik: knop loslaten, kleurwissel, vinkje, schakelaar.</td></tr>
+          <tr><td><code>--duur-wissel</code></td><td class="num">240 ms</td><td>Iets wisselt op dezelfde plek: tab, dag, segment, toast, inklappen.</td></tr>
+          <tr><td><code>--duur-blad</code></td><td class="num">320 ms</td><td>Een vlak komt erbij: blad, dialoog, kaartblad, casino-popup.</td></tr>
+          <tr><td><code>--duur-weg</code> <small>nieuw</small></td><td class="num">180 ms</td><td>Alles wat weggaat. Weggaan is altijd korter dan binnenkomen.</td></tr>
+          <tr><td><code>--duur-feest</code> <small>nieuw</small></td><td class="num">600 ms</td><td>Beloningsmomenten: stempel, uitslag, ter perse, hoogtemeter. Het Rad houdt zijn eigen natuurkunde.</td></tr>
+          <tr><td><code>--gemak</code></td><td class="num">0.2, 0.8, 0.2, 1</td><td>Standaard voor binnenkomen en wisselen: snel vertrekken, zacht neerzetten.</td></tr>
+          <tr><td><code>--gemak-uit</code></td><td class="num">0.4, 0, 1, 1</td><td>Weggaan: rustig los, dan weg. Alleen samen met <code>--duur-weg</code>.</td></tr>
+          <tr><td><code>--veer</code> <small>nieuw</small></td><td class="num">0.3, 1.45, 0.5, 1</td><td>Eén keer doorschieten. Alleen voor beloningen, nooit voor gewone UI. Vervangt zes losse ‘bounce’-curves.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="uitleg"><b>Minder beweging (en Zuinig op de berg):</b> verplaatsen, schalen en draaien gaan eruit. Kort vervagen (<code>--duur-tik</code>) blijft, zodat je nog ziet dat er iets verandert. Sneeuw, sterren en confetti staan stil, zoals nu.</p>
+  </article>
+
+  <h2 class="sectiekop"><small>Voorstellen · op volgorde van impact tegenover moeite</small>Wat er verandert</h2>
+
+  <article class="kaart" data-kaart="toast">
+    <div class="kaart__kop"><span class="kaart__nr">1</span><div><h3 class="kaart__titel">Toast komt en gaat</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">impact hoog · moeite laag</span></div></div></div>
+    <div class="podium" data-scene="toast" data-h="300"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">nu: aan/uit, 0 ms → in 240 ms <code>--gemak</code>, uit 180 ms <code>--gemak-uit</code></span></div>
+    <p class="uitleg">De toast (en de Spel-toast) staat er nu ineens en is ineens weer weg. Dat voelt als een fout in het beeld. In het voorstel komt hij van achter de tabbalk omhoog en zakt hij daar weer weg. Zo zie je ook waar hij vandaan komt.</p>
+  </article>
+
+  <article class="kaart" data-kaart="afvinken" style="--kleur: var(--piste-groen)">
+    <div class="kaart__kop"><span class="kaart__nr">2</span><div><h3 class="kaart__titel">Afvinken: penstreep en hoogtemeter</h3><div class="kaart__labels"><span class="label label--nieuw">nieuw moment</span><span class="label label--impact">impact hoog · moeite laag</span></div></div></div>
+    <div class="podium" data-scene="afvinken" data-h="356"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">streep 240 ms na het vinkje · meter en skiër 600 ms <code>--gemak</code></span></div>
+    <p class="uitleg">Het vinkje is nu al goed: het vak vult, het vinkje tekent zich en de rij licht op. Maar de doorhaling staat er meteen en de hoogtemeter springt van 1.650 naar 1.780 m. In het voorstel trek je na het vinkje een streep door het item, zoals op een papieren lijstje, en loopt de hoogtemeter op terwijl de skiër een stukje stijgt. Elk item is zo een stapje omhoog de berg op.</p>
+  </article>
+
+  <article class="kaart" data-kaart="blad">
+    <div class="kaart__kop"><span class="kaart__nr">3</span><div><h3 class="kaart__titel">Bladen en dialogen: vanaf de onderrand, en weer terug</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">impact hoog · moeite middel</span></div></div></div>
+    <div class="podium" data-scene="blad" data-h="320"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">nu: 200 ms ease-out, sluiten 0 ms → in 320 ms <code>--gemak</code>, uit 180 ms <code>--gemak-uit</code></span></div>
+    <p class="uitleg">Dialoog, kaartblad en casino-popup gebruiken nu alle drie de standaard fade-in-up (20 px omhoog, 200 ms). De donkere achtergrond staat er meteen, en bij sluiten is alles in één frame weg. In het voorstel schuift het blad vanaf de onderrand omhoog terwijl de achtergrond rustig donkerder wordt, en gaat het bij sluiten dezelfde weg terug. Het blad staat onderin het scherm, dus het komt ook van onderen.</p>
+  </article>
+
+  <article class="kaart" data-kaart="planning">
+    <div class="kaart__kop"><span class="kaart__nr">4</span><div><h3 class="kaart__titel">Planning: de dag komt uit de goede richting</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">impact middel · moeite laag</span></div></div></div>
+    <div class="podium" data-scene="planning" data-h="300"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">nu: altijd van rechts, 12 px, 250 ms → richting volgt de knop, 28 px, 240 ms <code>--gemak</code></span></div>
+    <p class="uitleg">Nu schuift elke nieuwe dag van rechts naar binnen, ook als je op ‘Vorige dag’ tikt. Dan beweegt het beeld de verkeerde kant op. In het voorstel komt de volgende dag van rechts en de vorige dag van links, net als bij het vegen tussen tabs. De beweging is iets groter, zodat je het verschil ook echt ziet.</p>
+  </article>
+
+  <article class="kaart" data-kaart="stempel" style="--kleur: var(--piste-rood)">
+    <div class="kaart__kop"><span class="kaart__nr">5</span><div><h3 class="kaart__titel">Eén stempelslag voor de hele app</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">impact middel · moeite laag</span></div></div></div>
+    <div class="podium" data-scene="stempel" data-h="270"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">nu: 220 / 420 / 250 ms, drie curves → één slag van 420 ms</span></div>
+    <p class="uitleg">Stempels zijn het handschrift van de app: Paklijst, Spel, skipas, redactie. Maar ze landen nu alle vier anders. De paklijststempel duurt 220 ms en is bijna niet te zien, de Spel-stempel draait en zakt, de skipas vervaagt alleen. In het voorstel is er één stempelslag: hij valt schuin van boven, drukt even in, veert één keer terug en het vlak eronder geeft een tikje mee. Zo herken je overal hetzelfde ‘gelukt’.</p>
+  </article>
+
+  <article class="kaart" data-kaart="tik">
+    <div class="kaart__kop"><span class="kaart__nr">6</span><div><h3 class="kaart__titel">Tikfeedback: meteen omlaag, zacht omhoog</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">impact middel · moeite laag</span></div></div></div>
+    <div class="podium" data-scene="tik" data-h="250"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">nu: 80 / 60 ms heen én terug, rijen niets → indrukken 0 ms, loslaten 120 ms <code>--gemak</code></span></div>
+    <p class="uitleg">Knoppen reageren nu met 60 tot 150 ms, heen en terug even snel, en lijstrijen (Instellingen, Groep) reageren helemaal niet. In het voorstel gaat indrukken meteen, zodat je vinger direct iets voelt, en veert de knop met 120 ms terug. Rijen krijgen dezelfde indruk. Druk de knoppen hierboven ook zelf in om het verschil te voelen.</p>
+  </article>
+
+  <article class="kaart" data-kaart="minder">
+    <div class="kaart__kop"><span class="kaart__nr">7</span><div><h3 class="kaart__titel">Minder beweging: rustig in plaats van uit</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">impact middel · moeite laag</span></div></div></div>
+    <div class="podium" data-scene="minder" data-h="300"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">nu: alles 0,01 ms → alleen vervagen, 120 ms</span></div>
+    <p class="uitleg">Bij ‘minder beweging’ (en bij Zuinig op de berg) zet de app nu elke animatie op 0,01 ms. Alles springt dan, ook dingen die alleen vervagen. Dat is ook onrustig. In het voorstel gaat alleen verplaatsen, schalen en draaien eruit, en vervaagt alles kort. Ook de knop ‘naar boven’ en het tikken op de actieve tab scrollen nu nog vloeiend, ook bij minder beweging. Dat gaat in het voorstel mee.</p>
+  </article>
+
+  <article class="kaart" data-kaart="pistebord">
+    <div class="kaart__kop"><span class="kaart__nr">8</span><div><h3 class="kaart__titel">Het actieve pistebord schuift mee</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">impact hoog · moeite middel</span></div></div></div>
+    <div class="podium" data-scene="pistebord" data-h="300"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">nu: kleur vervaagt 240 ms, segment springt → bord schuift 240 ms <code>--gemak</code></span></div>
+    <p class="uitleg">Nu vervaagt het navy bordje van de oude tab terwijl het nieuwe opkomt, en het witte vlak in de segmenten (Hele reis / Vandaag) springt meteen. In het voorstel is er één bordje dat naar de nieuwe tab schuift, en doet het segment hetzelfde. Je ziet zo waar je vandaan komt en waar je heen gaat. Dit zie je de hele reis honderden keren, dus het moet kort en rustig blijven.</p>
+  </article>
+
+  <article class="kaart" data-kaart="aftelklok">
+    <div class="kaart__kop"><span class="kaart__nr">9</span><div><h3 class="kaart__titel">Aftelklok als vertrekbord</h3><div class="kaart__labels"><span class="label label--nieuw">nieuw moment</span><span class="label label--impact">impact middel · moeite middel</span></div></div></div>
+    <div class="podium" data-scene="aftelklok" data-h="230"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">klep 240 ms <code>--gemak</code>, alleen minuten, uren en dagen</span></div>
+    <p class="uitleg">De aftelklok op Home telt nu stil af. In het voorstel klapt een getal om als een bordje op een vertrekbord, hetzelfde gebaar als het liftbord bij het Rad. Alleen minuten, uren en dagen klappen. De seconden blijven gewoon tellen, anders beweegt er elke seconde iets op Home, en dat leidt af. (In de demo loopt de tijd sneller.)</p>
+  </article>
+
+  <article class="kaart" data-kaart="perse" style="--kleur: var(--piste-rood)">
+    <div class="kaart__kop"><span class="kaart__nr">10</span><div><h3 class="kaart__titel">Fotomuur: je foto gaat ter perse</h3><div class="kaart__labels"><span class="label label--nieuw">nieuw moment</span><span class="label label--impact">impact middel · moeite middel</span></div></div></div>
+    <div class="podium" data-scene="perse" data-h="300"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">regel 240 ms · drukken 600 ms in 6 stappen · stempel 420 ms</span></div>
+    <p class="uitleg">Na het insturen van een foto verschijnt die nu zonder overgang in ‘Ter perse’. Het clubblad is drukwerk, dus in het voorstel wordt je foto in zes rasterstappen van boven naar beneden ‘gedrukt’ en krijgt hij een rood stempel TER PERSE. Pas daarna komt de bedankregel. Dit is het moment waarop je iets aan het jaarboek bijdraagt, dus het mag iets langer duren.</p>
+  </article>
+
+  <article class="kaart" data-kaart="inklappen" style="--kleur: var(--piste-groen)">
+    <div class="kaart__kop"><span class="kaart__nr">11</span><div><h3 class="kaart__titel">Paklijst: categorie klapt rustiger dicht</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">impact laag · moeite laag</span></div></div></div>
+    <div class="podium" data-scene="inklappen" data-h="290"></div>
+    <div class="kaart__bedien"><button type="button" class="speel"><svg viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>Speel af</button><span class="specs">nu: 220 ms ease, pijl 200 ms → 240 ms <code>--gemak</code>, items vervagen 180 ms</span></div>
+    <p class="uitleg">Als een categorie af is, klapt hij na 0,7 s dicht. De lijst schuift nu met een standaard-curve dicht en de items worden hard afgesneden. In het voorstel lopen lijst en pijltje op dezelfde curve en vervagen de items vlak voordat ze verdwijnen. Bij 4× tragere CPU hapert het inklappen nu soms (p95 67 ms per frame). Dat komt vooral door het opnieuw tekenen van de lijst. Ik meet dit opnieuw na de wijziging.</p>
+  </article>
+
+  <article class="kaart" data-kaart="opruimen" style="--kleur: var(--inkt-zacht)">
+    <div class="kaart__kop"><span class="kaart__nr">12</span><div><h3 class="kaart__titel">Opruimen onder de motorkap</h3><div class="kaart__labels"><span class="label label--beter">kan beter</span><span class="label label--impact">niet zichtbaar · moeite middel</span></div></div></div>
+    <p class="uitleg">Geen demo: dit zie je niet, maar het maakt de rest betrouwbaar.</p>
+    <ul class="uitleg">
+      <li>Alle losse duren en curves in de CSS vervangen door de tokens uit 0 (zo’n 60 plekken). De zes ‘bounce’-curves in Rad, Spel en Paklijst gaan naar <code>--veer</code>. Het gedrag van het Rad zelf blijft precies zoals het is.</li>
+      <li>Drie voortgangsbalken (pakbalk, Home-rij, voortgang) animeren nu <code>width</code>, waardoor de telefoon elk frame de opmaak opnieuw berekent. Voortaan wordt dat <code>transform: scaleX</code>, en tekent alleen de grafische kaart.</li>
+      <li>Ongebruikte CSS weg: de oude paklijst (<code>.categorie__*</code>, <code>.vinkregel*</code>) en <code>.feest</code> met zijn ‘knal’. Die komen nergens meer voor in de code.</li>
+      <li>De Klassement-herschikking (800 ms) en de Bewijs-bladen gebruiken nu een eigen kopie van <code>--gemak</code>. Die gaan naar de token.</li>
+    </ul>
+  </article>
+
+  <h2 class="sectiekop"><small>Stap 1 en 2</small>Inventaris en oordeel</h2>
+  <div class="punten">
+    <div>
+      <h3>Sterkst</h3>
+      <ol>
+        <li><b>Het Rad.</b> Een eigen natuurkunde (aanloop, uitrollen, nagolf, tikje per pin), alleen <code>transform</code>, geen React tijdens het draaien en meteen klaar bij minder beweging. Echt een beloningsmoment.</li>
+        <li><b>Vegen tussen tabs.</b> De snelheid van je veeg bepaalt de duur (160–340 ms), en de bergen schuiven met parallax mee. Voelt als een echte app.</li>
+        <li><b>Respect voor minder beweging en batterij.</b> Bijna elk effect heeft een uitweg, plus ‘Zuinig op de berg’ en een sneeuwschakelaar. Sneeuw en scrollen blijven bij 4× CPU op 60 fps.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Zwakst</h3>
+      <ol>
+        <li><b>Geen gedeelde maat.</b> Ruim twintig duren en vijftien curves. De tokens bestaan, maar worden maar op zes plekken gebruikt.</li>
+        <li><b>Alles wat verschijnt, verdwijnt in één frame.</b> Dialogen, bladen en toasts hebben geen uitgang, en de toast ook geen ingang.</li>
+        <li><b>Standaard fade-in-up</b> (<code>omhoog</code>, 200 ms ease-out) op vijf verschillende vlakken. Dat is precies het generieke effect.</li>
+        <li><b>Richting klopt niet.</b> Planning schuift altijd van rechts. Tab en segment springen of vervagen, terwijl vegen wel richting heeft.</li>
+        <li><b>Minder beweging is ‘alles uit’.</b> Ook vervagen springt dan, en twee keer vloeiend scrollen negeert de instelling. Daarnaast animeren drie balken <code>width</code> en hapert inklappen bij 4× CPU.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3 class="sectiekop" style="font-size:20px; margin-top:24px">Metingen bij 4× tragere CPU</h3>
+  <div class="tabelvak">
+    <table class="metingen">
+      <thead><tr><th>Actie</th><th>Mediaan</th><th>p95</th><th>Langste frame</th><th>Frames &gt; 50 ms</th></tr></thead>
+      <tbody>
+        <tr><td>Paklijst: categorie inklappen</td><td>16,7 ms</td><td>66,6 ms</td><td>83 ms</td><td>4</td></tr>
+        <tr><td>Paklijst: categorie uitklappen</td><td>16,7 ms</td><td>49,9 ms</td><td>150 ms</td><td>2</td></tr>
+        <tr><td>Paklijst: item afvinken</td><td>16,7 ms</td><td>33,4 ms</td><td>217 ms</td><td>2</td></tr>
+        <tr><td>Planning: volgende dag</td><td>16,7 ms</td><td>33,5 ms</td><td>100 ms</td><td>1</td></tr>
+        <tr><td>Home: stilstaan (sneeuw valt)</td><td>16,7 ms</td><td>16,8 ms</td><td>17 ms</td><td>0</td></tr>
+        <tr><td>Home: scrollen</td><td>16,7 ms</td><td>16,8 ms</td><td>33 ms</td><td>0</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="uitleg" style="color:var(--inkt-zacht)">Headless Chrome, 390×844, 4× CPU-vertraging via devtools, frametijden uit requestAnimationFrame. De lange frames bij afvinken en dagwissel zitten in het eerste frame, bij het opnieuw tekenen door React. De animatie zelf loopt daarna vloeiend.</p>
+
+  <details class="inventaris">
+    <summary>Volledige inventaris (65 effecten)</summary>
+    <div class="tabelvak">
+      <table>
+        <thead><tr><th>Waar</th><th>Wat</th><th>Duur</th><th>Curve</th><th>Trigger</th><th>Min. bew.</th><th>Oordeel</th></tr></thead>
+        <tbody id="inventaris"></tbody>
+      </table>
+    </div>
+  </details>
+</div>
+</main>
+
+<!-- ============================== SCÈNES ============================== -->
+<template id="t-basis">
+  <div class="bs">
+    <div class="bs-rij"><small data-nu="Dialoog · 200 ease-out" data-vs="Dialoog · blad"></small><div class="bs-baan"><span class="bs-bord"></span></div></div>
+    <div class="bs-rij"><small data-nu="Redenblad · 240 gemak" data-vs="Redenblad · blad"></small><div class="bs-baan"><span class="bs-bord"></span></div></div>
+    <div class="bs-rij"><small data-nu="Welkom · 250 ease-out" data-vs="Welkom · blad"></small><div class="bs-baan"><span class="bs-bord"></span></div></div>
+    <div class="bs-rij"><small data-nu="Update · 420 gemak" data-vs="Update · blad"></small><div class="bs-baan"><span class="bs-bord"></span></div></div>
+    <div class="bs-rij"><small data-nu="Kaartblad · 200 ease-out" data-vs="Kaartblad · blad"></small><div class="bs-baan"><span class="bs-bord"></span></div></div>
+  </div>
+</template>
+
+<template id="t-tabbalk">
+  <nav class="m-tabbalk" aria-hidden="true">
+    <span class="m-pistebord"></span>
+    <span class="m-tab is-actief"><span class="m-tab__icoon"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6h-6v6H4z"/></svg></span>Home</span>
+    <span class="m-tab"><span class="m-tab__icoon"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h4"/></svg></span>Planning</span>
+    <span class="m-tab"><span class="m-tab__icoon"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg></span>Paklijst</span>
+    <span class="m-tab"><span class="m-tab__icoon"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8"/></svg></span>Spel</span>
+    <span class="m-tab"><span class="m-tab__icoon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3 3-5 6-5s6 2 6 5M15 14c3 0 6 1.5 6 4.5"/></svg></span>Groep</span>
+  </nav>
+</template>
+
+<template id="t-toast">
+  <div class="m-kop"><small>Dag 5 · Spel</small><b>Challenges</b></div>
+  <div class="m-inhoud">
+    <div class="m-regel"><b>01</b><span>Gespot op de rode piste<small>Foto van een groepsgenoot</small></span></div>
+    <div class="m-regel"><b>02</b><span>Liftpraat<small>Leer iemand uit de lift kennen</small></span></div>
+    <div class="m-regel"><b>03</b><span>Zonnebril-selfie<small>Met minstens vier man</small></span></div>
+  </div>
+  <div class="m-toast" role="status"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Foto staat erin. Hij komt in het clubblad.</div>
+  <slot data-tabbalk="3"></slot>
+</template>
+
+<template id="t-afvinken">
+  <div class="pk">
+    <div class="pk-balk"><b>Paklijst</b><span class="pk-spoor"><span style="--k:var(--piste-groen)"></span><span style="--k:var(--piste-blauw)"></span><span style="--k:var(--piste-rood)"></span><span style="--k:var(--piste-zwart)"></span></span><span class="pk-hoogte"><span class="pk-meter">1.650</span><small>m</small></span></div>
+    <div class="pk-profiel">
+      <svg viewBox="0 0 240 92" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 70 L50 52 L90 64 L150 18 L200 50 L240 40 V92 H0Z" style="fill:var(--berg-1)" opacity=".55"/>
+        <path d="M0 86 L60 74 L120 44 L168 14 L240 70 V92 H0Z" fill="#e9f1f5"/>
+        <path class="pk-route" d="M40 84 L70 76 L95 64 L120 46 L142 30 L166 16"/>
+        <path d="M163 9 l0 -8 l9 3 l-9 3" fill="#c4212f"/>
+        <g class="pk-loper" style="transform: translate(40px, 84px)"><circle r="7" fill="#0d0058" stroke="#fff" stroke-width="1.5"/><path d="M-3 2 l3 -4 l3 2 M-1 -2 l2 -2" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+      </svg>
+    </div>
+    <div class="pk-cat"><span class="pk-cat__nr">1</span><span class="pk-cat__naam">Papieren en geld</span><span class="pk-cat__teller"><span class="pk-tel">0</span>/4</span></div>
+    <ul class="pk-items">
+      <li class="pk-vink"><span class="pk-vak"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="pk-tekst">Paspoort of ID-kaart</span></li>
+      <li class="pk-vink"><span class="pk-vak"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="pk-tekst">Zorgpas en EHIC-kaart</span></li>
+      <li class="pk-vink"><span class="pk-vak"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="pk-tekst">Bankpas</span></li>
+      <li class="pk-vink"><span class="pk-vak"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="pk-tekst">Wat contant geld</span></li>
+    </ul>
+  </div>
+</template>
+
+<template id="t-blad">
+  <div class="m-kop"><small>Dag 5 · Kaart</small><b>Foto’s</b></div>
+  <div class="m-inhoud">
+    <div class="m-regel"><b>14:02</b><span>Jacco op de Diable<small>Gespot · 3 likes</small></span></div>
+    <div class="m-regel"><b>12:40</b><span>Lunch op de berg<small>Groepsfoto · 7 likes</small></span></div>
+  </div>
+  <div class="m-sluier"></div>
+  <div class="m-dialoog" role="dialog" aria-label="Voorbeeld">
+    <h4>Foto weggooien?</h4>
+    <p>Hij verdwijnt ook uit het clubblad. Dit kun je niet terugdraaien.</p>
+    <div class="rij"><span class="m-knop m-knop--rand">Annuleer</span><span class="m-knop m-knop--rood">Weggooien</span></div>
+  </div>
+  <slot data-tabbalk="2"></slot>
+</template>
+
+<template id="t-planning">
+  <div class="pl"><div class="pl-blad"></div></div>
+  <div class="pl-nav"><div class="pl-vorige"><small>‹ Vorige dag</small><span>–</span></div><div class="pl-volgende"><small>Volgende dag ›</small><span>–</span></div></div>
+</template>
+
+<template id="t-stempel">
+  <div class="st">
+    <div class="st-vak" style="--k: var(--piste-groen)"><span><small>Paklijst · 1</small><span>Papieren en geld</span></span><span class="st-stempel st-stempel--pak">Klaar</span></div>
+    <div class="st-vak" style="--k: var(--piste-rood)"><span><small>Spel · dag 5</small><span>Liftpraat</span></span><span class="st-stempel st-stempel--spel">Gedaan</span></div>
+    <div class="st-vak" style="--k: var(--piste-blauw)"><span><small>Welkom · skipas</small><span>Ronald</span></span><span class="st-stempel st-stempel--pas">Geldig</span></div>
+  </div>
+</template>
+
+<template id="t-tik">
+  <div class="tk">
+    <button type="button" class="m-knop m-knop--primair" tabindex="-1">Doe mee</button>
+    <button type="button" class="m-spelknop" tabindex="-1">Foto insturen</button>
+    <div class="tk-rij">Thema<i></i></div>
+  </div>
+</template>
+
+<template id="t-minder">
+  <div class="rm7" style="position:absolute; inset:0">
+    <span class="rm-label">Minder beweging aan</span>
+    <div class="m-kop"><small>Dag 5 · Kaart</small><b>Foto’s</b></div>
+    <div class="m-inhoud">
+      <div class="m-regel"><b>14:02</b><span>Jacco op de Diable<small>Gespot · 3 likes</small></span></div>
+      <div class="m-regel"><b>12:40</b><span>Lunch op de berg<small>Groepsfoto · 7 likes</small></span></div>
+    </div>
+    <div class="m-sluier"></div>
+    <div class="m-dialoog"><h4>Foto weggooien?</h4><p>Hij verdwijnt ook uit het clubblad.</p><div class="rij"><span class="m-knop m-knop--rand">Annuleer</span><span class="m-knop m-knop--rood">Weggooien</span></div></div>
+    <slot data-tabbalk="2"></slot>
+  </div>
+</template>
+
+<template id="t-pistebord">
+  <div class="pb">
+    <div class="m-kop"><small>Dag 3 van 10</small><b class="pb-titel">Home</b>
+      <div class="m-segment"><span class="m-segment__pil"></span><span>Hele reis</span><span class="is-actief">Vandaag</span></div>
+    </div>
+    <div class="m-inhoud">
+      <div class="m-regel"><b>09:30</b><span>Inskiën in groepjes</span></div>
+      <div class="m-regel"><b>16:30</b><span>Après-ski</span></div>
+    </div>
+  </div>
+  <slot data-tabbalk="0"></slot>
+</template>
+
+<template id="t-aftelklok">
+  <div class="ak">
+    <small>Vrijdag 5 maart · 19:30</small>
+    <h4>Nog even en de bus vertrekt</h4>
+    <div class="ak-klok">
+      <div class="ak-blok"><span class="ak-getal" data-d="d">12</span><span class="ak-label">dagen</span></div>
+      <div class="ak-blok"><span class="ak-getal" data-d="u">00</span><span class="ak-label">uur</span></div>
+      <div class="ak-blok"><span class="ak-getal" data-d="m">00</span><span class="ak-label">min</span></div>
+      <div class="ak-blok"><span class="ak-getal" data-d="s">03</span><span class="ak-label">sec</span></div>
+    </div>
+    <p class="ak-voet">Nachtbus vanaf Groningen · 28 man</p>
+  </div>
+</template>
+
+<template id="t-perse">
+  <div class="tp">
+    <div class="tp-naam"><b>Clubblad</b>Wispo 2027 · dag 5</div>
+    <div class="tp-pers">
+      <h5>Ter perse</h5>
+      <div class="tp-lijst">
+        <div class="tp-item is-nieuw is-weg">
+          <span class="tp-foto"><svg viewBox="0 0 70 52" preserveAspectRatio="xMidYMid slice"><rect width="70" height="52" fill="#9fd3ea"/><path d="M0 34 L18 20 L30 28 L46 8 L58 22 L70 16 V52 H0Z" fill="#5f6aa8"/><path d="M0 40 L22 30 L40 38 L56 28 L70 34 V52 H0Z" fill="#e9f1f5"/><path d="M33 40 l4 -9 l4 9" stroke="#c4212f" stroke-width="3" fill="none"/><circle cx="37" cy="29" r="2.5" fill="#0d0058"/></svg></span>
+          <p><small>Gespot · nu</small>Jacco op de rode piste</p>
+          <span class="tp-stempel">Ter perse</span>
+        </div>
+        <div class="tp-item">
+          <span class="tp-foto"><svg viewBox="0 0 70 52" preserveAspectRatio="xMidYMid slice"><rect width="70" height="52" fill="#c3cbe0"/><circle cx="20" cy="26" r="7" fill="#f3d36b"/><path d="M0 40 L30 30 L70 42 V52 H0Z" fill="#fffdf8"/></svg></span>
+          <p><small>Groepsfoto · 12:40</small>Lunch op de berg</p>
+        </div>
+      </div>
+    </div>
+    <p class="tp-melding is-weg">Bedankt! Je foto staat in de editie van morgen.</p>
+  </div>
+</template>
+
+<template id="t-inklappen">
+  <div class="ik">
+    <div class="m-kop" style="padding-bottom:26px"><small>Wispo 2027</small><b>Paklijst</b></div>
+    <div class="ik-cat">
+      <div class="pk-cat"><span class="pk-cat__nr">1</span><span class="pk-cat__naam">Papieren en geld</span><span class="pk-cat__teller">3/4</span><span class="pk-cat__pijl"></span></div>
+      <div class="ik-inhoud"><ul class="pk-items">
+        <li class="pk-vink is-aan"><span class="pk-vak"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="pk-tekst">Paspoort of ID-kaart</span></li>
+        <li class="pk-vink is-aan"><span class="pk-vak"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="pk-tekst">Zorgpas en EHIC-kaart</span></li>
+        <li class="pk-vink is-aan"><span class="pk-vak"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="pk-tekst">Bankpas</span></li>
+        <li class="pk-vink ik-laatste"><span class="pk-vak"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></span><span class="pk-tekst">Wat contant geld</span></li>
+      </ul></div>
+    </div>
+    <div class="pk-cat" style="--kleur: var(--piste-blauw)"><span class="pk-cat__nr">2</span><span class="pk-cat__naam">Skikleding</span><span class="pk-cat__teller">0/10</span><span class="pk-cat__pijl"></span></div>
+    <ul class="pk-items" style="--kleur: var(--piste-blauw)">
+      <li class="pk-vink"><span class="pk-vak"></span><span class="pk-tekst">Skijas</span></li>
+      <li class="pk-vink"><span class="pk-vak"></span><span class="pk-tekst">Skibroek</span></li>
+    </ul>
+  </div>
+</template>
+
+<script>
+(() => {
+  const html = document.documentElement
+  const $ = (s, el = document) => el.querySelector(s)
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)]
+  const veilig = (f, anders) => { try { return f() } catch { return anders } }
+
+  /* ---------- Tempo (slow-motion) ---------- */
+  let tempo = 1
+  const wacht = (ms) => new Promise((r) => setTimeout(r, ms / tempo))
+  ;(function bewaak() {
+    if (document.getAnimations) for (const a of document.getAnimations()) if (a.playbackRate !== tempo) a.playbackRate = tempo
+    requestAnimationFrame(bewaak)
+  })()
+  const rm = () => html.hasAttribute('data-rm')
+  const herstart = (el, klas) => { el.classList.remove(klas); void el.offsetWidth; el.classList.add(klas) }
+  /** Getal laten oplopen (rAF, houdt rekening met tempo) */
+  function tel(el, van, naar, duur, opmaak) {
+    return new Promise((klaar) => {
+      if (duur <= 0) { el.textContent = opmaak(naar); return klaar() }
+      const t0 = performance.now()
+      const gemak = (t) => { // benadering van --gemak (0.2, 0.8, 0.2, 1)
+        let a = 0, b = 1
+        for (let i = 0; i < 18; i++) { const m = (a + b) / 2; const x = 3 * m * (1 - m) ** 2 * 0.2 + 3 * m * m * (1 - m) * 0.2 + m ** 3; if (x < t) a = m; else b = m }
+        const m = (a + b) / 2
+        return 3 * m * (1 - m) ** 2 * 0.8 + 3 * m * m * (1 - m) * 1 + m ** 3
+      }
+      const stap = (nu) => {
+        const t = Math.min(1, ((nu - t0) * tempo) / duur)
+        el.textContent = opmaak(Math.round(van + (naar - van) * gemak(t)))
+        if (t < 1) requestAnimationFrame(stap); else klaar()
+      }
+      requestAnimationFrame(stap)
+    })
+  }
+  const meters = (n) => n.toLocaleString('nl-NL')
+
+  /* ---------- Scènes opbouwen ---------- */
+  const tabbalkT = $('#t-tabbalk')
+  for (const podium of $$('.podium')) {
+    const naam = podium.dataset.scene
+    const h = podium.dataset.h
+    for (const kant of ['nu', 'vs']) {
+      const fig = document.createElement('figure')
+      fig.className = kant
+      fig.innerHTML = `<figcaption>${kant === 'nu' ? 'Nu' : 'Voorstel'}<span></span></figcaption><div class="stage" style="--h:${h}"><div class="scene" aria-hidden="true"></div></div>`
+      const scene = $('.scene', fig)
+      scene.append($('#t-' + naam).content.cloneNode(true))
+      for (const slot of $$('slot[data-tabbalk]', scene)) {
+        const bal = tabbalkT.content.cloneNode(true)
+        const tabs = $$('.m-tab', bal)
+        tabs.forEach((t, i) => t.classList.toggle('is-actief', i === +slot.dataset.tabbalk))
+        $('.m-pistebord', bal).style.transform = `translateX(${+slot.dataset.tabbalk * 100}%)`
+        if (naam === 'pistebord') tabs[2].lastChild.textContent = 'Kaart'
+        slot.replaceWith(bal)
+      }
+      for (const s of $$('[data-nu]', scene)) s.textContent = s.dataset[kant]
+      podium.append(fig)
+    }
+  }
+  // Schaal: de scène is 240 px breed en past zich aan de kolom aan
+  const ro = new ResizeObserver((items) => {
+    for (const it of items) {
+      const s = Math.min(1.3, it.contentRect.width / 240)
+      it.target.style.setProperty('--s', s.toFixed(3))
+    }
+  })
+  $$('.stage').forEach((st) => ro.observe(st))
+
+  /* ---------- Per kaart: beginstand en afspelen ---------- */
+  const kaarten = {}
+
+  kaarten.basis = {
+    duur: 1400,
+    async speel(sc, kant) {
+      const nu = [
+        [200, 'ease-out'], [240, 'cubic-bezier(.2,.8,.2,1)'], [250, 'ease-out'], [420, 'cubic-bezier(.2,.8,.2,1)'], [200, 'ease-out'],
+      ]
+      const borden = $$('.bs-bord', sc)
+      const breedte = $('.bs-baan', sc).clientWidth - 22
+      borden.forEach((b, i) => {
+        b.getAnimations().forEach((a) => a.cancel())
+        let [d, e] = kant === 'nu' ? nu[i] : [320, 'cubic-bezier(.2,.8,.2,1)']
+        let frames = [{ transform: 'translateX(0)' }, { transform: `translateX(${breedte}px)` }]
+        if (rm()) {
+          if (kant === 'nu') d = 1
+          else { frames = [{ transform: `translateX(${breedte}px)`, opacity: 0 }, { transform: `translateX(${breedte}px)`, opacity: 1 }]; d = 120; e = 'linear' }
+        }
+        b.animate(frames, { duration: d, easing: e, fill: 'forwards', delay: 150 })
+      })
+      await wacht(1100)
+    },
+    reset(sc) { $$('.bs-bord', sc).forEach((b) => b.getAnimations().forEach((a) => a.cancel())) },
+  }
+
+  kaarten.toast = {
+    duur: 2600,
+    async speel(sc) {
+      await wacht(250)
+      sc.classList.add('is-open')
+      await wacht(1700)
+      sc.classList.remove('is-open')
+      await wacht(500)
+    },
+    reset(sc) { sc.classList.remove('is-open') },
+  }
+
+  kaarten.afvinken = {
+    duur: 3600,
+    reset(sc) {
+      $$('.pk-vink', sc).forEach((v) => v.classList.remove('is-aan', 'is-net'))
+      $$('.pk-spoor span', sc).forEach((s) => s.style.setProperty('--v', 0))
+      $('.pk-meter', sc).textContent = '1.650'
+      $('.pk-tel', sc).textContent = '0'
+      $('.pk-loper', sc).style.transform = 'translate(40px, 84px)'
+    },
+    async speel(sc, kant) {
+      const route = [[40, 84], [70, 76], [95, 64], [120, 46], [142, 30]]
+      const vinken = $$('.pk-vink', sc)
+      let hoogte = 1650
+      for (let i = 0; i < 3; i++) {
+        await wacht(i === 0 ? 250 : 900)
+        const v = vinken[i]
+        v.classList.add('is-aan')
+        herstart(v, 'is-net')
+        $('.pk-tel', sc).textContent = String(i + 1)
+        $$('.pk-spoor span', sc)[0].style.setProperty('--v', (i + 1) / 4)
+        const [x, y] = route[i + 1]
+        $('.pk-loper', sc).style.transform = `translate(${x}px, ${y}px)`
+        const nieuw = hoogte + 130
+        if (kant === 'nu' || rm()) $('.pk-meter', sc).textContent = meters(nieuw)
+        else tel($('.pk-meter', sc), hoogte, nieuw, 600, meters)
+        hoogte = nieuw
+      }
+      await wacht(1000)
+    },
+  }
+
+  kaarten.blad = {
+    duur: 2800,
+    async speel(sc) {
+      await wacht(250)
+      sc.classList.add('is-open')
+      await wacht(1700)
+      sc.classList.remove('is-open')
+      await wacht(600)
+    },
+    reset(sc) { sc.classList.remove('is-open') },
+  }
+  kaarten.minder = {
+    duur: 2400,
+    async speel(sc) {
+      const r = $('.rm7', sc)
+      await wacht(250)
+      r.classList.add('is-open')
+      await wacht(1400)
+      r.classList.remove('is-open')
+      await wacht(500)
+    },
+    reset(sc) { $('.rm7', sc).classList.remove('is-open') },
+  }
+
+  const DAGEN = [
+    { kicker: 'Aankomst · za 6 maart', nr: 'Dag 2/10', titel: 'Aankomst', items: [['13:00', 'Inchecken', 'Sleutels bij de receptie'], ['19:30', 'Welkomstdiner', 'Kookploeg kamer 104']] },
+    { kicker: 'Skidag 1 · zo 7 maart', nr: 'Dag 3/10', titel: 'Inskiën in groepjes', items: [['09:30', 'Inskiën', 'Onderstation Jandri'], ['16:30', 'Après-ski', 'Terras onder de piste']] },
+    { kicker: 'Skidag 2 · ma 8 maart', nr: 'Dag 4/10', titel: 'Vrij skiën', items: [['09:00', 'Vrij skiën', 'Spreek een verzamelpunt af'], ['14:00', 'Sneeuwvolleybal', 'Het Tweeslag-toernooi']] },
+  ]
+  function zetDag(sc, i, richting, animeren) {
+    const d = DAGEN[i]
+    const oud = $('.pl-blad', sc)
+    const blad = document.createElement('div')
+    blad.className = 'pl-blad'
+    blad.innerHTML = `<div class="pl-kicker"><span>${d.kicker}</span><span>${d.nr}</span></div><div class="pl-titel">${d.titel}</div>` +
+      d.items.map(([t, a, b]) => `<div class="m-regel"><b>${t}</b><span>${a}<small>${b}</small></span></div>`).join('')
+    blad.style.setProperty('--richting', richting)
+    oud.replaceWith(blad)
+    if (animeren) blad.classList.add('is-in')
+    $('.pl-vorige span', sc).textContent = DAGEN[i - 1]?.titel ?? 'Vertrek'
+    $('.pl-volgende span', sc).textContent = DAGEN[i + 1]?.titel ?? 'Skidag 3'
+  }
+  async function druk(el) { el.classList.add('is-druk'); await wacht(140); el.classList.remove('is-druk') }
+  kaarten.planning = {
+    duur: 3600,
+    reset(sc) { zetDag(sc, 0, 1, false) },
+    async speel(sc) {
+      for (const [naar, r] of [[1, 1], [2, 1], [1, -1], [0, -1]]) {
+        await wacht(r === 1 && naar === 1 ? 300 : 800)
+        druk($(r === 1 ? '.pl-volgende' : '.pl-vorige', sc))
+        await wacht(60)
+        zetDag(sc, naar, r, true)
+      }
+      await wacht(700)
+    },
+  }
+
+  kaarten.stempel = {
+    duur: 2200,
+    reset(sc) { $$('.st-vak', sc).forEach((v) => v.classList.remove('is-open')) },
+    async speel(sc) {
+      for (const v of $$('.st-vak', sc)) { await wacht(450); v.classList.add('is-open') }
+      await wacht(900)
+    },
+  }
+
+  kaarten.tik = {
+    duur: 2000,
+    reset() {},
+    async speel(sc) {
+      for (const el of [$('.m-knop', sc), $('.m-spelknop', sc), $('.tk-rij', sc)]) {
+        await wacht(350)
+        el.classList.add('is-druk')
+        await wacht(180)
+        el.classList.remove('is-druk')
+      }
+      await wacht(500)
+    },
+  }
+
+  kaarten.pistebord = {
+    duur: 3200,
+    reset(sc) { zetTab(sc, 0, 'Home'); zetSegment(sc, 1) },
+    async speel(sc) {
+      await wacht(300); zetTab(sc, 3, 'Spel')
+      await wacht(800); zetTab(sc, 1, 'Planning')
+      await wacht(700); zetSegment(sc, 0)
+      await wacht(700); zetSegment(sc, 1)
+      await wacht(700)
+    },
+  }
+  function zetTab(sc, i, titel) {
+    $$('.m-tab', sc).forEach((t, k) => t.classList.toggle('is-actief', k === i))
+    $('.m-pistebord', sc).style.transform = `translateX(${i * 100}%)`
+    $('.pb-titel', sc).textContent = titel
+  }
+  function zetSegment(sc, i) {
+    $$('.m-segment > span:not(.m-segment__pil)', sc).forEach((s, k) => s.classList.toggle('is-actief', k === i))
+    $('.m-segment__pil', sc).style.transform = `translateX(${i * 100}%)`
+  }
+
+  kaarten.aftelklok = {
+    duur: 4200,
+    reset(sc) { zetKlok(sc, { d: 12, u: 0, m: 0, s: 3 }, false, null) },
+    async speel(sc, kant) {
+      let t = { d: 12, u: 0, m: 0, s: 3 }
+      for (let i = 0; i < 6; i++) {
+        await wacht(650)
+        const oud = { ...t }
+        t = volgende(t)
+        zetKlok(sc, t, kant === 'vs', oud)
+      }
+      await wacht(500)
+    },
+  }
+  function volgende({ d, u, m, s }) {
+    s--; if (s < 0) { s = 59; m-- } if (m < 0) { m = 59; u-- } if (u < 0) { u = 23; d-- }
+    return { d, u, m, s }
+  }
+  function zetKlok(sc, t, klep, oud) {
+    for (const el of $$('.ak-getal', sc)) {
+      const k = el.dataset.d
+      el.textContent = String(t[k]).padStart(2, '0')
+      if (klep && oud && k !== 's' && oud[k] !== t[k]) herstart(el, 'is-klep')
+    }
+  }
+
+  kaarten.perse = {
+    duur: 2600,
+    reset(sc) { $('.tp-item.is-nieuw', sc).classList.add('is-weg'); $('.tp-melding', sc).classList.add('is-weg') },
+    async speel(sc) {
+      await wacht(300)
+      const n = $('.tp-item.is-nieuw', sc)
+      n.classList.remove('is-weg')
+      $('.tp-melding', sc).classList.remove('is-weg')
+      await wacht(2000)
+    },
+  }
+
+  kaarten.inklappen = {
+    duur: 2600,
+    reset(sc) {
+      $('.ik-cat', sc).classList.remove('is-dicht')
+      $('.ik-cat .pk-cat', sc).classList.remove('is-klaar')
+      $('.ik-cat .pk-cat__teller', sc).textContent = '3/4'
+      const l = $('.ik-laatste', sc); l.classList.remove('is-aan', 'is-net')
+    },
+    async speel(sc) {
+      await wacht(300)
+      const l = $('.ik-laatste', sc)
+      l.classList.add('is-aan'); herstart(l, 'is-net')
+      $('.ik-cat .pk-cat', sc).classList.add('is-klaar')
+      $('.ik-cat .pk-cat__teller', sc).textContent = '4/4'
+      await wacht(700)
+      $('.ik-cat', sc).classList.add('is-dicht')
+      await wacht(1200)
+    },
+  }
+
+  /* ---------- Afspelen ---------- */
+  async function speelKaart(kaart) {
+    const naam = kaart.dataset.kaart
+    const def = kaarten[naam]
+    const knop = $('.speel', kaart)
+    if (!def || knop.getAttribute('aria-busy') === 'true') return
+    knop.setAttribute('aria-busy', 'true')
+    const scenes = $$('.scene', kaart)
+    const kanten = scenes.map((s) => (s.closest('figure').classList.contains('nu') ? 'nu' : 'vs'))
+    scenes.forEach((s, i) => def.reset(s, kanten[i]))
+    await wacht(80)
+    await Promise.all(scenes.map((s, i) => def.speel(s, kanten[i])))
+    knop.removeAttribute('aria-busy')
+  }
+  for (const kaart of $$('.kaart[data-kaart]')) {
+    const def = kaarten[kaart.dataset.kaart]
+    if (!def) continue
+    $$('.scene', kaart).forEach((s) => def.reset(s, s.closest('figure').classList.contains('nu') ? 'nu' : 'vs'))
+    $('.speel', kaart)?.addEventListener('click', () => speelKaart(kaart))
+  }
+
+  // Zelf drukken in de tik-scène
+  for (const el of $$('[data-kaart="tik"] .scene :is(.m-knop, .m-spelknop, .tk-rij)')) {
+    el.closest('.scene').removeAttribute('aria-hidden')
+    el.style.cursor = 'pointer'
+    const aan = () => el.classList.add('is-druk')
+    const uit = () => el.classList.remove('is-druk')
+    el.addEventListener('pointerdown', aan)
+    el.addEventListener('pointerup', uit)
+    el.addEventListener('pointerleave', uit)
+    el.addEventListener('pointercancel', uit)
+  }
+
+  let allesBezig = false
+  const allesKnop = $('#alles')
+  allesKnop.addEventListener('click', async () => {
+    if (allesBezig) { allesBezig = false; return }
+    allesBezig = true
+    $('span', allesKnop).textContent = 'Stoppen'
+    const vlot = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) && !rm()
+    for (const kaart of $$('.kaart[data-kaart]')) {
+      if (!allesBezig) break
+      if (!kaarten[kaart.dataset.kaart]) continue
+      kaart.scrollIntoView({ behavior: vlot ? 'smooth' : 'auto', block: 'center' })
+      await wacht(500)
+      await speelKaart(kaart)
+      await wacht(300)
+    }
+    allesBezig = false
+    $('span', allesKnop).textContent = 'Alles afspelen'
+  })
+
+  /* ---------- Schakelaars ---------- */
+  $('#traag').addEventListener('change', (e) => { tempo = e.target.checked ? 0.25 : 1 })
+  const rmKnop = $('#rm')
+  const zetRm = (aan) => { html.toggleAttribute('data-rm', aan); rmKnop.checked = aan }
+  zetRm(!!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches))
+  rmKnop.addEventListener('change', (e) => zetRm(e.target.checked))
+  const nacht = $('#nacht')
+  const donker = () => html.dataset.theme ? html.dataset.theme === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)
+  nacht.checked = donker()
+  nacht.addEventListener('change', (e) => { html.dataset.theme = e.target.checked ? 'dark' : 'light' })
+
+  /* ---------- Inventaris ---------- */
+  const G = 'goed', B = 'beter', W = 'weg'
+  const inv = [
+    ['Opstarten'],
+    ['index.html:46', 'Laadscherm vervaagt', '340 ms', '0.3, 0, 0.2, 1', 'app getekend', 'ja', G],
+    ['index.html:47', 'Logo groeit naar je toe (×1,35)', '420 ms', '0.2, 0, 0, 1', 'app getekend', 'ja', G],
+    ['main.tsx:88', 'Home groeit 0,94 → 1 (WAAPI)', '420 ms', '0.2, 0, 0, 1', 'app getekend', 'ja + Zuinig', G],
+    ['Navigatie'],
+    ['lib/tabswipe.ts:194', 'Vegen tussen tabs, bergen parallax (WAAPI)', '160–340 ms (veegsnelheid)', '0.22, 1, 0.36, 1', 'vegen', 'ja', G],
+    ['app.css:393 / 407', 'Tabbalk weg bij toetsenbord', '240 ms', '--gemak / --gemak-uit', 'invoerveld focus', 'ja', G],
+    ['app.css:435', 'Actieve tab: kleur in/uit', '240 ms', '--gemak', 'tik tab', 'ja', B, 8],
+    ['app.css:2804', 'Segment (Hele reis / Vandaag)', '0 ms (springt)', '–', 'tik', '–', B, 8],
+    ['app.css:4577', 'Schermkop krimpt bij scrollen', 'scroll-gekoppeld', '–', 'scrollen', 'ja', G],
+    ['App.tsx:161, SchermKop.tsx:71', 'Naar boven scrollen (smooth)', 'browser', 'browser', 'tik actieve tab / kop', 'deels', B, 7],
+    ['Bladen, dialogen, meldingen'],
+    ['app.css:536', 'Dialoog: fade-in-up 20 px', '200 ms (sluiten 0)', 'ease-out', 'openen', 'ja', B, 3],
+    ['app.css:517', 'Dialoog-achtergrond', '0 ms (staat er ineens)', '–', 'openen', '–', B, 3],
+    ['app.css:2464', 'Kaartblad (Kaart): fade-in-up', '200 ms (sluiten 0)', 'ease-out', 'tik op kaart', 'ja', B, 3],
+    ['app.css:4096', 'Casino-popup: fade-in-up', '200 ms', 'ease-out', 'uitslag', 'ja', B, 3],
+    ['bewijs.css:25 / 825', 'Bewijs-achtergrond en redenblad', '240 ms', '0.2, 0.8, 0.2, 1 (los)', 'openen', 'ja', G, 12],
+    ['welkom.css:24', 'Welkomkaart omhoog', '250 ms', 'ease-out', 'eerste start', 'ja', B, 3],
+    ['app.css:481', 'Toast', '0 ms (aan/uit)', '–', 'melding', '–', B, 1],
+    ['spel.css:1107', 'Spel-toast vervaagt in', '250 ms', 'ease', 'melding', 'ja', B, 1],
+    ['app.css:5030', 'Badgeballon', '150 ms', 'ease-out', 'tik badge', 'ja', G],
+    ['update.css:32–322', 'Update-melding ‘Verse sneeuw’ (pistebully)', '420 ms; rit 2400 ms', '--gemak + eigen', 'nieuwe versie', 'ja', G],
+    ['Paklijst'],
+    ['paklijst.css:500 / 517', 'Vak vult, vinkje tekent zich', '150 / 200 ms', 'ease / ease-out', 'afvinken', 'ja', G],
+    ['paklijst.css:529', 'Vak ‘plop’', '200 ms', 'ease-out', 'afvinken', 'ja', G],
+    ['paklijst.css:541', 'Rij licht op in pistekleur', '450 ms', '0.2, 0.8, 0.2, 1 (los)', 'afvinken', 'ja', G],
+    ['paklijst.css (is-aan)', 'Doorhaling', '0 ms', '–', 'afvinken', '–', B, 2],
+    ['paklijst.css:184', 'Skiër op het profiel', '250 ms', 'ease-out', 'afvinken', 'ja', B, 2],
+    ['paklijst.css:157', 'Routestuk tekent zich', '250 ms', 'ease-out', 'afvinken', 'ja', G],
+    ['Paklijst.tsx', 'Hoogtemeter (1.650 m)', '0 ms (springt)', '–', 'afvinken', '–', B, 2],
+    ['paklijst.css:374', 'Categorie-stempel', '220 ms', '0.2, 0.9, 0.3, 1.25', 'categorie af', 'ja', B, 5],
+    ['paklijst.css:217', 'Groot stempel ‘alles ingepakt’', '220 ms + 250', '0.2, 0.9, 0.3, 1.25', 'alles af', 'ja', B, 5],
+    ['paklijst.css:422', 'Categorie inklappen (grid-rows, layout)', '220 ms', 'ease', 'auto na 0,7 s / tik', 'ja', B, 11],
+    ['paklijst.css:411', 'Pijltje draait', '200 ms', 'ease', 'tik', 'ja', B, 11],
+    ['paklijst.css:256', 'Pakbalk schuift in', '200 ms', 'ease', 'scrollen', 'ja', G, 12],
+    ['paklijst.css:313', 'Pakbalk-spoor (width, layout)', '250 ms', 'ease-out', 'afvinken', 'ja', B, 12],
+    ['Feestregen.tsx', 'Feestregen: confetti + vuurwerk (canvas)', '3000 / 5200 ms', 'rAF', 'paklijst af, badge', 'ja (niets)', G],
+    ['Planning'],
+    ['planning.css:502', 'Dag wisselen: altijd van rechts', '250 ms', 'ease-out', 'vorige / volgende / datum', 'ja', B, 4],
+    ['Spel en clubblad'],
+    ['spel.css:90, fotomuur.css:87', 'Drukknop zakt 3–4 px', '60 ms', 'ease', 'tik', 'ja', B, 6],
+    ['spel.css:225', 'Stempel ‘gedaan’', '420 ms', '0.3, 0, 0.5, 1', 'challenge gedaan', 'ja', B, 5],
+    ['bewijs.css:330', 'Redactiestempel', '380 ms', '0.3, 0, 0.5, 1', 'goedgekeurd', 'ja', B, 5],
+    ['spel.css:607', 'Grote meldstempel', '1900 ms', 'keyframes', 'actie', 'ja', G],
+    ['spel.css:294', 'Dagkaart: strookje scheurt af', '480 ms', '0.5, 0, 0.7, 0.4', 'dagkaart open', 'ja (vervaagt)', G],
+    ['spel.css:384', 'Stempelkaart: vakjes na elkaar', '350 ms + 220/vak', 'ease', 'dagkaart open', 'ja', G],
+    ['spel.css:459', 'Challenge ‘bonk’', '420 ms', 'ease', 'gedaan', 'ja', G],
+    ['spel.css:548 / 575', 'Busbingo: pen-cirkel en streep', '350 / 500 ms', 'ease-out / eigen', 'vakje / rij', 'ja (vervaagt)', G],
+    ['spel.css:927 / 980', 'Kraslot en uitslag vervagen', '320 / 500 ms', 'ease', 'krassen / uitslag', 'ja', G],
+    ['Klassement.tsx:239', 'Klassement herschikt (FLIP)', '800 ms', '.2,.8,.2,1 (los)', 'nieuwe stand', 'ja', G, 12],
+    ['bewijs.css:767', 'Redactie: groot vel gaat af', '400 ms + 250', 'ease-in', 'insturen', 'ja', G],
+    ['Fotomuur.tsx:251', 'Foto ter perse / bedankt', '0 ms', '–', 'foto insturen', '–', B, 10],
+    ['Rad en casino'],
+    ['lib/radmotor.ts', 'Raderen: aanloop, uitrollen, nagolf, tik per pin', '±2,5–5 s', 'eigen natuurkunde', 'draaien', 'ja (meteen klaar)', G],
+    ['Wiel.tsx, Roulette.tsx', 'Wiel en roulette uitlopen', 'per worp', '1 − (1 − t)⁴', 'draaien', 'ja', G],
+    ['rad.css:301–904', 'Uitslagborden (affiche, piste, liftbord, kompas)', '400–600 ms + vertraging', 'overshoot 1.5–1.6', 'uitslag', 'ja', G, 12],
+    ['rad.css:176 / 641', 'Sluier en kader dimmen', '350 ms', 'ease', 'uitslag', 'ja', G],
+    ['app.css:3530', 'Casino-lampjes', '1200 ms, oneindig', 'steps(1)', 'altijd', 'ja', G],
+    ['app.css:3661 / 3856', 'Winst-gloed en winnend vak', '1400 ms', 'ease-out', 'winst', 'ja', G],
+    ['app.css:4238', 'Fiches oppakken', '150 ms', 'ease-out', 'tik', 'ja', G],
+    ['Confetti.tsx', 'Confetti bij ≥ 3× inzet', '1,3–2,1 s', '0.3, 0.6, 0.6, 1', 'grote winst', 'ja (niets)', G],
+    ['Sfeer'],
+    ['lib/sneeuw.js', 'Sneeuw in de koppen (canvas, vier lagen, storm)', 'doorlopend', 'rAF', 'altijd', 'ja + schakelaar + Zuinig', G],
+    ['app.css:579', 'Sterren twinkelen', '2,5–5 s, oneindig', 'ease-in-out', 'altijd', 'ja', G],
+    ['weer.css:269 / 277', 'Weer: vlokjes en wind', '6 s / 1,8 s, oneindig', 'linear', 'altijd', 'ja', G],
+    ['app.css:1570', 'Verbinding: stip knippert', '1 s, oneindig', 'ease-in-out', 'verbinden', 'ja', G],
+    ['app.css:2202', 'Kaart-hint vervaagt', '400 ms na 4 s', 'ease', 'kaart open', 'ja', G],
+    ['Overig'],
+    ['app.css:284', 'Knop indruk (schaal 0,97)', '80 ms', 'ease', 'tik', 'ja', B, 6],
+    ['welkom.css:123 / 187', 'Skipas indruk en stempel', '150 / 250 ms', 'ease-out', 'tik / kiezen', 'ja', B, 5],
+    ['home.css:813 / 826', 'Schakelaar', '200 ms', 'ease', 'tik', 'ja', G, 12],
+    ['app.css:2633 / 2645', 'Deelschakelaar', '150 ms', 'ease', 'tik', 'ja', G, 12],
+    ['profiel.css:121', 'Profielplaatje draait', '600 ms', '0.2, 0.7, 0.2, 1', 'wisselen', 'ja', G],
+    ['home.css:517, app.css:1165', 'Voortgangsbalken (width, layout)', '300 ms', 'ease-out / ease', 'voortgang', 'ja', B, 12],
+    ['vakancie.css:28 / 153', 'Logoknop en VakanCie-afdruk', '120 / 760 ms', '--gemak', 'tik / openen', 'ja', G],
+    ['app.css:3002–3020', '.feest + @keyframes knal (ongebruikt)', '350 ms', '0.2, 1.6, 0.4, 1', '–', '–', W, 12],
+    ['app.css:4713–4829', '.categorie__* en .vinkregel* (oude paklijst, ongebruikt)', '300–350 ms', 'diverse', '–', '–', W, 12],
+  ]
+  const tb = $('#inventaris')
+  const lab = { goed: 'goed', beter: 'kan beter', weg: 'weg ermee' }
+  for (const r of inv) {
+    const tr = document.createElement('tr')
+    if (r.length === 1) { tr.className = 'groep'; tr.innerHTML = `<td colspan="7">${r[0]}</td>` }
+    else {
+      const [waar, wat, duur, curve, trigger, rmv, oordeel, nr] = r
+      tr.innerHTML = `<td><code>${waar}</code></td><td>${wat}</td><td class="num">${duur}</td><td>${curve}</td><td>${trigger}</td><td>${rmv}</td><td><span class="oordeel oordeel--${oordeel}">${lab[oordeel]}</span>${nr ? ` <small>→ ${nr}</small>` : ''}</td>`
+    }
+    tb.append(tr)
+  }
+  $('.inventaris summary').textContent = `Volledige inventaris (${inv.filter((r) => r.length > 1).length} effecten)`
+})()
+</script>

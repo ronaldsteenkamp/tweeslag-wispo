@@ -21,7 +21,7 @@
   background: var(--w-papier);
   color: var(--w-inkt);
   font-family: var(--w-tekst);
-  animation: omhoog 0.25s ease-out;
+  animation: omhoog var(--duur-wissel) var(--gemak);
 }
 
 .welkom p {
@@ -120,7 +120,7 @@
   text-align: left;
   overflow: hidden;
   touch-action: manipulation;
-  transition: transform 0.15s ease-out;
+  transition: transform var(--duur-tik) var(--gemak);
 }
 
 /* Gaatje voor het koord */
@@ -149,6 +149,7 @@
 
 .skipas:active {
   transform: scale(0.98);
+  transition-duration: 0ms;
 }
 
 .skipas b {
@@ -183,19 +184,9 @@
   font: 700 11px/1.2 var(--w-smal);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  transform: rotate(-8deg);
-  animation: stempelen 0.25s ease-out;
-}
-
-@keyframes stempelen {
-  from {
-    opacity: 0;
-    transform: rotate(-8deg) scale(1.8);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(-8deg) scale(1);
-  }
+  --stempel-basis: rotate(-8deg);
+  transform: var(--stempel-basis);
+  animation: stempelslag var(--duur-stempel) var(--gemak) both;
 }
 
 @media (prefers-reduced-motion: reduce) {

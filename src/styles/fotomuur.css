@@ -84,13 +84,14 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   box-shadow: 0 4px 0 var(--blauw);
-  transition: transform 0.06s, box-shadow 0.06s;
+  transition: transform var(--duur-tik) var(--gemak), box-shadow var(--duur-tik) var(--gemak);
   touch-action: manipulation;
 }
 
 .fotomuur__knop:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--blauw);
+  transition-duration: 0ms;
 }
 
 .fotomuur__knop--licht {
@@ -128,10 +129,75 @@
 }
 
 .fotomuur__pers img {
+  display: block;
   width: 52px;
   height: 52px;
   object-fit: cover;
   background: var(--papier-2);
+}
+
+/* ---------- Ter perse: een nieuwe foto wordt gedrukt (motion-lab, voorstel 10) ----------
+   De regel schuift erbij, de foto komt in zes rasterstappen van boven naar beneden op papier,
+   en daarna slaat het stempel erop. Bij minder beweging staat alles er meteen (app.css). */
+.fotomuur__drukproef {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+}
+
+.fotomuur__pers li.is-gedrukt {
+  animation: pers-erbij var(--duur-wissel) var(--gemak) both;
+}
+
+.is-gedrukt .fotomuur__drukproef img {
+  animation: pers-druk var(--duur-feest) steps(6, end) 120ms both;
+}
+
+.is-gedrukt .fotomuur__drukproef::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, rgba(13, 0, 88, 0.18) 2px 3px);
+  animation: pers-raster var(--duur-feest) linear 120ms both;
+  pointer-events: none;
+}
+
+.is-gedrukt .fotomuur__stempel {
+  --stempel-basis: none;
+  animation: stempelslag var(--duur-stempel) var(--gemak) 760ms both;
+}
+
+@keyframes pers-erbij {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pers-druk {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes pers-raster {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* De bedankregel na het insturen van een stukje schuift er rustig bij */
+.fotomuur__melding--bedankt {
+  animation: pers-erbij var(--duur-wissel) var(--gemak) both;
 }
 
 .fotomuur__pers li p {
@@ -708,6 +774,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fotomuur__pers li.is-gedrukt,
+  .fotomuur__melding--bedankt,
+  .is-gedrukt .fotomuur__stempel {
+    animation: vervaag-in var(--duur-tik) linear both !important;
+  }
+  .is-gedrukt .fotomuur__drukproef img {
+    animation: none !important;
+  }
+  .is-gedrukt .fotomuur__drukproef::after {
+    display: none;
+  }
   .fotomuur__knop {
     transition: none;
   }
