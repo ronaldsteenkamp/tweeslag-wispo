@@ -24,6 +24,7 @@ import { startRadUitslagen } from './lib/radUitslagen'
 import { startZuinig } from './lib/zuinig'
 import { startUitgang } from './lib/uitgang'
 import { bewaarPistekaart } from './lib/pistekaartBewaren'
+import { bepaalIntro, INTRO_DUUR, introKlaar } from './lib/intro'
 import './styles/theme.css'
 import './styles/app.css'
 
@@ -101,18 +102,50 @@ function groeiHome() {
 }
 
 /**
+ * Eenmalige intro (lib/intro.ts, concept C 'Uit de mist'): tegelijk met het groeien van Home komen
+ * de verre bergen van de kop achter de voorste kam omhoog, gaat de vlag op La Meije en verschijnt de
+ * tekst. De voorste kam en het dal blijven staan (geen naad). Alleen transform en opacity; na afloop
+ * worden de animaties weer weggehaald.
+ */
+function speelIntro() {
+  const kop = document.querySelector<HTMLElement>('.homekop')
+  const gemak = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
+  const speel = (el: Element | null | undefined, kf: Keyframe[], o: KeyframeAnimationOptions) => {
+    if (!el) return
+    const a = el.animate(kf, { fill: 'both', easing: gemak, ...o })
+    a.finished.then(() => a.cancel(), () => {})
+  }
+  speel(kop?.querySelector('.bergen-vlak__svg--achter'), [{ transform: 'translateY(80px)', opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 950, delay: 60 })
+  const vlag = kop?.querySelector<SVGElement>('.vlag')
+  if (vlag) {
+    vlag.style.transformBox = 'fill-box'
+    vlag.style.transformOrigin = '0 50%'
+    speel(vlag, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 360, delay: 950, easing: 'cubic-bezier(0.3, 1.45, 0.5, 1)' })
+  }
+  kop?.querySelectorAll('.homekop__rij, .homekop__titel, .homekop__zin').forEach((t, i) =>
+    speel(t, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 320 + i * 90 }),
+  )
+}
+
+/**
  * Laadscherm laten wegvagen zodra de app echt op het scherm staat: twee frames na het tekenen en
  * dan nog even, zodat iOS alles onder het laadscherm al geschilderd heeft voordat het vervagen
  * begint (anders soms heel even een zwart vlak).
  */
 function verbergLaadscherm() {
   const laden = document.getElementById('laden')
-  if (!laden) return void document.documentElement.classList.add('is-geladen')
+  if (!laden) {
+    introKlaar()
+    return void document.documentElement.classList.add('is-geladen')
+  }
+  // Na de intro mag het skipas-blad komen
+  if (intro) window.setTimeout(introKlaar, INTRO_DUUR)
   requestAnimationFrame(() =>
     requestAnimationFrame(() =>
       window.setTimeout(() => {
         laden.classList.add('weg')
         groeiHome()
+        if (intro) speelIntro()
         let klaar = false
         const weg = () => {
           if (klaar) return
@@ -130,6 +163,9 @@ function verbergLaadscherm() {
     ),
   )
 }
+
+// Vóór het eerste tekenen beslissen, zodat het skipas-blad meteen weet dat het moet wachten
+const intro = bepaalIntro()
 
 Promise.race([klaarVoorHome, new Promise((r) => window.setTimeout(r, 1500))]).finally(() => {
   const root = ReactDOM.createRoot(document.getElementById('root')!)
