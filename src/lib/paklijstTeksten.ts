@@ -1,7 +1,13 @@
 /*
- * Alle meldingen bovenaan de Paklijst (onder het hoogteprofiel). Hier mag je vrij teksten bijschrijven:
- * de Paklijst kiest er willekeurig één uit, nooit twee keer achter elkaar dezelfde (zie lib/paklijstMelding.ts).
- * De melding wisselt alleen als je iets afvinkt of uitvinkt, niet zomaar.
+ * Alle meldingen bovenaan de Paklijst (onder het hoogteprofiel). Hier mag je vrij teksten bijschrijven.
+ * De melding wisselt alleen als je iets afvinkt of uitvinkt, niet zomaar (zie lib/paklijstMelding.ts).
+ *
+ * VOORTGANG is vast: wie evenveel spullen van de standaardlijst heeft ingepakt, ziet dezelfde tekst.
+ * Binnen een kleur gaat het op volgorde: het eerste aantal van dat niveau krijgt de eerste tekst, het
+ * volgende aantal de tweede, enz. De volgorde hieronder telt dus! Wil je een tekst op een vast moment,
+ * zet hem dan op die plek. (Leeg, één ding en de top wisselen per dag, voor iedereen gelijk.)
+ * Bij 46 spullen: groen = 2–9, blauw = 10–20, rood = 21–34, zwart = 35–45.
+ * Uitvinken en een compleet onderwerp blijven willekeurig (nooit twee keer achter elkaar dezelfde).
  *
  * Invullen (placeholders):
  *   {n}         aantal ingepakt
@@ -73,31 +79,32 @@ export const VOORTGANG: Record<Niveau, string[]> = {
   ],
   rood: [
     '{pct}% ingepakt. Dit is geen oefenpiste meer.',
-    'Over de helft! Tijd voor een vin chaud-pauze? Nee. Doorpakken.',
-    '{n} van {totaal}. Je benen branden, je tas ook.',
     'Rode piste: hier valt de skileraar ook wel eens.',
-    'Ruim over de helft. De tartiflette komt in zicht.',
+    '{n} van {totaal}. Je benen branden, je tas ook.',
+    'Over de helft! Tijd voor een vin chaud-pauze? Nee. Doorpakken.',
     'Lekker steil hier. Knieën gebogen, tas open.',
     'Nog {rest}. Je skiet nu al beter dan je pakt.',
     'Serieus bezig. Dit is set, nu nog de smash.',
+    'Ruim over de helft. De tartiflette komt in zicht.',
     '{n} ingepakt. De berghut ziet je al aankomen.',
     'Je zit voorbij Toura. Vanaf hier geen weg terug.',
     'Hijgen mag, stoppen niet. Nog {rest} te gaan.',
     'Je tas zakt al aardig door. Precies goed.',
     'De gletsjer wenkt. De tas nog net niet dicht.',
+    'Rode piste, rode wangen. Gewoon doorgaan.',
   ],
   zwart: [
-    'Nog maar {rest}! De Jandri-gletsjer is in zicht.',
-    '{n} van {totaal}. Alleen de diehards komen hier.',
-    'Bijna boven, niet nu gaan liggen in de sneeuw.',
     'Zwarte piste. Niet omkijken, gewoon pakken.',
-    '{pct}%! De wedstrijdbal: nog even scherp blijven.',
-    'Matchpoint in zicht. Nog {rest} en de set is binnen.',
+    '{n} van {totaal}. Alleen de diehards komen hier.',
     'Op de gletsjer. Lucht is dun, tas is dik.',
+    'Hier skiën alleen de beste. En nu jij dus ook.',
     'Nog {rest} te gaan. Het uitzicht is nu al geweldig.',
     'Bijna op 3600 meter. Hou je skistokken vast.',
+    'Bijna boven, niet nu gaan liggen in de sneeuw.',
+    'Nog maar {rest}! De Jandri-gletsjer is in zicht.',
+    '{pct}%! De wedstrijdbal: nog even scherp blijven.',
+    'Matchpoint in zicht. Nog {rest} en de set is binnen.',
     'De top ligt voor je. Alleen deze bult nog.',
-    'Hier skiën alleen de beste. En nu jij dus ook.',
     'Nog heel even. De après-ski weet al dat je komt.',
     'Bijna ingepakt. Dôme Express, laatste halte.',
   ],
