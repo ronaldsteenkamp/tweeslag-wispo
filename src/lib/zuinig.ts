@@ -3,8 +3,8 @@ import { lees, schrijf } from './opslag'
 
 /*
  * Zuinig op de berg (Instellingen). Zet de sneeuw in de koppen uit, maakt animaties zo kort
- * mogelijk (zoals 'minder beweging' van de telefoon) en laat het scherm niet meer vanzelf aan
- * staan op Kaart, Rad en Busbingo. Staat op <html data-zuinig> (index.html zet hem al vóór het
+ * mogelijk (zoals 'minder beweging' van de telefoon) en laat het scherm weer gewoon op slot gaan
+ * (zonder Zuinig blijft het aan zolang de app open is, zie lib/wakker.ts). Staat op <html data-zuinig> (index.html zet hem al vóór het
  * tekenen als je hem zelf aanzette), zodat CSS en alle schermen hem kunnen lezen.
  *
  * Bij weinig batterij (20% of minder, niet aan de lader) gaat hij vanzelf aan. Alleen waar de
