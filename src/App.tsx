@@ -5,6 +5,8 @@ import { TabBalk } from './components/TabBalk'
 import { UpdateMelding } from './components/UpdateMelding'
 import { TestPaneel } from './components/TestPaneel'
 import { Welkom } from './components/Welkom'
+import { SkipasBlad } from './components/SkipasBlad'
+import { draaitAlsApp } from './lib/installatie'
 import { config } from './config'
 import { haalAllesVooraf } from './lib/data'
 import { reisFase, tabsVoor, type Tab } from './lib/navigatie'
@@ -97,9 +99,17 @@ export default function App() {
   const [van, setVan] = useState<Tab | undefined>(subschermVan)
   const basisTab = (s: Scherm): Tab => (s === 'weer' && van && TABS.includes(van) ? van : hoofdTab(s, TABS))
   const isSubscherm = (s: Scherm) => s !== hoofdTab(s, TABS)
+  // De eerste kennismaking (design-review/welkom): in de browser eerst het welkomstscherm om Wispo
+  // te installeren (components/Welkom.tsx), daarna (in de app, of toch in de browser) het skipas-blad
+  // over Home: naam en plaatje (components/SkipasBlad.tsx). 'welkom.gehad' = skipas-blad gehad.
   // Wie al een naam heeft gekozen (van voor het welkomstscherm bestond) hoeft het niet te zien
   const [welkomGehad, setWelkomGehad] = useOpgeslagen('welkom.gehad', lees<string | null>('naam', null) !== null)
   const welkomKlaar = useCallback(() => setWelkomGehad(true), [setWelkomGehad])
+  // Het installatie-welkom in de browser gezien en gekozen om toch hier verder te gaan
+  const [installatieGezien, setInstallatieGezien] = useOpgeslagen('welkom.installatie', false)
+  const toonInstalleren = !welkomGehad && !installatieGezien && !draaitAlsApp()
+  // Testmodus, 'Welkomstscherm bekijken': eerst het installatie-welkom, dan het skipas-blad
+  const [proefSkipas, setProefSkipas] = useState(false)
   const [naam] = useOpgeslagen<string | null>('naam', null)
   // De kamerverdeling is alleen voor de reisleiding (zie config.ts)
   const magVerdelen = naam !== null && config.reisleiding.includes(naam)
@@ -336,10 +346,20 @@ export default function App() {
           ),
         )}
       </main>
-      {!welkomGehad ? (
-        <Welkom onKlaar={welkomKlaar} />
+      {toonInstalleren ? (
+        <Welkom onVerder={() => setInstallatieGezien(true)} />
+      ) : !welkomGehad ? (
+        <SkipasBlad onKlaar={welkomKlaar} />
+      ) : proefSkipas && welkomInBeeld() ? (
+        <SkipasBlad
+          proef
+          onKlaar={() => {
+            setProefSkipas(false)
+            bekijkWelkom(false)
+          }}
+        />
       ) : (
-        welkomInBeeld() && <Welkom proef onKlaar={() => bekijkWelkom(false)} />
+        welkomInBeeld() && <Welkom proef onVerder={() => setProefSkipas(true)} />
       )}
       <ProfielVenster />
       <BadgeMelding />
