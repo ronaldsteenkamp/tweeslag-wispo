@@ -22,7 +22,7 @@
   overflow-x: clip; /* een wegschuivend kiekje geeft geen scrollbalk */
   overflow-y: auto;
   overscroll-behavior: contain;
-  animation: bewijs-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: bewijs-in var(--duur-wissel) var(--gemak);
 }
 
 @keyframes bewijs-in {
@@ -306,7 +306,8 @@
   letter-spacing: 0.08em;
   text-align: center;
   text-transform: uppercase;
-  transform: rotate(-12deg);
+  --stempel-basis: rotate(-12deg);
+  transform: var(--stempel-basis);
   filter: url(#inkt);
 }
 
@@ -327,18 +328,7 @@
 }
 
 .redactiestempel.is-nieuw {
-  animation: spel-stempel-groot 0.38s cubic-bezier(0.3, 0, 0.5, 1);
-}
-
-@keyframes spel-stempel-groot {
-  0% {
-    transform: rotate(-24deg) scale(2.4);
-    opacity: 0;
-  }
-  60% {
-    transform: rotate(-12deg) scale(0.94);
-    opacity: 1;
-  }
+  animation: stempelslag var(--duur-stempel) var(--gemak) both;
 }
 
 /* ---------- Wie staat erop? ---------- */
@@ -764,7 +754,7 @@
 }
 
 .redactie__groot {
-  transition: transform 0.4s ease-in 0.25s, opacity 0.4s 0.25s;
+  transition: transform var(--duur-blad) var(--gemak-uit) 0.25s, opacity var(--duur-blad) var(--gemak-uit) 0.25s;
 }
 
 .redactie__groot.gaat-goed {
@@ -822,7 +812,7 @@
   background: var(--foto-rand);
   box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.3);
   font-family: var(--font);
-  animation: bewijs-blad 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: bewijs-blad var(--duur-blad) var(--gemak);
 }
 
 @keyframes bewijs-blad {
@@ -1074,7 +1064,7 @@
   }
 
   .redactie__groot {
-    transition: opacity 0.2s;
+    transition: opacity var(--duur-tik);
   }
 
   .redactie__groot.gaat-goed,

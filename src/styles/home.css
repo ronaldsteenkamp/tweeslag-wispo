@@ -474,6 +474,13 @@
   text-align: left;
   text-decoration: none;
   touch-action: manipulation;
+  transition: background-color var(--duur-wissel) var(--gemak);
+}
+
+/* Tikfeedback (motion-lab, voorstel 6): meteen een indruk, zacht weer weg */
+.homerij:is(button, a):active:not(:disabled) {
+  background: var(--papier-diep);
+  transition-duration: 0ms;
 }
 
 .homerij__tekst {
@@ -514,7 +521,10 @@
   height: 100%;
   border-radius: inherit;
   background: var(--h-groen);
-  transition: width 0.3s ease-out;
+  /* scaleX i.p.v. width: geen nieuwe opmaak per beeld (Home.tsx zet --deel) */
+  transform: scaleX(var(--deel, 0));
+  transform-origin: 0 50%;
+  transition: transform var(--duur-feest) var(--gemak);
 }
 
 .homerij__vakje {
@@ -703,6 +713,13 @@
   color: var(--h-inkt);
   text-align: left;
   touch-action: manipulation;
+  transition: transform var(--duur-tik) var(--gemak), background-color var(--duur-wissel) var(--gemak);
+}
+
+.borden button:active {
+  transform: scale(0.97);
+  background: var(--papier-diep);
+  transition-duration: 0ms;
 }
 
 .borden b {
@@ -810,7 +827,7 @@
   height: 30px;
   border-radius: 15px;
   background: #b9b2a2;
-  transition: background 0.2s;
+  transition: background var(--duur-tik) var(--gemak);
 }
 
 .schakelaar::after {
@@ -823,7 +840,7 @@
   border-radius: 50%;
   background: var(--papier-vlak);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s;
+  transition: transform var(--duur-tik) var(--gemak);
 }
 
 .schakelaar.is-bezig,

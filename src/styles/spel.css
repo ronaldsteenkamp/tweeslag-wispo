@@ -87,7 +87,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   box-shadow: 0 5px 0 var(--blauw);
-  transition: transform 0.06s, box-shadow 0.06s;
+  transition: transform var(--duur-tik) var(--gemak), box-shadow var(--duur-tik) var(--gemak);
   touch-action: manipulation;
   -webkit-user-select: none;
   user-select: none;
@@ -97,6 +97,7 @@
 .spelknop.wordt-gehouden {
   transform: translateY(4px);
   box-shadow: 0 1px 0 var(--blauw);
+  transition-duration: 0ms;
 }
 
 .spelknop:disabled {
@@ -210,7 +211,8 @@
   letter-spacing: 0.06em;
   text-align: center;
   text-transform: uppercase;
-  transform: rotate(-14deg);
+  --stempel-basis: rotate(-14deg);
+  transform: var(--stempel-basis);
   filter: url(#inkt);
   opacity: 0.92;
 }
@@ -222,21 +224,7 @@
 }
 
 .stempel--nieuw {
-  animation: spel-stempel 0.42s cubic-bezier(0.3, 0, 0.5, 1);
-}
-
-@keyframes spel-stempel {
-  0% {
-    transform: rotate(-30deg) scale(2.3);
-    opacity: 0;
-  }
-  60% {
-    transform: rotate(-14deg) scale(0.92);
-    opacity: 1;
-  }
-  100% {
-    transform: rotate(-14deg) scale(1);
-  }
+  animation: stempelslag var(--duur-stempel) var(--gemak) both;
 }
 
 /* ---------- Dagkaart en stempelkaart ---------- */
@@ -410,6 +398,7 @@
 
 .ch:active {
   background: rgba(9, 159, 196, 0.1);
+  transition-duration: 0ms;
 }
 
 .ch__tekst b {
@@ -456,7 +445,7 @@
 }
 
 .ch.net-gedaan {
-  animation: spel-bonk 0.42s;
+  animation: spel-bonk var(--duur-stempel);
 }
 
 @keyframes spel-bonk {
@@ -545,7 +534,7 @@
 }
 
 .lotto__vak.net-aan.is-aan .lotto__cirkel {
-  animation: spel-pen 0.35s ease-out;
+  animation: spel-pen var(--duur-blad) var(--gemak);
 }
 
 @keyframes spel-pen {
@@ -728,7 +717,7 @@
   stroke-linecap: round;
   stroke-dasharray: 60;
   stroke-dashoffset: 60;
-  transition: stroke-dashoffset 0.25s;
+  transition: stroke-dashoffset var(--duur-wissel) var(--gemak);
 }
 
 .biljet__naam[aria-pressed='true'] .biljet__hokje svg {
@@ -924,7 +913,7 @@
   border-radius: 3px;
   touch-action: none;
   cursor: crosshair;
-  transition: opacity 0.32s;
+  transition: opacity var(--duur-blad) var(--gemak);
 }
 
 .kraslot__laag.weg {
@@ -1089,7 +1078,7 @@
 
 .spel__toast {
   position: fixed;
-  z-index: 30;
+  z-index: 19; /* net onder de tabbalk: de toast komt van erachter vandaan */
   left: 16px;
   right: 16px;
   bottom: calc(var(--tabbalk-hoogte, 72px) + 16px + env(safe-area-inset-bottom));
@@ -1104,7 +1093,7 @@
   color: var(--inkt);
   font: 600 16px/1.3 Barlow, sans-serif;
   box-shadow: 0 5px 0 var(--blauw);
-  animation: spel-vervagen 0.25s;
+  animation: toast-op var(--duur-wissel) var(--gemak) both;
 }
 
 .spel__toast svg {
@@ -1120,11 +1109,11 @@
   .dagkaart.net-open .stempelkaart li,
   .lotto__strepen line.is-nieuw,
   .lotto__vak.net-aan.is-aan .lotto__cirkel {
-    animation: spel-vervagen 0.3s !important;
+    animation: spel-vervagen var(--duur-wissel) !important;
   }
 
   .dagkaart__stub {
-    transition: opacity 0.2s;
+    transition: opacity var(--duur-tik);
   }
 
   .dagkaart.scheurt .dagkaart__stub {

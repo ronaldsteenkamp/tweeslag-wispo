@@ -12,7 +12,7 @@ import { verwerkKopSchakelaar } from './lib/nieuweKoppen'
 import { isTestmodus, useNu, useTestVersie } from './lib/nu'
 import { lees, schrijfEnMeld, useOpgeslagen } from './lib/opslag'
 import { useSchermWakker } from './lib/wakker'
-import { useZuinig } from './lib/zuinig'
+import { useZuinig, minderBeweging } from './lib/zuinig'
 import { useTabSwipe } from './lib/tabswipe'
 import { useToetsenbord } from './lib/toetsenbord'
 import Home from './screens/Home'
@@ -158,7 +158,7 @@ export default function App() {
   const kies = useCallback(
     (t: Scherm) => {
       if (t === tab) {
-        window.scrollTo({ top: 0, behavior: 'smooth' })
+        window.scrollTo({ top: 0, behavior: minderBeweging() ? 'auto' : 'smooth' })
         return
       }
       const { pathname, search } = window.location

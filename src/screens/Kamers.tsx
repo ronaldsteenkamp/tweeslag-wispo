@@ -18,6 +18,7 @@ import { profielBestaatVoor, sleutel, useMijnProfiel, useProfielen, useProfielFo
 import { useTerugSluit } from '../lib/terugknop'
 import '../styles/barlow.css'
 import '../styles/kamers.css'
+import { minderBeweging } from '../lib/zuinig'
 
 /*
  * Kamers als smoelenboek (richting D uit mockups/kamers-d.html, in de stijl van het Smoelenboek):
@@ -164,7 +165,7 @@ export default function Kamers({ naarVerdelen, naarBeheer, keuze }: { naarVerdel
                 type="button"
                 key={p.kamer.nummer}
                 className={p === mijn ? 'is-jouw' : undefined}
-                onClick={() => document.getElementById(`ks-${p.kamer.nummer}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                onClick={() => document.getElementById(`ks-${p.kamer.nummer}`)?.scrollIntoView({ behavior: minderBeweging() ? 'auto' : 'smooth', block: 'start' })}
                 aria-label={`Naar ${titelVan(p, ctx)}${kamerNaamVan(p.kamer) ? `, appartement ${p.kamer.nummer}` : ''}`}
               >
                 {p.kamer.nummer}

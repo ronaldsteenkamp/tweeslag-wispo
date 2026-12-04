@@ -154,7 +154,7 @@
   fill: none;
   stroke: var(--kleur);
   stroke-width: 5;
-  transition: stroke-dasharray 0.25s ease-out;
+  transition: stroke-dasharray var(--duur-feest) var(--gemak);
 }
 
 .pakprofiel__bord rect {
@@ -180,8 +180,9 @@
   fill: none;
 }
 
+/* Skiër, route, spoor en hoogtemeter lopen samen op (motion-lab, voorstel 2) */
 .pakprofiel__skier {
-  transition: transform 0.25s ease-out;
+  transition: transform var(--duur-feest) var(--gemak);
 }
 .pakprofiel__skier .bol { fill: var(--pak-inkt); stroke: #fff; stroke-width: 1.5; }
 .pakprofiel__skier .hoofd { fill: var(--pak-papier); }
@@ -209,19 +210,13 @@
   background: color-mix(in srgb, var(--papier-licht) 90%, transparent); /* ook leesbaar waar het stempel over de lucht valt */
   text-align: center;
   text-transform: uppercase;
-  transform: translate(-50%, -50%) rotate(-7deg);
+  --stempel-basis: translate(-50%, -50%) rotate(-7deg);
+  transform: var(--stempel-basis);
 }
 .pakprofiel__stempel[hidden] { display: none; }
 .pakprofiel__stempel b { display: block; font: 700 26px/1 var(--pak-smal); letter-spacing: 0.06em; }
 .pakprofiel__stempel small { display: block; margin-top: 3px; font: 600 11px/1 var(--pak-smal); letter-spacing: 0.16em; }
-.pakprofiel__stempel.is-net { animation: pak-groot-stempel 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25) 0.25s both; }
-
-@keyframes pak-groot-stempel {
-  from {
-    transform: translate(-50%, -50%) rotate(-7deg) scale(1.8);
-    opacity: 0;
-  }
-}
+.pakprofiel__stempel.is-net { animation: stempelslag var(--duur-stempel) var(--gemak) 0.25s both; }
 
 /* ---------- Smalle balk bovenaan als de kop uit beeld is ---------- */
 
@@ -254,9 +249,9 @@
   visibility: hidden;
   transform: translateY(-100%);
   transition:
-    transform 0.2s ease,
-    opacity 0.2s ease,
-    visibility 0s 0.2s;
+    transform var(--duur-weg) var(--gemak-uit),
+    opacity var(--duur-weg) var(--gemak-uit),
+    visibility 0s var(--duur-weg);
 }
 
 .pakbalk.is-zichtbaar {
@@ -264,8 +259,8 @@
   visibility: visible;
   transform: none;
   transition:
-    transform 0.2s ease,
-    opacity 0.2s ease;
+    transform var(--duur-wissel) var(--gemak),
+    opacity var(--duur-wissel) var(--gemak);
 }
 
 .pakbalk b {
@@ -308,9 +303,11 @@
   content: '';
   position: absolute;
   inset: 0;
-  width: calc(var(--v) * 100%);
   background: var(--kleur);
-  transition: width 0.25s ease-out;
+  /* scaleX i.p.v. width: alleen de grafische kaart tekent, geen nieuwe opmaak per beeld */
+  transform: scaleX(var(--v));
+  transform-origin: 0 50%;
+  transition: transform var(--duur-feest) var(--gemak);
 }
 
 /* ---------- Onderwerpen: pisteborden, geen kaarten ---------- */
@@ -367,18 +364,12 @@
   background: var(--kleur);
   -webkit-mask: var(--pak-stempel-vorm) center / contain no-repeat;
   mask: var(--pak-stempel-vorm) center / contain no-repeat;
-  transform: rotate(-14deg);
+  --stempel-basis: rotate(-14deg);
+  transform: var(--stempel-basis);
 }
 
 .pak-cat.net-gestempeld .pak-cat__nr::after {
-  animation: pak-stempel 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.25);
-}
-
-@keyframes pak-stempel {
-  from {
-    transform: rotate(-14deg) scale(1.9);
-    opacity: 0;
-  }
+  animation: stempelslag var(--duur-stempel) var(--gemak) both;
 }
 
 .pak-cat__naam {
@@ -408,33 +399,50 @@
   border-right: 2px solid var(--pak-zacht);
   border-bottom: 2px solid var(--pak-zacht);
   transform: translateY(2px) rotate(-135deg);
-  transition: transform 0.2s ease;
+  transition: transform var(--duur-wissel) var(--gemak);
 }
 
 .pak-cat.is-dicht .pak-cat__pijl {
   transform: translateY(-2px) rotate(45deg);
 }
 
-/* Inklappen: de lijst schuift dicht (grid-rij van 1fr naar 0fr) */
+/* Inklappen: de lijst schuift dicht (grid-rij van 1fr naar 0fr), op dezelfde curve als het pijltje.
+   De items vervagen en schuiven een stukje mee omhoog, zodat ze niet hard worden afgesneden
+   (motion-lab, voorstel 11). contain houdt het herberekenen binnen deze categorie. */
 .pak-cat__inhoud {
   display: grid;
   grid-template-rows: 1fr;
+  contain: layout paint;
   transition:
-    grid-template-rows 0.22s ease,
+    grid-template-rows var(--duur-wissel) var(--gemak),
     visibility 0s;
 }
 
 .pak-cat__inhoud > .pak-items {
   min-height: 0;
   overflow: hidden;
+  transition:
+    opacity var(--duur-wissel) var(--gemak),
+    transform var(--duur-wissel) var(--gemak);
+}
+
+.pak-cat.is-dicht .pak-cat__pijl {
+  transition-timing-function: var(--gemak-uit);
 }
 
 .pak-cat.is-dicht .pak-cat__inhoud {
   grid-template-rows: 0fr;
   visibility: hidden; /* niet meer aan te tikken of voor te lezen */
   transition:
-    grid-template-rows 0.22s ease,
-    visibility 0s 0.22s;
+    grid-template-rows var(--duur-wissel) var(--gemak-uit),
+    visibility 0s var(--duur-wissel);
+}
+
+.pak-cat.is-dicht .pak-cat__inhoud > .pak-items {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition-duration: var(--duur-weg);
+  transition-timing-function: var(--gemak-uit);
 }
 
 .pak-items {
@@ -497,7 +505,7 @@
   border: 2.5px solid var(--kleur);
   border-radius: 50%;
   color: var(--pak-papier);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--duur-tik) var(--gemak);
 }
 
 .pak-vink__vak svg {
@@ -514,7 +522,7 @@
 .pak-vink__vak path {
   stroke-dasharray: 20;
   stroke-dashoffset: 20;
-  transition: stroke-dashoffset 0.2s ease-out 0.03s;
+  transition: stroke-dashoffset var(--duur-wissel) var(--gemak) 30ms;
 }
 
 .pak-vink.is-aan .pak-vink__vak {
@@ -526,7 +534,7 @@
 }
 
 .pak-vink.is-net .pak-vink__vak {
-  animation: pak-plop 0.2s ease-out;
+  animation: pak-plop var(--duur-wissel) var(--gemak);
 }
 
 @keyframes pak-plop {
@@ -538,7 +546,7 @@
 /* De hele rij licht kort op in de kleur van de piste: ook vanuit je ooghoek zie je dat het gelukt is */
 .pak-vink.is-net {
   border-radius: 6px;
-  animation: pak-flits 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: pak-flits var(--duur-feest) var(--gemak);
 }
 
 @keyframes pak-flits {
@@ -551,10 +559,25 @@
   overflow-wrap: anywhere;
 }
 
-/* Afgevinkt: doorgestreept in de kleur van de piste; de tekst zelf blijft goed leesbaar */
+/* Afgevinkt: doorgestreept in de kleur van de piste; de tekst zelf blijft goed leesbaar.
+   De streep wordt na het vinkje getrokken, als een pen: een achtergrondlijn die van 0 naar 100%
+   groeit. Op een inline-span, dus bij twee regels loopt de pen eerst over de eerste regel. */
+.pak-vink__tekst > span {
+  background: linear-gradient(var(--kleur), var(--kleur)) 0 58% / 0% 2px no-repeat;
+  transition:
+    background-size var(--duur-weg) var(--gemak-uit),
+    color var(--duur-wissel) var(--gemak);
+}
+
 .pak-vink.is-aan .pak-vink__tekst {
   color: var(--pak-zacht);
-  text-decoration: line-through 2px var(--kleur);
+}
+
+.pak-vink.is-aan .pak-vink__tekst > span {
+  background-size: 100% 2px;
+  transition:
+    background-size var(--duur-wissel) var(--gemak) 90ms,
+    color var(--duur-wissel) var(--gemak) 90ms;
 }
 
 .pak-vink input:focus-visible + .pak-vink__vak {
@@ -678,9 +701,11 @@
   .pakbalk,
   .pakbalk__spoor span::after,
   .pak-cat__inhoud,
+  .pak-cat__inhoud > .pak-items,
   .pak-cat__pijl,
   .pak-vink__vak,
-  .pak-vink__vak path {
+  .pak-vink__vak path,
+  .pak-vink__tekst > span {
     transition: none;
   }
   .pakprofiel__stempel.is-net,

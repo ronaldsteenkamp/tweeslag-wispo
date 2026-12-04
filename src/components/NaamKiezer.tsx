@@ -74,7 +74,7 @@ export function NaamKiezer({
     setZoekend(true)
     // Na het openen van het toetsenbord (dat schuift zelf ook nog)
     window.clearTimeout(schuifTimer.current)
-    schuifTimer.current = window.setTimeout(() => veld.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 250)
+    schuifTimer.current = window.setTimeout(() => veld.current?.scrollIntoView({ block: 'start', behavior: minderBeweging() ? 'auto' : 'smooth' }), 250)
   }
 
   return (

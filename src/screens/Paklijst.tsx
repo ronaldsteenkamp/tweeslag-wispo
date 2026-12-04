@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { DataStatus } from '../components/DataStatus'
 import { Icoon } from '../components/Icoon'
+import { OplopendGetal } from '../components/OplopendGetal'
 import { Sneeuw } from '../components/Sneeuw'
 import { Bergen, MEIJE, getekendeTop, type ViewBox } from '../components/Bergen'
 import { PANORAMA } from '../lib/bergen-bijgestuurd'
@@ -236,7 +237,7 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
             ))}
           </span>
           <span className="pakbalk__hoogte">
-            {nl(hoogte)}
+            <OplopendGetal waarde={hoogte} opmaak={nl} />
             <small>m</small>
           </span>
         </div>
@@ -258,7 +259,7 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
           </div>
           <p className="pakkop__hoogte" aria-hidden="true">
             <span className="pakkop__label">{allesKlaar ? 'Op de top' : 'Je staat op'}</span>
-            {nl(hoogte)}
+            <OplopendGetal waarde={hoogte} opmaak={nl} />
             <small>m</small>
           </p>
         </div>
@@ -641,7 +642,9 @@ function VinkRegel({ tekst, aan, onWissel }: { tekst: string; aan: boolean; onWi
           <path d="M5.5 12.5l4.2 4.2L18.5 7.8" />
         </svg>
       </span>
-      <span className="pak-vink__tekst">{netjes(tekst)}</span>
+      <span className="pak-vink__tekst">
+        <span>{netjes(tekst)}</span>
+      </span>
     </label>
   )
 }

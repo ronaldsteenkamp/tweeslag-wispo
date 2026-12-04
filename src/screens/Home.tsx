@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { Klep } from '../components/Klep'
 import { DataStatus } from '../components/DataStatus'
 import { Icoon, type IcoonNaam } from '../components/Icoon'
 import { InstallatieBanner } from '../components/InstallatieBanner'
@@ -270,23 +271,32 @@ const tweeCijfers = (n: number) => String(n).padStart(2, '0')
 function Aftellen() {
   const nu = useNu(1000)
   const r = resterend(vertrek.getTime() - nu.getTime())
+  // Het getal klapt om als een vertrekbord (Klep); de seconden niet, die tellen gewoon door
   const groot =
-    r.dagen >= 1
-      ? `Nog ${r.dagen} ${r.dagen === 1 ? 'dag' : 'dagen'}`
-      : r.uren >= 1
-        ? `Nog ${r.uren} uur`
-        : `Nog ${Math.max(1, r.minuten)} min`
+    r.dagen >= 1 ? (
+      <>
+        Nog <Klep>{r.dagen}</Klep> {r.dagen === 1 ? 'dag' : 'dagen'}
+      </>
+    ) : r.uren >= 1 ? (
+      <>
+        Nog <Klep>{r.uren}</Klep> uur
+      </>
+    ) : (
+      <>
+        Nog <Klep>{Math.max(1, r.minuten)}</Klep> min
+      </>
+    )
   return (
     <>
       {groot}
       <span className="homekop__klok" aria-hidden="true">
         {r.dagen >= 1 ? (
           <>
-            {tweeCijfers(r.uren)}
+            <Klep>{tweeCijfers(r.uren)}</Klep>
             <i>u</i>
           </>
         ) : null}
-        {tweeCijfers(r.minuten)}
+        <Klep>{tweeCijfers(r.minuten)}</Klep>
         <i>m</i>
         <b>{tweeCijfers(r.seconden)}</b>
         <i>s</i>
@@ -588,7 +598,7 @@ function PaklijstRij({ pak, naarPaklijst }: { pak: PakStand; naarPaklijst: () =>
     >
       {/* Voortgang als gewone horizontale balk */}
       <span className="homerij__balk" aria-hidden="true">
-        <span style={{ width: `${(pak.deel ?? 0) * 100}%` }} />
+        <span style={{ '--deel': pak.deel ?? 0 } as CSSProperties} />
       </span>
     </Rij>
   )

@@ -254,7 +254,7 @@ export default function Fotomuur({ terug, naarSpel, keuze }: { terug?: () => voi
             </p>
           )}
           {bedankt && (
-            <p className="fotomuur__melding" role="status">
+            <p className="fotomuur__melding fotomuur__melding--bedankt" role="status">
               {bedankt}
             </p>
           )}
@@ -629,14 +629,26 @@ function persStempel(w: WachtendeFoto, verbonden: boolean) {
 
 function TerPerse({ wachtend, verbonden }: { wachtend: WachtendeFoto[]; verbonden: boolean }) {
   const [weg, setWeg] = useState<WachtendeFoto | null>(null)
+  // Foto's die erbij komen terwijl je kijkt, worden 'gedrukt' (motion-lab, voorstel 10). Wat er
+  // bij het openen al ligt, staat er gewoon.
+  // Elke nieuwe foto houdt zijn drukanimatie 1,6 s, ook als de rij intussen opnieuw tekent.
+  const bekend = useRef<Set<string> | null>(null)
+  const vers = useRef(new Map<string, number>())
+  if (bekend.current) for (const w of wachtend) if (!bekend.current.has(w.id) && !vers.current.has(w.id)) vers.current.set(w.id, Date.now())
+  const nieuw = (id: string) => Date.now() - (vers.current.get(id) ?? 0) < 1600
+  useEffect(() => {
+    bekend.current = new Set([...(bekend.current ?? []), ...wachtend.map((w) => w.id)])
+  }, [wachtend])
   if (!wachtend.length) return null
   return (
     <section className="fotomuur__pers" aria-live="polite" aria-labelledby="ter-perse">
       <h2 id="ter-perse">Ter perse · {wachtend.length}</h2>
       <ul>
         {wachtend.map((w) => (
-          <li key={w.id}>
-            <img src={w.klein} alt="" />
+          <li key={w.id} className={nieuw(w.id) ? 'is-gedrukt' : undefined}>
+            <span className="fotomuur__drukproef">
+              <img src={w.klein} alt="" />
+            </span>
             <div>
               <p>{w.titel}</p>
               <span className={`fotomuur__stempel${w.bezig ? ' fotomuur__stempel--blauw' : ''}`}>

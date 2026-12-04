@@ -50,11 +50,20 @@
   --rond-bord: 6px;
   --rond-blok: 14px;
   --rond-blad: 22px;
-  --duur-tik: 120ms;
-  --duur-wissel: 240ms;
-  --duur-blad: 320ms;
-  --gemak: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --gemak-uit: cubic-bezier(0.4, 0, 1, 1);
+  /* Beweging (demo: mockups/motion-lab.html). Gebruik altijd deze waarden, geen losse tijden.
+     JS leest ze via lib/beweging.ts. Bewust een eigen tijd houden alleen de scènes en de sfeer:
+     de raderen (lib/radmotor.ts), vegen tussen tabs (naar veegsnelheid), opstarten (index.html),
+     de pistebully (update.css), het weer, de sneeuw, casino-lampjes, confetti en de Spel-scènes
+     met een vaste volgorde (dagkaart scheuren, stempelkaart, busbingo-streep, meldstempel). */
+  --duur-tik: 120ms; /* feedback op een tik: loslaten, kleurwissel, vinkje, schakelaar */
+  --duur-wissel: 240ms; /* iets wisselt op dezelfde plek: tab, dag, segment, toast, inklappen */
+  --duur-blad: 320ms; /* een vlak komt erbij: blad, dialoog, kaartblad */
+  --duur-weg: 180ms; /* alles wat weggaat; altijd korter dan binnenkomen */
+  --duur-stempel: 420ms; /* de stempelslag (Paklijst, Spel, skipas, redactie) */
+  --duur-feest: 600ms; /* beloning: hoogtemeter, skiër, uitslag */
+  --gemak: cubic-bezier(0.2, 0.8, 0.2, 1); /* binnenkomen en wisselen */
+  --gemak-uit: cubic-bezier(0.4, 0, 1, 1); /* weggaan */
+  --veer: cubic-bezier(0.3, 1.45, 0.5, 1); /* één keer doorschieten: alleen voor beloningen */
 
   /* ---- Bergstijl (components/Bergen.tsx, styles/bergen.css) ----
      Eén panorama voor de hele app: het uitzicht vanaf Le Jandri met La Meije. Lagen van achter (0)

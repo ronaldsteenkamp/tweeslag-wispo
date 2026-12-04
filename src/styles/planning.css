@@ -497,14 +497,16 @@
   color: var(--boek-zacht);
 }
 
+/* Een andere dag komt uit de richting van de knop: volgende van rechts, vorige van links
+   (--richting op .blad, Planning.tsx). Bij minder beweging alleen vervagen (app.css). */
 @media (prefers-reduced-motion: no-preference) {
   .blad {
-    animation: blad-in 0.25s ease-out;
+    animation: blad-in var(--duur-wissel) var(--gemak);
   }
   @keyframes blad-in {
     from {
       opacity: 0;
-      transform: translateX(12px);
+      transform: translateX(calc(var(--richting, 1) * 28px));
     }
   }
 }
