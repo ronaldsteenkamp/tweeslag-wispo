@@ -4,8 +4,9 @@ import { CATEGORIE_ALGEMEEN, CATEGORIE_SPECIAAL, UITVINKEN, VOORTGANG, type Nive
  * Kiest en vult de melding bovenaan de Paklijst (teksten: lib/paklijstTeksten.ts).
  *
  * Voortgang is vast: bij hetzelfde aantal ingepakte spullen ziet iedereen dezelfde tekst (zie
- * vasteVoortgang). Uitvinken en een compleet onderwerp blijven willekeurig, maar nooit twee keer
- * achter elkaar dezelfde: de laatst gekozen index wordt per pool onthouden (zolang de app open is).
+ * vasteVoortgang). Een compleet onderwerp ook: per onderwerp en per dag één tekst (zie vasteCategorie).
+ * Alleen uitvinken is willekeurig, maar nooit twee keer achter elkaar dezelfde: de laatst gekozen
+ * index wordt onthouden (zolang de app open is).
  */
 
 export type MeldingSoort = 'voortgang' | 'uit' | 'categorie'
@@ -73,9 +74,18 @@ export const dagNummer = (d: Date) => Math.floor(Date.UTC(d.getFullYear(), d.get
 
 export const kiesUitvinken = () => kies(UITVINKEN, 'uit')
 
-export function kiesCategorie(categorie: string) {
+/** Vast getal bij een naam, zodat elk onderwerp op dezelfde dag op een andere plek in de pool begint */
+const naamGetal = (t: string) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+
+/**
+ * De tekst bij een compleet onderwerp: voor iedereen gelijk. Elk onderwerp heeft per dag één tekst
+ * uit zijn eigen teksten (of de algemene, als het er geen heeft); de volgende dag de volgende.
+ */
+export function vasteCategorie(categorie: string, dag: number) {
   const eigen = CATEGORIE_SPECIAAL[categorie]
-  return eigen?.length ? kies(eigen, `cat:${categorie}`) : kies(CATEGORIE_ALGEMEEN, 'cat')
+  const pool = eigen?.length ? eigen : CATEGORIE_ALGEMEEN
+  if (!pool.length) return ''
+  return pool[(naamGetal(categorie) + dag) % pool.length]
 }
 
 export function vulIn(

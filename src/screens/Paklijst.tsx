@@ -18,7 +18,7 @@ import { nu } from '../lib/nu'
 import { lees, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
 import { lokaalNaarDate } from '../lib/tijd'
 import { netjes } from '../lib/typografie'
-import { dagNummer, kiesCategorie, kiesUitvinken, niveau, vasteVoortgang, vulIn, type Melding } from '../lib/paklijstMelding'
+import { dagNummer, kiesUitvinken, vasteCategorie, niveau, vasteVoortgang, vulIn, type Melding } from '../lib/paklijstMelding'
 import { minderBeweging } from '../lib/zuinig'
 import '../styles/barlow.css'
 import '../styles/paklijst.css'
@@ -185,7 +185,7 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
     tril(8)
     const wordtKlaar = o.items.every((i) => i.s === s || aangevinkt.has(i.s))
     // Onderwerp af (en niet meteen de hele lijst): de mijlpaal; anders gewoon de voortgang (ook de top)
-    if (wordtKlaar && klaar + 1 < totaal) meldKop({ soort: 'categorie', sjabloon: kiesCategorie(o.naam), categorie: o.id })
+    if (wordtKlaar && klaar + 1 < totaal) meldKop({ soort: 'categorie', sjabloon: vasteCategorie(o.naam, dagNummer(nu())), categorie: o.id })
     else meldKop({ soort: 'voortgang', sjabloon: voortgangBij([...vinkjes, s]) })
     if (!wordtKlaar) return
     setNetGestempeld(o.id)
