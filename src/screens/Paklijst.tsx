@@ -19,7 +19,6 @@ import { lees, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
 import { lokaalNaarDate } from '../lib/tijd'
 import { netjes } from '../lib/typografie'
 import { kiesCategorie, kiesUitvinken, kiesVoortgang, niveau, vulIn, type Melding } from '../lib/paklijstMelding'
-import { NIVEAU_NAAM } from '../lib/paklijstTeksten'
 import { minderBeweging } from '../lib/zuinig'
 import '../styles/barlow.css'
 import '../styles/paklijst.css'
@@ -390,12 +389,9 @@ export default function Paklijst({ terug }: { terug?: () => void } = {}) {
   )
 }
 
-/** Kleur van het bolletje bij de stand: de piste waar je nu op staat */
-const NIVEAU_KLEUR = { leeg: 'groen', een: 'groen', groen: 'groen', blauw: 'blauw', rood: 'rood', zwart: 'zwart', top: 'top' } as const
-
 /**
- * De melding bovenaan: een wisselende tekst (sjabloon, steeds ingevuld met de stand van nu) en daaronder
- * altijd klein '{n} van {totaal}' met de pistekleur. Is een onderwerp net af, dan staat er even een
+ * De melding bovenaan: een wisselende tekst (sjabloon, steeds ingevuld met de stand van nu). De stand
+ * zelf zie je aan de skiër en de hoogtemeter. Is een onderwerp net af, dan staat er even een
  * mijlpaal in de kleur van dat onderwerp; op de top dwarrelt er kort sneeuw rond de regel.
  */
 function KopMelding({
@@ -436,11 +432,6 @@ function KopMelding({
             ))}
           </span>
         )}
-      </p>
-      <p className="pakkop__stand">
-        <span className={`pakkop__bol pakkop__bol--${NIVEAU_KLEUR[nv]}`} aria-hidden="true" />
-        {klaar} van {totaal} in de tas
-        <span aria-hidden="true"> · {NIVEAU_NAAM[nv]}</span>
       </p>
     </div>
   )

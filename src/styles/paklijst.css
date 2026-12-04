@@ -224,49 +224,6 @@
   }
 }
 
-/* Vaste kleine regel: de stand, met het bolletje van de piste waar je op staat */
-.pakkop__stand {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 4px 0 0;
-  font-family: var(--font-kop);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.85);
-  font-variant-numeric: tabular-nums;
-}
-
-.pakkop__stand > span:last-child {
-  margin-left: -4px;
-}
-
-.pakkop__bol {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--bol);
-  /* ring: zwart en blauw blijven zo zichtbaar op de donkere kop */
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75);
-  transition: background-color var(--duur-wissel) ease;
-}
-.pakkop__bol--groen { --bol: var(--pak-groen); }
-.pakkop__bol--blauw { --bol: var(--pak-blauw); }
-.pakkop__bol--rood { --bol: var(--pak-rood); }
-.pakkop__bol--zwart { --bol: var(--pak-zwart); }
-/* Op de top: een bergtopje in plaats van een bolletje */
-.pakkop__bol--top {
-  width: 12px;
-  height: 9px;
-  border-radius: 0;
-  background: #fff;
-  box-shadow: none;
-  clip-path: polygon(0 100%, 38% 18%, 52% 42%, 68% 0, 100% 100%);
-}
-
 /* ---------- Hoogteprofiel ---------- */
 
 .pakprofiel {
