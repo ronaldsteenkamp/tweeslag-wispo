@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { reisFase, type ReisFase } from '../lib/navigatie'
 import {
+  bekijkWelkom,
   isVerzet,
   momentVoorFase,
   REISDAGEN,
@@ -168,6 +169,17 @@ export function TestPaneel() {
         </label>
 
         <div className="testpaneel__knoppen">
+          {/* Wat je de eerste keer via de QR-code ziet; er wordt niets bewaard (zie Welkom.tsx) */}
+          <button
+            type="button"
+            className="is-breed"
+            onClick={() => {
+              zetPaneelKlein(true)
+              bekijkWelkom(true)
+            }}
+          >
+            Welkomstscherm bekijken
+          </button>
           <button type="button" disabled={!verzet} onClick={() => zetAppTijd(null)}>
             Echte tijd
           </button>

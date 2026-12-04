@@ -9,7 +9,7 @@ import { config } from './config'
 import { haalAllesVooraf } from './lib/data'
 import { reisFase, tabsVoor, type Tab } from './lib/navigatie'
 import { verwerkKopSchakelaar } from './lib/nieuweKoppen'
-import { isTestmodus, useNu, useTestVersie } from './lib/nu'
+import { bekijkWelkom, isTestmodus, useNu, useTestVersie, welkomInBeeld } from './lib/nu'
 import { lees, schrijfEnMeld, useOpgeslagen } from './lib/opslag'
 import { useSchermWakker } from './lib/wakker'
 import { useZuinig, minderBeweging } from './lib/zuinig'
@@ -235,7 +235,7 @@ export default function App() {
     .map((r) => ({ r, id: TABS[tabIndex + r] }))
     .filter((b): b is { r: -1 | 1; id: Tab } => magVegen && !!b.id && b.id !== 'kaart' && (klaarVoor === tab || b.id === vorigeTab))
   useTabSwipe({
-    aan: welkomGehad,
+    aan: welkomGehad && !welkomInBeeld(),
     kan: (richting) => magVegen && !!TABS[tabIndex + richting],
     onBuur: setBuur,
     onWissel: (richting) => {
@@ -336,7 +336,11 @@ export default function App() {
           ),
         )}
       </main>
-      {!welkomGehad && <Welkom onKlaar={welkomKlaar} />}
+      {!welkomGehad ? (
+        <Welkom onKlaar={welkomKlaar} />
+      ) : (
+        welkomInBeeld() && <Welkom proef onKlaar={() => bekijkWelkom(false)} />
+      )}
       <ProfielVenster />
       <BadgeMelding />
       <UpdateMelding />

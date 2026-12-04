@@ -15,6 +15,7 @@ import { datumISO, lokaalNaarDate } from './tijd'
  *
  * Test-URL's: ?test=1&fase=voor|vertrekdag|tijdens|na, &dag=1..10, &tijd=18:30, of
  * &nu=2027-03-08T10:00. ?unlock=1 opent het spel en alle challenges direct.
+ * ?test=1&welkom=1 toont het welkomstscherm van de QR-code (zie bekijkWelkom).
  */
 
 const params = new URLSearchParams(window.location.search)
@@ -104,6 +105,13 @@ if (uitAdres !== null) {
     window.history.replaceState(window.history.state, '', url)
   }
 }
+// Het welkomstscherm bekijken: niet bewaard, dus herladen sluit het
+let welkomBekijken = test !== null && params.get('welkom') === '1'
+if (params.has('welkom')) {
+  const url = new URL(window.location.href)
+  url.searchParams.delete('welkom')
+  window.history.replaceState(window.history.state, '', url)
+}
 if (test) bewaarTest(test)
 
 // ?nu= zonder testmodus (oude testhulp): alleen tot herladen, niets bewaard
@@ -162,9 +170,21 @@ export function zetAppTijd(doel: number | null) {
 export const zetTestData = (aan: boolean) => wijzig({ data: aan })
 export const zetPaneelKlein = (klein: boolean) => wijzig({ klein })
 
+/**
+ * Het welkomstscherm van de QR-code opnieuw tonen, zonder iets te wissen. De naam die je erin
+ * kiest is weg zodra je het sluit (App zet de oude terug), zie components/Welkom.tsx.
+ */
+export const welkomInBeeld = () => welkomBekijken
+export function bekijkWelkom(aan: boolean) {
+  if (!test) return
+  welkomBekijken = aan
+  meld()
+}
+
 /** Testmodus helemaal uit (en het adres weer zonder ?test) */
 export function stopTestmodus() {
   test = null
+  welkomBekijken = false
   bewaarTest(null)
   const url = new URL(window.location.href)
   for (const p of ['test', 'fase', 'dag', 'tijd', 'nu']) url.searchParams.delete(p)
