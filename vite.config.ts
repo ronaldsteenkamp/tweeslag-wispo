@@ -46,6 +46,8 @@ export default defineConfig({
       // Iconen en iOS-splashscreens worden gemaakt uit public/logo.svg (zie pwa-assets.config.ts)
       pwaAssets: { config: true, overrideManifestIcons: false },
       manifest: {
+        // Vaste identiteit van de app (gelijk aan de oude start_url, dus geïnstalleerde apps blijven dezelfde)
+        id: base,
         name: 'Tweeslag Wispo – Les Deux Alpes',
         short_name: 'Tweeslag Wispo',
         description: 'Planning, paklijst, kamers, pistekaart en het spel van de Tweeslag-wintersport.',
@@ -55,6 +57,8 @@ export default defineConfig({
         orientation: 'any',
         start_url: base,
         scope: base,
+        // Tik je later nog eens op de link, dan opent de app die al openstaat (geen tweede venster)
+        launch_handler: { client_mode: ['navigate-existing', 'auto'] },
         background_color: '#0d0058',
         theme_color: '#0d0058',
         // Icoon: 2slag in een sterrennacht met La Meije (public/logo.svg en maskable-wispo-*.png,
@@ -70,12 +74,27 @@ export default defineConfig({
             ...(naam.startsWith('maskable') ? { purpose: 'maskable' } : {}),
           }),
         ),
+        // Met screenshots toont Chrome op Android een groot installatieblad met beelden i.p.v. een klein
+        // dialoogje. Maken: node scripts/installatie-screenshots.mjs (zonder namen in beeld).
+        screenshots: [
+          ['home', 'Aftellen naar de bus en alles voor vertrek'],
+          ['planning', 'De planning van vandaag'],
+          ['kaart', 'De pistekaart van Les 2 Alpes, ook zonder bereik'],
+        ].map(([naam, label]) => ({
+          src: `screenshots/${naam}.jpg`,
+          sizes: '1080x2340',
+          type: 'image/jpeg',
+          form_factor: 'narrow' as const,
+          label,
+        })),
       },
       workbox: {
-        // Cache-first voor de app zelf, de pistekaart en de iconen (precache)
+        // Cache-first voor de app zelf en de iconen (precache). De pistekaart (1,1 MB) niet: die zou
+        // anders meteen bij het eerste bezoek via de QR-code binnenkomen. Zie de runtimeCaching hieronder.
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,ico,woff2}'],
-        // Splashscreens haalt iOS zelf op bij het installeren; data gaat via network-first hieronder
-        globIgnores: ['**/apple-splash-*', 'data/**'],
+        // Splashscreens haalt iOS zelf op bij het installeren; data gaat via network-first hieronder.
+        // Screenshots haalt alleen Chrome op, bij het installeren.
+        globIgnores: ['**/apple-splash-*', 'data/**', 'screenshots/**', 'img/pistekaart.webp'],
         // Ruim genoeg voor een grote, officiële pistekaart
         maximumFileSizeToCacheInBytes: 25 * 1024 * 1024,
         clientsClaim: true,
@@ -83,6 +102,17 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            // De pistekaart: bewaard zodra hij één keer geladen is (Kaart openen, of vanzelf op de achtergrond
+            // in de app op het beginscherm: lib/pistekaartBewaren.ts). Daarna meteen uit de cache, ook zonder
+            // bereik; met bereik wordt op de achtergrond een nieuwe kaart opgehaald (zelfde bestandsnaam).
+            urlPattern: /\/img\/pistekaart\.webp$/,
+            handler: 'StaleWhileRevalidate',
+            options: {
+              cacheName: 'tweeslag-kaart',
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             // Network-first voor de JSON-data: nieuwe versie als er bereik is, anders de bewaarde.
             // Op de berg is het bereik vaak traag: na 2 seconden wachten de bewaarde versie (de nieuwe

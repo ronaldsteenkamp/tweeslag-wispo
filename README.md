@@ -144,7 +144,7 @@ De schermen naast Home kunnen een kleine versie van de Home-kop krijgen: donkerb
 
 ## Pistekaart en logo vervangen
 
-**Pistekaart:** `public/img/pistekaart.webp` is de officiële kaart van Les 2 Alpes voor winter 2025-2026 (`2026-Plan_Hiver.jpg` van les2alpes.com), als WebP (kwaliteit 75) ca. 1,1 MB: dat scheelt bij de eerste keer openen via de QR-code. Komt de kaart voor 2026-2027 uit, zet hem dan om en houd de naam `pistekaart.webp` aan, bijvoorbeeld met `node -e "require('sharp')('nieuw.jpg').webp({quality:75}).toFile('public/img/pistekaart.webp')"`. Groot mag (tot 25 MB), maar hoe kleiner, hoe sneller. De kaart wordt automatisch op de telefoon bewaard voor offline gebruik. Let op: de kaart is van Les 2 Alpes en via de openbare URL voor iedereen te zien.
+**Pistekaart:** `public/img/pistekaart.webp` is de officiële kaart van Les 2 Alpes voor winter 2025-2026 (`2026-Plan_Hiver.jpg` van les2alpes.com), als WebP (kwaliteit 75) ca. 1,1 MB: dat scheelt bij de eerste keer openen via de QR-code. Komt de kaart voor 2026-2027 uit, zet hem dan om en houd de naam `pistekaart.webp` aan, bijvoorbeeld met `node -e "require('sharp')('nieuw.jpg').webp({quality:75}).toFile('public/img/pistekaart.webp')"`. Groot mag (tot 25 MB), maar hoe kleiner, hoe sneller. De kaart zit niet in de vooraf bewaarde bestanden (dan zou hij al bij het scannen van de QR-code binnenkomen): de app op het beginscherm haalt hem bij de eerste start op de achtergrond op en bewaart hem voor offline gebruik; in de browser gebeurt dat zodra je Kaart opent (`src/lib/pistekaartBewaren.ts`). Let op: de kaart is van Les 2 Alpes en via de openbare URL voor iedereen te zien.
 
 **Logo / app-icoon:** het app-icoon (`public/logo.svg`) en het woordmerk bovenaan Home (`public/img/2slag-wit.svg`) zijn winterversies van het officiële 2slag-logo uit de huisstijl, met sneeuw op de letters. Het app-icoon zet het logo in een sterrennacht met La Meije en het rode vlaggetje; `public/logo.svg` en de maskable-iconen (`public/maskable-wispo-*.png`) maak je opnieuw met `node scripts/icoon/maak-icoon.mjs`. Een ander icoon? Vervang `public/logo.svg` (vierkant) en de maskable-iconen. Bij elke build worden daaruit automatisch de app-iconen, de favicon en de splashscreens voor iPhone gemaakt. De achtergrondkleur en de ruimte rond het logo stel je in met `ACHTERGROND` en `padding` in `pwa-assets.config.ts`. Heeft je logo een transparante achtergrond, zet dan bij `transparent` de `padding` op bijvoorbeeld `0.1`. Heb je alleen een PNG, zet dan in `pwa-assets.config.ts` `images: ['public/logo.png']` en pas in `index.html` en `src/screens/Home.tsx` `logo.svg` aan naar `logo.png`.
 
@@ -393,12 +393,16 @@ Dit maakt `qr/tweeslag-wispo-qr.png` (om te printen) en `qr/tweeslag-wispo-qr.sv
 ## Installeren op de telefoon
 
 Wie de app voor het eerst opent (bijvoorbeeld via de QR-code), krijgt een welkomstscherm: eerst de eigen naam kiezen, dan het profiel (mag later), daarna uitleg om de app op het beginscherm te zetten. Op een iPhone heeft de app op het beginscherm een eigen opslag, dus daar wordt de naam bij de eerste keer openen nog één keer gevraagd; het welkomstscherm zegt dat er ook bij. Wie alleen Safari gebruikt, raakt naam en voortgang kwijt als de site een week niet geopend wordt (Safari wist dan alle opslag van een website); de app op het beginscherm heeft daar geen last van. Zolang de app nog niet op het beginscherm staat, laat Home ook een banner met uitleg zien:
-- **iPhone (Safari):** Deel-knop → *Zet op beginscherm* → *Voeg toe*.
-- **Android (Chrome):** knop *Installeren* in de app, of menu ⋮ → *App installeren*.
+- **Android (Chrome, Edge, Samsung Internet):** één knop *Installeer de app*. Geeft de browser die mogelijkheid niet (Firefox), dan stappen via het menu.
+- **iPhone/iPad:** genummerde stappen met de knoppen nagetekend, per versie: Safari 16.4–18 (Deel onderin), Safari 26 (••• → Deel → Toon meer), Safari 27 (menu bij het adres; nog op een toestel controleren), Chrome op iOS (Deel in de adresbalk). De Safari-versie komt uit `Version/` in de user agent (Safari 26+ zegt daar altijd iOS 18_6).
+- **In-app browser** (WhatsApp, Instagram, Facebook, scanner-apps): installeren kan daar niet, dus eerst *Open in Safari/Chrome*, met *Kopieer de link* (en op Android *Open in Chrome*).
+- **Computer:** de QR-code met "Open Wispo op je telefoon" (wie wil, kan toch op de computer verder).
+
+De herkenning staat in `src/lib/installatie.ts` (`omgeving()`), de uitleg in `src/components/InstallatieBanner.tsx`. Ontwerp en onderbouwing: `design-review/welkom/` (niet in git). Het manifest heeft screenshots, zodat Chrome op Android een groot installatieblad toont; opnieuw maken (dev-server aan) met `node scripts/installatie-screenshots.mjs http://localhost:5173/tweeslag-wispo/`.
 
 ## Hoe het werkt (voor wie verder wil bouwen)
 
 - Vite + React + TypeScript, met `vite-plugin-pwa` voor het manifest en de service worker.
-- De app zelf, de iconen en de pistekaart worden vooraf bewaard (cache-first). De JSON-data gaat network-first: eerst internet (max. 2 seconden wachten), anders de bewaarde versie.
+- De app zelf en de iconen worden vooraf bewaard (cache-first); de pistekaart na de eerste keer (zie Pistekaart). De JSON-data gaat network-first: eerst internet (max. 2 seconden wachten), anders de bewaarde versie.
 - Persoonlijke gegevens staan in `localStorage` onder `tweeslag-wispo.*`.
 - Code: `src/screens/` (de zeven schermen), `src/components/`, `src/lib/` (tijd, opslag, data, bingo, profiel).

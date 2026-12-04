@@ -23,6 +23,7 @@ import { startBadges } from './lib/badgesTelefoon'
 import { startRadUitslagen } from './lib/radUitslagen'
 import { startZuinig } from './lib/zuinig'
 import { startUitgang } from './lib/uitgang'
+import { bewaarPistekaart } from './lib/pistekaartBewaren'
 import './styles/theme.css'
 import './styles/app.css'
 
@@ -141,4 +142,6 @@ Promise.race([klaarVoorHome, new Promise((r) => window.setTimeout(r, 1500))]).fi
     ),
   )
   verbergLaadscherm()
+  // In de app op het beginscherm: de pistekaart op de achtergrond bewaren voor op de berg
+  bewaarPistekaart()
 })
