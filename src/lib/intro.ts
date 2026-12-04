@@ -15,7 +15,7 @@ import { minderBeweging } from './zuinig'
  */
 const GEHAD = 'intro.gehad'
 /** Hoe lang de intro duurt vanaf het tekenen van Home (laadscherm vervaagt na ± 0,1 s) */
-export const INTRO_DUUR = 1450
+export const INTRO_DUUR = 1700
 
 let bezig = false
 const wachters = new Set<() => void>()

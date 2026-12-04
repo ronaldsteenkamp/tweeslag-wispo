@@ -132,11 +132,26 @@ function speelIntro() {
     a.finished.then(() => a.cancel(), () => {})
   }
   speel(kop?.querySelector('.bergen-vlak__svg--achter'), [{ transform: 'translateY(80px)', opacity: 0 }, { opacity: 1, offset: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 950, delay: 60 })
+  // De vlag wordt geplant: de stok valt van boven in de top en plooit even in, dan waait de vlag uit
+  const stok = kop?.querySelector<SVGElement>('.vlag-stok')
   const vlag = kop?.querySelector<SVGElement>('.vlag')
-  if (vlag) {
+  if (stok && vlag) {
+    stok.style.transformBox = 'fill-box'
+    stok.style.transformOrigin = '50% 100%'
     vlag.style.transformBox = 'fill-box'
     vlag.style.transformOrigin = '0 50%'
-    speel(vlag, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 360, delay: 950, easing: 'cubic-bezier(0.3, 1.45, 0.5, 1)' })
+    speel(
+      stok,
+      [
+        { transform: 'translateY(-34px)', opacity: 0, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)' },
+        { opacity: 1, offset: 0.15 },
+        { transform: 'translateY(0) scaleY(1)', offset: 0.7, easing: 'ease-out' },
+        { transform: 'translateY(1px) scaleY(0.9)', offset: 0.82 },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 420, delay: 850, easing: 'linear' },
+    )
+    speel(vlag, [{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 420, delay: 1250, easing: 'cubic-bezier(0.3, 1.45, 0.5, 1)' })
   }
   kop?.querySelectorAll('.homekop__rij, .homekop__titel, .homekop__zin').forEach((t, i) =>
     speel(t, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 320 + i * 90 }),
