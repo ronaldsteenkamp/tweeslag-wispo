@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { SchermKop } from '../components/SchermKop'
 import { Icoon } from '../components/Icoon'
 import { useBackend } from '../lib/backend'
@@ -43,7 +43,8 @@ export function wanneerGemaakt(iso: string) {
 }
 
 /** Delen van een byline met ' · ' ertussen; wat leeg is (bijv. geen naam) valt weg, zonder losse punt */
-export const regel = (...delen: (string | null | undefined | false)[]) => delen.filter(Boolean).join(' · ')
+// Vaste spatie vóór de punt: breekt de regel, dan nooit met een losse punt vooraan
+export const regel = (...delen: (string | null | undefined | false)[]) => delen.filter(Boolean).join('\u00a0· ')
 
 /** Kamerlabel zoals elders in de app: '101 · Gletsjer' */
 export function useKamerLabel() {
@@ -540,7 +541,8 @@ function ModuleBlok({ m, kamerLabel, onOpen, na }: { m: Module<Foto>; kamerLabel
           <span className="dagblad__kolomkop">{f.challenge_titel}</span>
           {onderschrift(f)}
           <span className="dagblad__onder">
-            {regel(toon(f.naam), f.kamer && `kamer ${kamerLabel(f.kamer)}`, tijdUUMM(momentVan(f)))}
+            {toon(f.naam) && <b className="dagblad__naam">{toon(f.naam)}</b>}
+            {regel(f.kamer && `kamer ${kamerLabel(f.kamer)}`, tijdUUMM(momentVan(f)))}
           </span>
         </figcaption>
       </figure>
@@ -626,8 +628,16 @@ function Opening({ foto: f, kamerLabel, onOpen }: { foto: Foto; kamerLabel: Kame
         </div>
         <figcaption>
           {f.onderschrift ? <h3 className="dagblad__quotekop">“{f.onderschrift}”</h3> : <h3>{f.challenge_titel}</h3>}
+          {/* Naam en kamer onder elkaar, net als in de grote foto */}
           <p className="fotomuur__byline">
-            {regel(f.onderschrift && f.challenge_titel, toon(f.naam), f.kamer && `kamer ${kamerLabel(f.kamer)}`, tijdUUMM(momentVan(f)))}
+            {(f.onderschrift || toon(f.naam)) && (
+              <span className="dagblad__naam">
+                {f.onderschrift && f.challenge_titel}
+                {f.onderschrift && f.challenge_titel && toon(f.naam) && '\u00a0· '}
+                {toon(f.naam) && <b>{toon(f.naam)}</b>}
+              </span>
+            )}
+            {regel(f.kamer && `kamer ${kamerLabel(f.kamer)}`, tijdUUMM(momentVan(f)))}
           </p>
         </figcaption>
       </figure>
@@ -915,6 +925,14 @@ const BLADERTIJD = 200
  */
 const grootGeheugen = new Map<string, string>()
 /** Beste versie die al binnen is: groot (na inzoomen), anders midden, anders klein */
+/**
+ * Vaste maat voor de grote foto, uit de verhouding en niet uit het bestand. Anders staat een
+ * kleine versie die smaller is dan het scherm (oude foto's: 480 px) eerst op zijn eigen formaat
+ * en springt hij groter zodra de scherpe versie binnen is.
+ */
+const maatVan = (f: Foto): CSSProperties =>
+  f.breedte && f.hoogte ? ({ aspectRatio: `${f.breedte} / ${f.hoogte}`, '--verhouding': f.breedte / f.hoogte } as CSSProperties) : {}
+
 const besteVan = (f: Foto) => grootGeheugen.get(`${f.id}:groot`) || grootGeheugen.get(`${f.id}:midden`) || f.klein
 /** Vanaf deze zoom halen we de grote versie (2560 px) op */
 const GROOT_VANAF = 1.4
@@ -1282,7 +1300,7 @@ export function FotoGroot({
               alt=""
               draggable={false}
               style={{
-                aspectRatio: buur.breedte && buur.hoogte ? `${buur.breedte} / ${buur.hoogte}` : undefined,
+                ...maatVan(buur),
                 transform: `translate(${dx + kant * window.innerWidth}px, ${dy}px)`,
                 transition: glijden ? `transform ${BLADERTIJD}ms cubic-bezier(0.2, 0, 0, 1)` : 'none',
               }}
@@ -1299,7 +1317,7 @@ export function FotoGroot({
         draggable={false}
         className={zoom.s > 1 ? 'is-ingezoomd' : undefined}
         style={{
-          aspectRatio: foto.breedte && foto.hoogte ? `${foto.breedte} / ${foto.hoogte}` : undefined,
+          ...maatVan(foto),
           transform: `translate(${dx + zoom.x}px, ${dy + zoom.y}px) scale(${zoom.s})`,
           transition: glijden ? `transform ${BLADERTIJD}ms cubic-bezier(0.2, 0, 0, 1)` : 'none',
         }}

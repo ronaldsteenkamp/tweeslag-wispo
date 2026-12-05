@@ -342,8 +342,14 @@
   color: var(--inkt-zacht);
 }
 
-.dagblad__onder b {
+.dagblad__onder b,
+.fotomuur__byline b {
   color: var(--inkt);
+}
+
+/* Naam (of titel · naam) op een eigen regel, kamer en tijd eronder */
+.dagblad__naam {
+  display: block;
 }
 
 .dagblad .dagblad__onderschrift {
