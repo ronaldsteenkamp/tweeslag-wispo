@@ -1321,8 +1321,10 @@ export function FotoGroot({
       <div className="foto-groot__onder" onClick={(e) => e.stopPropagation()}>
         <p className="foto-groot__kop">{foto.challenge_titel}</p>
         {foto.onderschrift && <p className="foto-groot__onderschrift">“{foto.onderschrift}”</p>}
+        {/* Naam en kamer onder elkaar: een lange naam breekt zo niet midden in de kamer af */}
         <p className="foto-groot__byline">
-          {regel(toon(foto.naam), foto.kamer && `kamer ${kamerLabel(foto.kamer)}`, wanneerGemaakt(momentVan(foto).toISOString()))}
+          <span className="foto-groot__naam">{toon(foto.naam)}</span>
+          <span>{regel(foto.kamer && `kamer ${kamerLabel(foto.kamer)}`, wanneerGemaakt(momentVan(foto).toISOString()))}</span>
         </p>
         {extra?.(foto)}
       </div>
