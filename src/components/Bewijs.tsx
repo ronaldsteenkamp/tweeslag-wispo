@@ -174,7 +174,7 @@ export function BewijsInsturen({
       const v = await verklein(bestand)
       setFoto(v)
       setFotoId(crypto.randomUUID())
-      setVoorbeeld(URL.createObjectURL(v.groot))
+      setVoorbeeld(URL.createObjectURL(v.midden ?? v.groot))
       setStap('kiekje')
       setMelding('Je kiekje is klaar. Kijk of hij goed is en stuur hem naar de redactie.')
       klank('papier', geluid)
@@ -326,7 +326,7 @@ export function BewijsInsturen({
                   {geenVerbinding
                     ? 'Geen bereik: je kiekje blijft op je telefoon en gaat vanzelf zodra het kan, ook als je de app sluit. '
                     : ''}
-                  Locatie en cameragegevens gaan eraf; de foto wordt kleiner gemaakt ({Math.round(foto.groot.size / 1024)} kB).
+                  Locatie en cameragegevens gaan eraf. Eerst gaat een lichte versie ({Math.round(((foto.midden?.size ?? 0) + foto.klein.size) / 1024)} kB), de scherpe ({(foto.groot.size / 1048576).toFixed(1).replace('.', ',')} MB) volgt vanzelf.
                 </p>
               </>
             ) : (

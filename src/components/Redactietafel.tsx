@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useToonNaam } from '../lib/bijnamen'
 import { beoordeel, useRedactietafel, type Inzending } from '../lib/bewijs'
 import { useDialoogFocus } from '../lib/dialoogFocus'
-import { grooteLink, zetJury } from '../lib/fotos'
+import { linkVoor, zetJury } from '../lib/fotos'
 import { klank, minderBeweging, trilSpel } from '../lib/spelgeluid'
 import { useTerugSluit } from '../lib/terugknop'
 import { datumISO, datumLabel, tijdUUMM } from '../lib/tijd'
@@ -196,7 +196,7 @@ function Beoordelen({
 
   useEffect(() => {
     let weg = false
-    if (foto.pad) void grooteLink(foto).then((u) => !weg && setGroot(u))
+    if (foto.pad) void linkVoor(foto, 'midden').then((u) => !weg && setGroot(u))
     return () => void (weg = true)
   }, [foto])
 

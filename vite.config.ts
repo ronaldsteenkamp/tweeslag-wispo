@@ -127,16 +127,49 @@ export default defineConfig({
             },
           },
           {
+            // De grote versie van een fotomuurfoto (<user_id>/<id>.jpg, 2560 px, alleen bij inzoomen):
+            // een eigen cache met minder plekken, zodat hij de lichte versies er niet uit duwt.
+            urlPattern: ({ url }) => /^\/storage\/v1\/object\/sign\/fotos\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tweeslag-fotos-groot',
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 24 * 3600, purgeOnQuotaError: true },
+              plugins: [
+                {
+                  // Een <img> vraagt 'no-cors' en krijgt dan een ondoorzichtig antwoord (status 0, ook
+                  // bij een fout). Supabase staat CORS toe, dus zo zien we de echte status.
+                  requestWillFetch: async ({ request }) =>
+                    new Request(request.url, { mode: 'cors', credentials: 'omit' }),
+                  // Alleen echte foto's bewaren, nooit een foutmelding (bijv. een verlopen link)
+                  cacheWillUpdate: async ({ response }) =>
+                    response.status === 200 && (response.headers.get('content-type') ?? '').startsWith('image/')
+                      ? response
+                      : null,
+                },
+                {
+                  cacheKeyWillBeUsed: async ({ request }) => {
+                    const u = new URL(request.url)
+                    u.search = ''
+                    return u.href
+                  },
+                },
+              ],
+            },
+          },
+          {
             // Foto's van de fotomuur (privé-bucket, tijdelijke links). Een foto verandert nooit (elk
             // pad is uniek), dus cache-first op het pad zonder de token: ook met een nieuwe of
             // verlopen link staat de foto er meteen, ook bij het openen van de app en zonder bereik.
             // Een functie en geen regex: Workbox laat een regex op een ander domein (Supabase) alleen
             // gelden als hij vanaf het begin van de url past, dus /\/storage\/.../ werd nooit gebruikt.
+            // Alles behalve de grote versies van de fotomuur (klein, midden, profielfoto's, de
+            // groepsfoto): veel, want licht. De grote versie (2560 px, alleen bij inzoomen) staat in
+            // een eigen, kleinere cache (de regel hierboven).
             urlPattern: ({ url }) => url.pathname.startsWith('/storage/v1/object/sign/fotos/'),
             handler: 'CacheFirst',
             options: {
               cacheName: 'tweeslag-fotos',
-              expiration: { maxEntries: 150, maxAgeSeconds: 60 * 24 * 3600, purgeOnQuotaError: true },
+              expiration: { maxEntries: 400, maxAgeSeconds: 60 * 24 * 3600, purgeOnQuotaError: true },
               plugins: [
                 {
                   // Een <img> vraagt 'no-cors' en krijgt dan een ondoorzichtig antwoord (status 0, ook
