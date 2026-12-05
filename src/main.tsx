@@ -5,7 +5,7 @@ import App from './App'
 import { resetCasinoAlsNodig } from './components/Roulette'
 import { startBackend } from './lib/backend'
 import { wachtOp } from './lib/data'
-import { vangInstallatieMelding } from './lib/installatie'
+import { platform, vangInstallatieMelding } from './lib/installatie'
 import { bepaalIcoonVersie } from './lib/icoonversie'
 import { startKamerverdeling } from './lib/kamerverdeling'
 import { resetVoortgangAlsNodig, startPersoonsdata } from './lib/persoonsdata'
@@ -195,6 +195,10 @@ function verbergLaadscherm() {
     ),
   )
 }
+
+// Glas op de tabbalk: alleen iOS tekent backdrop-filter bij het opstarten soms zwart, dus daar pas
+// na het laadscherm (verbergLaadscherm). Elders meteen, anders is de balk eerst even wit.
+if (platform() !== 'ios') document.documentElement.classList.add('is-geladen')
 
 // Vóór het eerste tekenen beslissen, zodat het skipas-blad meteen weet dat het moet wachten
 const intro = bepaalIntro()

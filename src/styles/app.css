@@ -386,8 +386,9 @@ button {
   /* Het glas loopt van rand tot rand; de tabs blijven op brede schermen samen in het midden
      (max. 560 px), en de home-indicator van de iPhone krijgt zijn eigen ruimte onderin. */
   padding: 5px max(5px, calc((100% - 560px) / 2)) calc(5px + var(--onder));
-  /* Eerst effen papier: backdrop-filter tekent op iPhones bij het opstarten soms heel even zwart.
-     Pas als het laadscherm weg is (main.tsx zet .is-geladen) wordt de balk glas. */
+  /* Op iPhones eerst effen papier: backdrop-filter tekent daar bij het opstarten soms heel even
+     zwart. Pas als het laadscherm weg is wordt de balk glas; op andere toestellen meteen
+     (main.tsx zet .is-geladen). */
   background: var(--papier-vlak);
   border-top: 1px solid var(--lijn);
   box-shadow: var(--schaduw-blad);
