@@ -348,20 +348,25 @@
   overflow-wrap: anywhere;
 }
 
-/* Twee naast elkaar, met een kolomlijn */
+/* Twee naast elkaar, met een kolomlijn. De lijn staat in de tussenruimte (achtergrond, alleen in
+   het inhoudsvak), zodat beide kolommen precies even breed zijn en de foto's dus ook even hoog. */
 .dagblad__duo {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  column-gap: 25px;
+  background: linear-gradient(var(--lijn-sterk), var(--lijn-sterk)) 50% 0 / 1px 100% no-repeat content-box;
 }
 
 .dagblad__duo > figure {
   min-width: 0;
 }
 
-.dagblad__duo > figure + figure {
-  margin-left: 12px;
-  padding-left: 12px;
-  border-left: 1px solid var(--lijn-sterk);
+/* Naam en tijd onder een duo hooguit twee regels; groot staat alles */
+.dagblad__duo .dagblad__onder {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 /* Eén foto met een tekstkolom ernaast; --om = tekst links */

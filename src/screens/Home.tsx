@@ -756,7 +756,8 @@ function Terugblik({ naam, naarStemmen }: { naam: string | null; naarStemmen: ()
                 <button key={f.id} type="button" className="ansicht" onClick={() => setOpen(i)}>
                   {f.klein ? <img src={f.klein} alt="" loading="lazy" /> : <span className="ansicht__leeg" />}
                   <span className="ansicht__tekst">
-                    {f.challenge_titel}, door {toon(f.naam)}
+                    <span className="ansicht__titel">{f.challenge_titel}</span>
+                    <span className="ansicht__naam">{f.naam ? `door ${toon(f.naam)}` : ''}</span>
                   </span>
                   <span className="verborgen">{nieuw ? ', nieuw' : ''}</span>
                   {nieuw && (

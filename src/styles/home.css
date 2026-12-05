@@ -750,7 +750,7 @@
   position: relative;
   width: 64%;
   max-width: 300px;
-  padding: 8px 8px 34px;
+  padding: 8px 8px 0;
   border: 0;
   background: var(--papier-vlak);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 8px 18px -10px rgba(0, 0, 0, 0.3);
@@ -775,31 +775,50 @@
   background: var(--h-sneeuw);
 }
 
+/* Onder de foto twee regels met een vaste hoogte: de challenge en wie hem maakte. Een lange naam
+   wordt afgekapt (groot staat hij heel), en zonder naam blijft de regel leeg: elk kaartje is even
+   hoog en elke foto begint op dezelfde lijn. */
 .ansicht__tekst {
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: 8px;
+  display: block;
+  padding: 6px 2px 8px;
+  text-align: left;
+  font: 15px/20px var(--font-tekst);
+}
+
+.ansicht__titel,
+.ansicht__naam {
+  display: block;
+  height: 20px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  text-align: left;
-  font: 15px var(--font-tekst);
-  color: #333;
+}
+
+.ansicht__titel {
+  font-weight: 600;
+  color: #1f1f2e;
+}
+
+.ansicht__naam {
+  color: #555;
 }
 
 /* Kleinere kaartjes voor "Nieuwste foto's" (vóór en tijdens de reis) */
 .ansicht--klein {
   width: 42%;
   max-width: 190px;
-  padding: 6px 6px 28px;
+  padding: 6px 6px 0;
 }
 
 .ansicht--klein .ansicht__tekst {
-  left: 8px;
-  right: 8px;
-  bottom: 6px;
+  padding: 5px 2px 7px;
   font-size: 13px;
+  line-height: 18px;
+}
+
+.ansicht--klein .ansicht__titel,
+.ansicht--klein .ansicht__naam {
+  height: 18px;
 }
 
 /* Nog niet geopend: een rood stempel op de hoek */

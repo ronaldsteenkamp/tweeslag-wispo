@@ -33,11 +33,13 @@ export function FotoStrip({ naarFotomuur }: { naarFotomuur: () => void }) {
       <div className="ansichten">
         {fotos.map((f, i) => {
           const nieuw = isNieuw(f)
-          const onderschrift = `${f.challenge_titel} · ${toon(f.naam)}`
           return (
             <button key={f.id} type="button" className="ansicht ansicht--klein" onClick={() => setOpen(i)}>
               {f.klein ? <img src={f.klein} alt="" loading="lazy" /> : <span className="ansicht__leeg" />}
-              <span className="ansicht__tekst">{onderschrift}</span>
+              <span className="ansicht__tekst">
+                <span className="ansicht__titel">{f.challenge_titel}</span>
+                <span className="ansicht__naam">{toon(f.naam)}</span>
+              </span>
               <span className="verborgen">{nieuw ? ', nieuw' : ''}</span>
               {nieuw && (
                 <span className="ansicht__nieuw" aria-hidden="true">
