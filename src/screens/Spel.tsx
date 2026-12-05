@@ -107,7 +107,7 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
   const challengeInfo = useMemo(() => {
     const m = new Map<string, ChallengeInfo>()
     for (const d of data.challenges) {
-      for (const c of d.items) m.set(c.id, { id: c.id, titel: c.titel, omschrijving: c.omschrijving, punten: c.punten, open: openMoment(d) })
+      for (const c of d.items) m.set(c.id, { id: c.id, titel: c.titel, omschrijving: c.omschrijving, punten: c.punten, bewijs: c.bewijs ?? 'foto', open: openMoment(d) })
     }
     return m
   }, [data])
@@ -282,6 +282,8 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
                   if (!metRedactie) return setFotoVoor(c.id)
                   const heeft = beste.has(c.id) || wachtend.some((w) => w.challengeId === c.id) || wachtendeStukjes.some((s) => s.challenge?.id === c.id)
                   if (heeft) setBlad(c.id)
+                  // Een stukje-challenge opent meteen het stukjesscherm (een foto kan daar alsnog)
+                  else if (challengeInfo.get(c.id)?.bewijs === 'stukje') setStukjeVoor(c.id)
                   else setFotoVoor(c.id)
                 }
               : undefined
@@ -351,6 +353,10 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
           challenge={challengeInfo.get(stukjeVoor)!}
           geluid={geluid}
           onSluit={() => setStukjeVoor(null)}
+          onFoto={() => {
+            setFotoVoor(stukjeVoor)
+            setStukjeVoor(null)
+          }}
           onKlaar={(later) => {
             const c = challengeInfo.get(stukjeVoor)!
             setFotoGelukt(
@@ -507,14 +513,15 @@ function Challenges({
                 <ol className="stempelkaart">
                   {d.items.map((c, j) => {
                     const isKlaar = gedaan.has(c.id)
+                    const stukje = c.bewijs === 'stukje'
                     if (redactie && onFoto) {
-                      const r = redactieStatus(c.id, redactie)
+                      const r = redactieStatus(c.id, redactie, c.bewijs === 'stukje')
                       return (
                         <li key={c.id} style={{ '--i': j } as React.CSSProperties}>
                           <button
                             type="button"
                             className={`ch ch--${r.soort}${r.soort === 'goed' ? ' is-klaar' : ''}${netGedaan === c.id ? ' net-gedaan' : ''}`}
-                            aria-label={`${c.titel}, ${c.punten} punten: ${r.label}${r.reden ? `. Van de redactie: ${r.reden}` : ''}`}
+                            aria-label={`${c.titel}, ${c.punten} punten: ${r.soort === 'open' && stukje ? `schrijf een stukje voor ${c.punten} punten, of stuur een foto in` : r.label}${r.reden ? `. Van de redactie: ${r.reden}` : ''}`}
                             onClick={() => onFoto({ id: c.id, titel: c.titel })}
                           >
                             <span className="ch__tekst">
@@ -559,7 +566,7 @@ function Challenges({
                           {c.omschrijving && <span>{c.omschrijving}</span>}
                           {onFoto && (
                             <em>
-                              <Icoon naam="camera" grootte={18} /> {isKlaar ? 'Betere inzending?' : 'Foto als bewijs'}
+                              <Icoon naam={stukje ? 'potlood' : 'camera'} grootte={18} /> {isKlaar ? 'Betere inzending?' : stukje ? 'Stukje als bewijs' : 'Foto als bewijs'}
                             </em>
                           )}
                         </span>
@@ -582,7 +589,7 @@ function Challenges({
                           <button
                             type="button"
                             className={`ch${isKlaar ? ' is-klaar' : ''}${netGedaan === c.id ? ' net-gedaan' : ''}`}
-                            aria-label={`${c.titel}: ${isKlaar ? `gestempeld, ${c.punten} punten. Nog een foto insturen` : `stuur een foto in voor ${c.punten} punten`}`}
+                            aria-label={`${c.titel}: ${isKlaar ? `gestempeld, ${c.punten} punten. Nog een foto insturen` : stukje ? `schrijf een stukje voor ${c.punten} punten` : `stuur een foto in voor ${c.punten} punten`}`}
                             onClick={() => onFoto({ id: c.id, titel: c.titel })}
                           >
                             {inhoud}
@@ -628,7 +635,7 @@ function Challenges({
  * Hoe een challenge er met de redactie voor staat. Volgorde: geplaatst gaat voor een kiekje dat nog
  * op de post wacht, dat gaat voor ter perse, dat gaat voor een briefje terug.
  */
-function redactieStatus(id: string, r: { beste: Map<string, Inzending>; wachtend: WachtendeFoto[]; stukjes: StukjeIn[] }) {
+function redactieStatus(id: string, r: { beste: Map<string, Inzending>; wachtend: WachtendeFoto[]; stukjes: StukjeIn[] }, stukje = false) {
   const f = r.beste.get(id)
   const w = r.wachtend.find((x) => x.challengeId === id)
   const ws = r.stukjes.find((x) => x.challenge?.id === id)
@@ -647,7 +654,7 @@ function redactieStatus(id: string, r: { beste: Map<string, Inzending>; wachtend
   else if (ws) uit = { soort: 'wacht', label: 'Ligt klaar voor de post', icoon: 'slot', tekst: ws.tekst }
   else if (f?.status === 'ingestuurd') uit = { soort: 'ingestuurd', label: 'Ter perse', icoon: 'potlood', ...beeld(f) }
   else if (f?.status === 'af') uit = { soort: 'af', label: 'Briefje van de redactie: nog een keer?', icoon: 'herstel', ...beeld(f), reden: f.reden ?? undefined }
-  else uit = { soort: 'open', label: 'Foto of stukje als bewijs', icoon: 'camera' }
+  else uit = stukje ? { soort: 'open', label: 'Stukje of foto als bewijs', icoon: 'potlood' } : { soort: 'open', label: 'Foto of stukje als bewijs', icoon: 'camera' }
   return uit
 }
 

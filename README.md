@@ -78,13 +78,16 @@ Bij het eerste gebruik kiest iedereen zijn naam uit de lijst. Daarna staat zijn 
   "challenges": [
     { "datum": "2027-03-08", "openOm": "07:00", "items": [
       { "id": "gletsjer-groepsfoto", "titel": "Top van de gletsjer",
-        "omschrijving": "Maak een groepsfoto bij de top van de gletsjer.", "punten": 20 }
+        "omschrijving": "Maak een groepsfoto bij de top van de gletsjer.", "punten": 20 },
+      { "id": "horoscoop", "titel": "Horoscoop",
+        "omschrijving": "De horoscoop voor morgen van iedereen op je kamer.", "punten": 10, "bewijs": "stukje" }
     ] }
   ],
   "bingo": { "vrijVakje": "🏐 Vrij!", "vakjes": ["🚧 File", "😴 Iemand snurkt", "..."] } }
 ```
 - Challenges van een dag gaan open op `datum` om `openOm` (zonder `openOm` om 07:00).
 - Elke challenge heeft een uniek `id` (kleine letters, geen spaties). **Verander een `id` niet meer tijdens de reis**, anders is iemands vinkje weg. De titel en omschrijving mag je wel aanpassen.
+- `bewijs` (optioneel) zegt wat voor bewijs een challenge vraagt: zonder dit veld (of met `"foto"`) opent een tik op de challenge het fotoscherm, met onderaan *Of schrijf een stukje*. Met `"stukje"` is het andersom: een tik opent meteen het scherm om een stukje te schrijven, met onderaan *Of maak een foto*, en op de dagkaart staat *Stukje of foto als bewijs* met een potloodje. Zet dus geen "Stukje:" meer voor de omschrijving; dat maakt de app zelf duidelijk. Heb je al iets ingestuurd, dan opent een tik gewoon je inzending.
 - De **busbingo** is voor in de nachtbus naar Les Deux Alpes (vertrek vr 5 maart 19:30, aankomst za 6 maart 09:00). In de app heet hij overal *Busbingo*; in de code, `spel.json` (`bingo`, `bingoVakje` enz.) en de database heet hij nog gewoon `bingo`.
 - De kaart heeft 24 vakjes plus een vrij vakje in het midden. Zet er minstens 24 in (nu 39). Bij meer kiest elke telefoon er willekeurig 24, in een eigen volgorde die daarna vast blijft. Punten: `bingoVakje` per vakje, `bingoRij` per rij, kolom of diagonaal en `bingoVolleKaart` voor een volle kaart; ze tellen mee in het klassement.
 - Een vakje is een emoji plus een korte tekst. Houd de tekst op een telefoon van 360 px breed binnen het vakje: max. 2 regels van zo'n 10 tekens, een lang woord eventueel met een streepje (`Wagen-ziek`).

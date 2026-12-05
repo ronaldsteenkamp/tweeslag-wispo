@@ -22,6 +22,8 @@ export interface ChallengeInfo {
   titel: string
   omschrijving?: string
   punten: number
+  /** Wat voor bewijs de challenge vraagt: bij 'stukje' opent eerst het stukjesscherm, met een foto als alternatief */
+  bewijs: 'foto' | 'stukje'
   /** Wanneer de dagkaart openging: een foto van daarvoor krijgt het labeltje "oud kiekje" */
   open: Date
 }
@@ -602,12 +604,15 @@ export function StukjeSchrijven({
   geluid,
   onSluit,
   onKlaar,
+  onFoto,
 }: {
   /** null = los stukje voor de rubriek Ingezonden */
   challenge: ChallengeInfo | null
   geluid: boolean
   onSluit: () => void
   onKlaar: (later: boolean) => void
+  /** Alleen bij een challenge: in plaats van een stukje toch een foto insturen */
+  onFoto?: () => void
 }) {
   const [tekst, setTekst] = useState('')
   const [id] = useState(() => crypto.randomUUID())
@@ -675,7 +680,7 @@ export function StukjeSchrijven({
                 maxLength={STUKJE_MAX}
                 value={tekst}
                 onChange={(e) => setTekst(e.target.value)}
-                placeholder={challenge ? 'Comté, Reblochon en Beaufort. Zonder spieken.' : 'Gisteren in de gondel…'}
+                placeholder={challenge ? 'Begin maar, de redactie leest mee.' : 'Gisteren in de gondel…'}
                 data-autofocus
               />
               <small className="bewijs__teller" aria-live="polite">
@@ -691,6 +696,11 @@ export function StukjeSchrijven({
               <button type="button" className="spelknop" onClick={() => void versturen()} disabled={!schoon}>
                 Naar de redactie
               </button>
+              {onFoto && (
+                <button type="button" className="bewijs__tekstknop" onClick={onFoto}>
+                  <Icoon naam="camera" grootte={18} /> Of maak een foto
+                </button>
+              )}
             </div>
             <p className="bewijs__klein">
               {challenge

@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Inhoud van het spel. Challenges gaan open op de 'datum' (vanaf 'openOm', standaard 07:00). Elke challenge heeft een uniek 'id' (kleine letters, geen spaties): verander dat niet meer tijdens de reis, anders raken mensen hun vinkje kwijt. Busbingo: zet er minstens 24 vakjes in; bij meer kiest de app per telefoon willekeurig 24 vakjes. Het middelste vakje is een vrij vakje.",
+  "_uitleg": "Inhoud van het spel. Challenges gaan open op de 'datum' (vanaf 'openOm', standaard 07:00). Elke challenge heeft een uniek 'id' (kleine letters, geen spaties): verander dat niet meer tijdens de reis, anders raken mensen hun vinkje kwijt. Busbingo: zet er minstens 24 vakjes in; bij meer kiest de app per telefoon willekeurig 24 vakjes. Het middelste vakje is een vrij vakje. Met 'bewijs': 'stukje' opent een challenge meteen het scherm om een stukje te schrijven (een foto mag dan als alternatief); zonder 'bewijs' is het een foto-challenge.",
   "punten": {
     "bingoVakje": 2,
     "bingoRij": 10,
@@ -18,17 +18,15 @@
     {
       "datum": "2027-03-06",
       "items": [
-        { "id": "eerste-croissant", "titel": "Bonjour!", "omschrijving": "Bestel je ontbijt helemaal in het Frans.", "punten": 10 },
         { "id": "kamerfoto", "titel": "Kamerfoto", "omschrijving": "Maak een foto met al je kamergenoten.", "punten": 10 },
         { "id": "eerste-sneeuwbal", "titel": "Eerste sneeuwbal", "omschrijving": "Raak iemand van een andere kamer met een sneeuwbal.", "punten": 5 },
-        { "id": "oorlogsverslag", "titel": "Oorlogsverslag", "omschrijving": "Stukje: de busreis als verslag van het front, in één alinea. Gesneuvelde kussens, bevoorradingsproblemen bij de tankstop, moreel tot het nulpunt gedaald.", "punten": 10 }
+        { "id": "oorlogsverslag", "titel": "Oorlogsverslag", "omschrijving": "De busreis als verslag van het front, in één alinea. Gesneuvelde kussens, bevoorradingsproblemen bij de tankstop, moreel tot het nulpunt gedaald.", "punten": 10, "bewijs": "stukje" }
       ]
     },
     {
       "datum": "2027-03-07",
       "items": [
-        { "id": "een-ster", "titel": "Eén ster", "omschrijving": "Stukje: een vernietigende Tripadvisor-recensie van één ster. Je busstoel, je kamer, de skilift, de VakanCie, de wc bij de tankstop: alles mag.", "punten": 10 },
-        { "id": "lift-gesprek", "titel": "Liftpraatje", "omschrijving": "Maak een praatje met een onbekende in de stoeltjeslift.", "punten": 10 },
+        { "id": "een-ster", "titel": "Eén ster", "omschrijving": "Een vernietigende Tripadvisor-recensie van één ster. Je busstoel, je kamer, de skilift, de VakanCie, de wc bij de tankstop: alles mag.", "punten": 10, "bewijs": "stukje" },
         { "id": "pistebord", "titel": "Pistebord", "omschrijving": "Maak een foto bij een bord met de naam van een piste.", "punten": 5 },
         { "id": "gecrasht", "titel": "Gecrasht", "omschrijving": "Maak een foto van een mede-Tweeslagger die net onderuit is gegaan. Eerst checken of alles heel is, dan pas de foto.", "punten": 10 }
       ]
@@ -38,8 +36,7 @@
       "items": [
         { "id": "gletsjer-groepsfoto", "titel": "Top van de gletsjer", "omschrijving": "Maak een groepsfoto bij de top van de gletsjer.", "punten": 20 },
         { "id": "ijsgrot", "titel": "IJskoud", "omschrijving": "Bezoek de ijsgrot.", "punten": 10 },
-        { "id": "quiz-winnaar", "titel": "Slimste skiër", "omschrijving": "Zit in het winnende team van de pubquiz.", "punten": 15 },
-        { "id": "omas-recept", "titel": "Oma’s recept", "omschrijving": "Stukje: schrijf het gerecht van de kookploeg op als geheim familierecept dat al generaties wordt doorgegeven. Inclusief het verhaal erachter.", "punten": 10 }
+        { "id": "omas-recept", "titel": "Oma’s recept", "omschrijving": "Schrijf het gerecht van de kookploeg op als geheim familierecept dat al generaties wordt doorgegeven. Inclusief het verhaal erachter.", "punten": 10, "bewijs": "stukje" }
       ]
     },
     {
@@ -64,23 +61,21 @@
       "datum": "2027-03-11",
       "items": [
         { "id": "sneeuwengel", "titel": "Sneeuwengel", "omschrijving": "Maak een sneeuwengel en laat iemand er een foto van maken.", "punten": 10 },
-        { "id": "dansje", "titel": "Pistedans", "omschrijving": "Doe een dansje met ski’s aan. Iemand filmt.", "punten": 10 },
-        { "id": "horoscoop", "titel": "Horoscoop", "omschrijving": "Stukje: de horoscoop voor morgen van iedereen op je kamer. Hoe specifieker en onheilspellender, hoe beter.", "punten": 10 },
+        { "id": "horoscoop", "titel": "Horoscoop", "omschrijving": "De horoscoop voor morgen van iedereen op je kamer. Hoe specifieker en onheilspellender, hoe beter.", "punten": 10, "bewijs": "stukje" },
         { "id": "gondel-vol", "titel": "Gondel vol Tweeslag", "omschrijving": "Een hele cabine met alleen Tweeslaggers, zonder boven de limiet te gaan.", "punten": 10 }
       ]
     },
     {
       "datum": "2027-03-12",
       "items": [
-        { "id": "eerste-lift", "titel": "Vroege vogel", "omschrijving": "Zit in de eerste gondel van de dag.", "punten": 15 },
         { "id": "laatste-afdaling", "titel": "Laatste afdaling", "omschrijving": "Rijd de laatste afdaling samen met je kamer.", "punten": 10 },
-        { "id": "compliment", "titel": "Complimentje", "omschrijving": "Stukje: een compliment aan de VakanCie. Overdrijven mag, slijmen ook, maar het moet wel gemeend zijn.", "punten": 10 }
+        { "id": "compliment", "titel": "Complimentje", "omschrijving": "Een compliment aan de VakanCie. Overdrijven mag, slijmen ook, maar het moet wel gemeend zijn.", "punten": 10, "bewijs": "stukje" }
       ]
     },
     {
       "datum": "2027-03-13",
       "items": [
-        { "id": "in-memoriam", "titel": "In memoriam", "omschrijving": "Stukje: een overlijdensbericht voor iets wat je deze week kwijt bent geraakt (handschoen, waardigheid, zonnebrand).", "punten": 10 },
+        { "id": "in-memoriam", "titel": "In memoriam", "omschrijving": "Een overlijdensbericht voor iets wat je deze week kwijt bent geraakt (handschoen, waardigheid, zonnebrand).", "punten": 10, "bewijs": "stukje" },
         { "id": "kamer-schoon", "titel": "Bezemschoon", "omschrijving": "Maak de gekste opruim- of schoonmaakfoto van de week: stofzuigen in skipak, dweilen met je ski’s, een wasmand als slee. Hoe gekker, hoe beter.", "punten": 15 },
         { "id": "souvenir", "titel": "Souvenir", "omschrijving": "Koop het meest foute souvenir van het dorp.", "punten": 10 }
       ]
