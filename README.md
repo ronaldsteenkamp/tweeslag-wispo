@@ -287,7 +287,7 @@ Migratie: `supabase/migrations/0005_fotomuur.sql` (maakt ook de bucket `fotos` e
 - **Fotomuur:** *Spel → 📸 Fotomuur*, de nieuwste eerst, met naam, kamer, challenge en tijd. Tik op een foto om hem schermvullend te bekijken; veeg naar links of rechts (of gebruik de pijltjes) voor de volgende of vorige foto, en veeg omlaag om te sluiten. Aan het eind van de muur worden vanzelf meer foto's geladen. Nieuwe foto's verschijnen vanzelf (Supabase Realtime). Op Home staan de vier nieuwste.
 - **Privé:** de bucket is niet openbaar. De app vraagt per foto een tijdelijke link (signed URL) aan die een uur geldig is; dat kan alleen een apparaat dat in de app is aangemeld. Naam en kamer bij een foto zet de server erbij, niet de telefoon.
 - **Verwijderen:** alleen beheerders (ingelogd) kunnen foto's van de muur halen, ook de maker zelf niet. Open de foto en tik op *Verwijderen*. De database dwingt dat af (migratie `0009_fotos_alleen_beheer_verwijdert.sql`).
-- **Grenzen:** alleen JPEG of WebP, max. 3 MB per bestand (migratie `0024_fotos_drie_versies.sql`; daarvoor 1 MB). Het gratis abonnement heeft 1 GB opslag: ~1,3 MB per foto, dus genoeg voor zo'n 700 foto's (25 deelnemers × 26 challenges = hooguit 650).
+- **Grenzen:** alleen JPEG of WebP, max. 3 MB per bestand (migratie `0024_fotos_drie_versies.sql`; daarvoor 1 MB). Het gratis abonnement heeft 1 GB opslag: ~1,3 MB per foto, dus genoeg voor zo'n 750 foto's (25 deelnemers × 30 challenges = hooguit 750, minder omdat zes challenges om een stukje vragen).
 - **Zonder internet** zie je de laatst geladen muur; uploaden kan alleen met verbinding.
 
 ### Live locatie op de pistekaart
