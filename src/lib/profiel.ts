@@ -286,6 +286,8 @@ export function useProfielen() {
 
 const fotoSleutel = (pad: string) => `${location.origin}/__profielfoto/${pad}`
 const geheugen = new Map<string, Promise<string | null>>()
+/** Al geladen links, zodat een portret meteen met foto tekent in plaats van eerst de letter */
+const klaar = new Map<string, string>()
 
 async function fotoCache() {
   try {
@@ -298,7 +300,9 @@ async function fotoCache() {
 async function bewaarFoto(pad: string, blob: Blob) {
   const cache = await fotoCache()
   await cache?.put(fotoSleutel(pad), new Response(blob, { headers: { 'content-type': 'image/jpeg' } })).catch(() => {})
-  geheugen.set(pad, Promise.resolve(URL.createObjectURL(blob)))
+  const url = URL.createObjectURL(blob)
+  klaar.set(pad, url)
+  geheugen.set(pad, Promise.resolve(url))
 }
 
 async function ruimFotosOp(houden: Set<string>) {
@@ -328,10 +332,10 @@ async function laadFoto(pad: string): Promise<string | null> {
 
 /** Link naar een profielfoto: eerst uit de bewaarde foto's, anders van de server */
 export function useProfielFoto(pad: string | null, lokaal?: string | null): string | null {
-  const [url, setUrl] = useState<string | null>(null)
+  const [url, setUrl] = useState<string | null>(() => (pad && klaar.get(pad)) || null)
   useEffect(() => {
-    setUrl(null)
-    if (lokaal || !pad) return
+    setUrl((pad && klaar.get(pad)) || null)
+    if (lokaal || !pad || klaar.has(pad)) return
     let weg = false
     const probeer = () => {
       let belofte = geheugen.get(pad)
@@ -341,6 +345,7 @@ export function useProfielFoto(pad: string | null, lokaal?: string | null): stri
       }
       void belofte.then((u) => {
         if (u === null) geheugen.delete(pad) // later opnieuw proberen
+        else klaar.set(pad, u)
         if (!weg) setUrl(u)
       })
     }
@@ -361,10 +366,30 @@ export function useProfielFoto(pad: string | null, lokaal?: string | null): stri
 
 let gestart = false
 
+/**
+ * Bewaarde profielfoto's alvast klaarzetten (alleen van de telefoon, geen internet), zodat
+ * Appartementen ze de eerste keer meteen toont in plaats van ze er even later in te laten knipperen.
+ */
+async function zetFotosKlaar() {
+  const cache = await fotoCache()
+  if (!cache) return
+  const eigen = lees<Profiel | null>(PROFIEL, null)?.foto
+  const paden = new Set([eigen, ...(lees<Cache | null>(CACHE, null)?.rijen ?? []).map((r) => r.foto_pad)])
+  for (const pad of paden) {
+    if (!pad || klaar.has(pad) || geheugen.has(pad)) continue
+    const bewaard = await cache.match(fotoSleutel(pad)).catch(() => undefined)
+    if (!bewaard || klaar.has(pad)) continue
+    const url = URL.createObjectURL(await bewaard.blob())
+    klaar.set(pad, url)
+    geheugen.set(pad, Promise.resolve(url))
+  }
+}
+
 /** Eén keer bij het starten van de app */
 export function startProfielen() {
   if (gestart) return
   gestart = true
+  void zetFotosKlaar()
   wisselNaam(lees<string | null>('naam', null))
   abonneer('naam', (n) => wisselNaam(n as string | null))
   if (!backendIngesteld) return
