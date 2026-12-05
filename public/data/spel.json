@@ -43,8 +43,7 @@
       "items": [
         { "id": "stokbrooduel", "titel": "Stokbrooduel", "omschrijving": "Zwaardgevecht met twee baguettes. Leg het epische moment vast op de foto: kruimels in de lucht, dramatische blikken, en vooral een duidelijke winnaar.", "punten": 10 },
         { "id": "overloper", "titel": "Overloper", "omschrijving": "Krijg iemand van Donitas zover dat die in een Tweeslag-shirt op de foto gaat.", "punten": 15 },
-        { "id": "sneeuwvolleybal", "titel": "Volleyballen in de sneeuw", "omschrijving": "Speel mee met het sneeuwvolleybal en zet een actie op de foto: een ace, een snoekduik voor de bal of een smash met sneeuw in je gezicht.", "punten": 15 },
-        { "id": "rode-piste", "titel": "Rood is het nieuwe blauw", "omschrijving": "Rijd een rode piste die je nog niet kende.", "punten": 10 }
+        { "id": "sneeuwvolleybal", "titel": "Volleyballen in de sneeuw", "omschrijving": "Speel mee met het sneeuwvolleybal en zet een actie op de foto: een ace, een snoekduik voor de bal of een smash met sneeuw in je gezicht.", "punten": 15 }
       ]
     },
     {
@@ -52,8 +51,7 @@
       "items": [
         { "id": "venosc", "titel": "Dorpje Venosc", "omschrijving": "Maak een foto in Venosc.", "punten": 15 },
         { "id": "kunstje", "titel": "Kunstje", "omschrijving": "Laat iemand een foto van je maken terwijl je een trucje doet op ski’s of snowboard: een sprongetje, een 180, achteruit de piste af of een pirouette. Mislukt telt ook, als het maar spectaculair is.", "punten": 10 },
-        { "id": "bon-appetit", "titel": "Bon appétit", "omschrijving": "Maak de mooiste foto van het eten of het gezelschap tijdens het uit eten. Kaasdraden tot aan je kin en een tafel vol halflege glazen gelden hier als kunst.", "punten": 10 },
-        { "id": "volle-bak", "titel": "Volle bak", "omschrijving": "Laat zien hoe hard je losgaat op de après-ski: op de bank staan, de polonaise aanvoeren, skischoenen in de lucht. Eén foto, en die moet alles zeggen.", "punten": 15 }
+        { "id": "bon-appetit", "titel": "Bon appétit", "omschrijving": "Maak de mooiste foto van het eten of het gezelschap tijdens het uit eten. Kaasdraden tot aan je kin en een tafel vol halflege glazen gelden hier als kunst.", "punten": 10 }
       ]
     },
     {
@@ -68,7 +66,8 @@
       "datum": "2027-03-12",
       "items": [
         { "id": "laatste-afdaling", "titel": "Laatste afdaling", "omschrijving": "Rijd de laatste afdaling samen met je kamer.", "punten": 10 },
-        { "id": "compliment", "titel": "Complimentje", "omschrijving": "Een compliment aan de VakanCie. Overdrijven mag, slijmen ook, maar het moet wel gemeend zijn.", "punten": 10, "bewijs": "stukje" }
+        { "id": "rode-piste", "titel": "Rood is het nieuwe blauw", "omschrijving": "Rijd een rode piste die je nog niet kende.", "punten": 10 },
+        { "id": "volle-bak", "titel": "Volle bak", "omschrijving": "Laat zien hoe hard je losgaat op de après-ski: op de bank staan, de polonaise aanvoeren, skischoenen in de lucht. Eén foto, en die moet alles zeggen.", "punten": 15 }
       ]
     },
     {
@@ -82,6 +81,8 @@
     {
       "datum": "2027-03-14",
       "items": [
+        { "id": "zombiebus", "titel": "Zombiebus", "omschrijving": "Maak een foto van de terugbus vroeg in de ochtend: open monden, kwijl op de schouder van je buurman, iemand die nog steeds zijn skihelm op heeft. Wie slaapt, verliest.", "punten": 10 },
+        { "id": "compliment", "titel": "Complimentje", "omschrijving": "Een compliment aan de VakanCie. Overdrijven mag, slijmen ook, maar het moet wel gemeend zijn.", "punten": 10, "bewijs": "stukje" },
         { "id": "thuis", "titel": "Weer thuis", "omschrijving": "Stuur een foto van het allereerste wat je doet als je weer thuis bent: op de bank ploffen, de wasmachine aanzetten, de kat knuffelen, met je skischoenen nog aan in bed. Wat het ook is, op de foto ermee.", "punten": 5 }
       ]
     }
