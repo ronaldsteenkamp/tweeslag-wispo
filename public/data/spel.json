@@ -10,30 +10,30 @@
       "datum": "2027-03-05",
       "items": [
         { "id": "inpakdrama", "titel": "Inpakdrama", "omschrijving": "Maak de gekste foto van jezelf terwijl je je koffer inpakt. Zit erin, lig erop, of pak de kat bijna mee. Hoe absurder, hoe beter.", "punten": 10 },
-        { "id": "bus-selfie", "titel": "Bonne nuit!", "omschrijving": "Maak een selfie in de bus, helemaal klaar voor de nacht: tandenborstel in de mond, oogmasker op, nekkussen om. Alles mag, als het maar op slapen gaan lijkt.", "punten": 10 },
-        { "id": "bus-lied", "titel": "Buslied", "omschrijving": "Krijg de hele bus mee in een meezinger.", "punten": 15 }
+        { "id": "bus-lied", "titel": "Buslied", "omschrijving": "Krijg de hele bus mee in een meezinger.", "punten": 15 },
+        { "id": "bus-selfie", "titel": "Bonne nuit!", "omschrijving": "Maak een selfie in de bus, helemaal klaar voor de nacht: tandenborstel in de mond, oogmasker op, nekkussen om. Alles mag, als het maar op slapen gaan lijkt.", "punten": 10 }
       ]
     },
     {
       "datum": "2027-03-06",
       "items": [
+        { "id": "oorlogsverslag", "titel": "Oorlogsverslag", "omschrijving": "De busreis als verslag van het front, in één alinea. Gesneuvelde kussens, bevoorradingsproblemen bij de tankstop, moreel tot het nulpunt gedaald.", "punten": 10, "bewijs": "stukje" },
         { "id": "kamerfoto", "titel": "Kamerfoto", "omschrijving": "Maak een foto met al je kamergenoten.", "punten": 10 },
-        { "id": "eerste-sneeuwbal", "titel": "Eerste sneeuwbal", "omschrijving": "Raak iemand van een andere kamer met een sneeuwbal.", "punten": 5 },
-        { "id": "oorlogsverslag", "titel": "Oorlogsverslag", "omschrijving": "De busreis als verslag van het front, in één alinea. Gesneuvelde kussens, bevoorradingsproblemen bij de tankstop, moreel tot het nulpunt gedaald.", "punten": 10, "bewijs": "stukje" }
+        { "id": "eerste-sneeuwbal", "titel": "Eerste sneeuwbal", "omschrijving": "Raak iemand van een andere kamer met een sneeuwbal.", "punten": 5 }
       ]
     },
     {
       "datum": "2027-03-07",
       "items": [
-        { "id": "een-ster", "titel": "Eén ster", "omschrijving": "Een vernietigende Tripadvisor-recensie van één ster. Je busstoel, je kamer, de skilift, de VakanCie, de wc bij de tankstop: alles mag.", "punten": 10, "bewijs": "stukje" },
         { "id": "pistebord", "titel": "Pistebord", "omschrijving": "Maak een foto bij een bord met de naam van een piste.", "punten": 5 },
-        { "id": "gecrasht", "titel": "Gecrasht", "omschrijving": "Maak een foto van een mede-Tweeslagger die net onderuit is gegaan. Eerst checken of alles heel is, dan pas de foto.", "punten": 10 }
+        { "id": "gecrasht", "titel": "Gecrasht", "omschrijving": "Maak een foto van een mede-Tweeslagger die net onderuit is gegaan. Eerst checken of alles heel is, dan pas de foto.", "punten": 10 },
+        { "id": "een-ster", "titel": "Eén ster", "omschrijving": "Een vernietigende Tripadvisor-recensie van één ster. Je busstoel, je kamer, de skilift, de VakanCie, de wc bij de tankstop: alles mag.", "punten": 10, "bewijs": "stukje" }
       ]
     },
     {
       "datum": "2027-03-08",
       "items": [
-        { "id": "gletsjer-groepsfoto", "titel": "Top van de gletsjer", "omschrijving": "Maak een groepsfoto bij de top van de gletsjer.", "punten": 20 },
+        { "id": "stokbrooduel", "titel": "Stokbrooduel", "omschrijving": "Zwaardgevecht met twee baguettes. Leg het epische moment vast op de foto: kruimels in de lucht, dramatische blikken, en vooral een duidelijke winnaar.", "punten": 10 },
         { "id": "ijsgrot", "titel": "IJskoud", "omschrijving": "Bezoek de ijsgrot.", "punten": 10 },
         { "id": "omas-recept", "titel": "Oma’s recept", "omschrijving": "Schrijf het gerecht van de kookploeg op als geheim familierecept dat al generaties wordt doorgegeven. Inclusief het verhaal erachter.", "punten": 10, "bewijs": "stukje" }
       ]
@@ -41,7 +41,7 @@
     {
       "datum": "2027-03-09",
       "items": [
-        { "id": "stokbrooduel", "titel": "Stokbrooduel", "omschrijving": "Zwaardgevecht met twee baguettes. Leg het epische moment vast op de foto: kruimels in de lucht, dramatische blikken, en vooral een duidelijke winnaar.", "punten": 10 },
+        { "id": "gletsjer-groepsfoto", "titel": "Top van de gletsjer", "omschrijving": "Maak een groepsfoto bij de top van de gletsjer.", "punten": 20 },
         { "id": "overloper", "titel": "Overloper", "omschrijving": "Krijg iemand van Donitas zover dat die in een Tweeslag-shirt op de foto gaat.", "punten": 15 },
         { "id": "sneeuwvolleybal", "titel": "Volleyballen in de sneeuw", "omschrijving": "Speel mee met het sneeuwvolleybal en zet een actie op de foto: een ace, een snoekduik voor de bal of een smash met sneeuw in je gezicht.", "punten": 15 }
       ]
@@ -58,24 +58,24 @@
       "datum": "2027-03-11",
       "items": [
         { "id": "sneeuwengel", "titel": "Sneeuwengel", "omschrijving": "Maak een sneeuwengel en laat iemand er een foto van maken.", "punten": 10 },
-        { "id": "horoscoop", "titel": "Horoscoop", "omschrijving": "De horoscoop voor morgen van iedereen op je kamer. Hoe specifieker en onheilspellender, hoe beter.", "punten": 10, "bewijs": "stukje" },
-        { "id": "gondel-vol", "titel": "Gondel vol Tweeslag", "omschrijving": "Een hele cabine met alleen Tweeslaggers, zonder boven de limiet te gaan.", "punten": 10 }
+        { "id": "gondel-vol", "titel": "Gondel vol Tweeslag", "omschrijving": "Een hele cabine met alleen Tweeslaggers, zonder boven de limiet te gaan.", "punten": 10 },
+        { "id": "horoscoop", "titel": "Horoscoop", "omschrijving": "De horoscoop voor morgen van iedereen op je kamer. Hoe specifieker en onheilspellender, hoe beter.", "punten": 10, "bewijs": "stukje" }
       ]
     },
     {
       "datum": "2027-03-12",
       "items": [
-        { "id": "laatste-afdaling", "titel": "Laatste afdaling", "omschrijving": "Rijd de laatste afdaling samen met je kamer.", "punten": 10 },
         { "id": "rode-piste", "titel": "Rood is het nieuwe blauw", "omschrijving": "Rijd een rode piste die je nog niet kende.", "punten": 10 },
+        { "id": "laatste-afdaling", "titel": "Laatste afdaling", "omschrijving": "Rijd de laatste afdaling samen met je kamer.", "punten": 10 },
         { "id": "volle-bak", "titel": "Volle bak", "omschrijving": "Laat zien hoe hard je losgaat op de après-ski: op de bank staan, de polonaise aanvoeren, skischoenen in de lucht. Eén foto, en die moet alles zeggen.", "punten": 15 }
       ]
     },
     {
       "datum": "2027-03-13",
       "items": [
-        { "id": "in-memoriam", "titel": "In memoriam", "omschrijving": "Een overlijdensbericht voor iets wat je deze week kwijt bent geraakt (handschoen, waardigheid, zonnebrand).", "punten": 10, "bewijs": "stukje" },
         { "id": "kamer-schoon", "titel": "Bezemschoon", "omschrijving": "Maak de gekste opruim- of schoonmaakfoto van de week: stofzuigen in skipak, dweilen met je ski’s, een wasmand als slee. Hoe gekker, hoe beter.", "punten": 15 },
-        { "id": "souvenir", "titel": "Souvenir", "omschrijving": "Koop het meest foute souvenir van het dorp.", "punten": 10 }
+        { "id": "souvenir", "titel": "Souvenir", "omschrijving": "Koop het meest foute souvenir van het dorp.", "punten": 10 },
+        { "id": "in-memoriam", "titel": "In memoriam", "omschrijving": "Een overlijdensbericht voor iets wat je deze week kwijt bent geraakt (handschoen, waardigheid, zonnebrand).", "punten": 10, "bewijs": "stukje" }
       ]
     },
     {
