@@ -10,10 +10,10 @@
     { "id": "dag1-skier", "datum": "2027-03-07", "vraag": "⛷️ Skiër van de dag", "open": "15:00", "sluit": "21:30" },
     { "id": "dag1-apres", "datum": "2027-03-07", "vraag": "🍻 Après-ski-koning(in)", "open": "16:30", "sluit": "21:30" },
 
-    { "id": "dag2-koukleum", "datum": "2027-03-08", "vraag": "🥶 Grootste koukleum op de gletsjer", "open": "15:00", "sluit": "21:30" },
+    { "id": "dag3-volley", "datum": "2027-03-08", "vraag": "🏐 Beste actie bij het sneeuwvolleybal", "open": "15:00", "sluit": "21:30" },
     { "id": "dag2-quiz", "datum": "2027-03-08", "vraag": "🧠 Slimste van de pubquiz", "open": "21:00", "sluit": "23:30" },
 
-    { "id": "dag3-volley", "datum": "2027-03-09", "vraag": "🏐 Beste actie bij het sneeuwvolleybal", "open": "15:00", "sluit": "21:30" },
+    { "id": "dag2-koukleum", "datum": "2027-03-09", "vraag": "🥶 Grootste koukleum op de gletsjer", "open": "15:00", "sluit": "21:30" },
     { "id": "dag3-val", "datum": "2027-03-09", "vraag": "💥 Mooiste valpartij", "open": "15:00", "sluit": "21:30" },
 
     { "id": "dag4-venosc", "datum": "2027-03-10", "vraag": "🏔️ Held van de afdaling naar Venosc", "open": "15:00", "sluit": "22:30" },
