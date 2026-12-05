@@ -94,7 +94,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,ico,woff2}'],
         // Splashscreens haalt iOS zelf op bij het installeren; data gaat via network-first hieronder.
         // Screenshots haalt alleen Chrome op, bij het installeren.
-        globIgnores: ['**/apple-splash-*', 'data/**', 'screenshots/**', 'img/pistekaart.webp'],
+        // heic-to (HEIC omzetten, ~3 MB): alleen ophalen als iemand een HEIC-foto kiest
+        globIgnores: ['**/apple-splash-*', 'data/**', 'screenshots/**', 'img/pistekaart.webp', 'assets/heic-to-*.js'],
         // Ruim genoeg voor een grote, officiële pistekaart
         maximumFileSizeToCacheInBytes: 25 * 1024 * 1024,
         clientsClaim: true,
@@ -102,6 +103,16 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            // De HEIC-omzetter: na de eerste keer bewaard, zodat hij daarna ook zonder bereik werkt
+            urlPattern: /\/assets\/heic-to-[^/]+\.js$/,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tweeslag-heic',
+              expiration: { maxEntries: 2 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
           {
             // De pistekaart: bewaard zodra hij één keer geladen is (Kaart openen, of vanzelf op de achtergrond
             // in de app op het beginscherm: lib/pistekaartBewaren.ts). Daarna meteen uit de cache, ook zonder

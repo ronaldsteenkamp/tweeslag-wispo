@@ -45,7 +45,25 @@ const ONDERSCHRIFTEN = [
   'Niemand weet wie de foto nam.',
   null,
   null,
+  // Randgeval: zo lang als het mag (140 tekens)
+  'Wie had gedacht dat we om half negen al boven zouden staan? Niemand. Toch stonden we er, met koude tenen en een thermoskan vol chocomel. Top.',
 ]
+
+/*
+ * Randgevallen voor de fotomuur, zodat je in de testmodus ziet of alles strak blijft: een heel
+ * lange naam, een korte, een met emoji en (al kan dat in het echt niet) geen naam, plus vierkante
+ * en panoramafoto's naast staand en liggend. Elke dag heeft een oneven aantal foto's of één.
+ */
+const RANDNAMEN: [(n: number) => boolean, string][] = [
+  [(n) => n % 10 === 3, 'Anne-Marie van der Heijden-Bosscher'],
+  [(n) => n % 10 === 6, 'Bo'],
+  [(n) => n % 10 === 8, 'Sanne 🏂⛷️'],
+  [(n) => n % 15 === 11, ''],
+]
+type Vorm = 'liggend' | 'staand' | 'vierkant' | 'panorama'
+/** Maat van de getekende foto (lange zijde 480 px, zoals een kleine versie) */
+const MATEN: Record<Vorm, [number, number]> = { liggend: [480, 360], staand: [360, 480], vierkant: [420, 420], panorama: [480, 180] }
+const vormVan = (n: number): Vorm => (n % 9 === 4 ? 'panorama' : n % 7 === 2 ? 'vierkant' : n % 3 === 0 ? 'staand' : 'liggend')
 const STUKJES = [
   'Om 07:58 stond de hele kamer klaar bij de lift. Om 08:01 bleek dat de skipassen nog op tafel lagen.',
   'Bericht van de redactie: de fondue is op, de kaasgeur blijft nog een paar dagen.',
@@ -69,11 +87,9 @@ function deelnemers(): { naam: string; kamer: string | null }[] {
 // ---------- foto's: getekend, in de kleuren van de app ----------
 
 const beelden = new Map<number, string>()
-function teken(n: number, staand: boolean): string {
+function teken(n: number, w: number, h: number): string {
   const bewaard = beelden.get(n)
   if (bewaard) return bewaard
-  const w = staand ? 360 : 480
-  const h = staand ? 480 : 360
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
@@ -152,17 +168,18 @@ function alles(): Alles {
       const wie = mensen[Math.floor(hash(`${datum}${i}`) * mensen.length)]
       const ch = items.length ? items[i % items.length] : { id: `vrij-${i}`, titel: 'Vrije foto', punten: 5 }
       const moment = lokaalNaarDate(`${datum}T${tijd}`).toISOString()
-      const staand = n % 3 === 0
+      const [breedte, hoogte] = MATEN[vormVan(n)]
+      const randnaam = RANDNAMEN.find(([past]) => past(n))
       fotos.push({
         id: `test-foto-${n}`,
         user_id: 'test',
-        naam: wie.naam,
+        naam: randnaam ? randnaam[1] : wie.naam,
         kamer: wie.kamer,
         challenge_id: ch.id,
         challenge_titel: ch.titel,
         pad: `test/${n}.jpg`,
-        breedte: staand ? 360 : 480,
-        hoogte: staand ? 480 : 360,
+        breedte,
+        hoogte,
         gemaakt: moment,
         genomen: moment,
         jury: n % 7 === 0,
@@ -204,7 +221,7 @@ export function testFotos(van?: Date, tot?: Date): Foto[] {
       return m <= t && (!van || m >= van.getTime()) && (!tot || m < tot.getTime())
     })
     .sort((a, b) => Date.parse(b.genomen!) - Date.parse(a.genomen!))
-    .map((f, i) => ({ ...f, klein: teken(Number(f.id.slice(10)) || i, (f.hoogte ?? 0) > (f.breedte ?? 0)) }))
+    .map((f, i) => ({ ...f, klein: teken(Number(f.id.slice(10)) || i, f.breedte ?? 480, f.hoogte ?? 360) }))
 }
 
 export function testStukjes(): Stukje[] {

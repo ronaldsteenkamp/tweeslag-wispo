@@ -19,6 +19,9 @@ import { isTestId, testDataAan, testFotos } from './testdata'
  * dan wordt groot gebruikt (1600 px). Alleen het opnamemoment wordt vooraf uitgelezen en apart
  * meegestuurd ('genomen'), zodat een foto die later verstuurd wordt toch op de goede dag staat.
  * Ze staan in de privé-bucket 'fotos' en zijn alleen te zien via tijdelijke links (signed URLs).
+ * Foto's met een Display-P3-profiel (iPhone) blijven in P3; HEIC wordt omgezet als de browser
+ * het zelf niet kan lezen (laadHeic). MozJPEG is gemeten en afgewezen: bij gelijke kwaliteit niet
+ * kleiner dan de JPEG van de browser, en 1 tot 3 s trager per foto.
  * Meer in design-review/fotomuur/evaluatie.md (niet in de repo).
  */
 
@@ -80,6 +83,8 @@ export async function laadBeeld(bestand: Blob) {
     await img.decode()
   } catch {
     URL.revokeObjectURL(url)
+    // HEIC/HEIF (iPhone, sommige Android-camera's): Safari leest het zelf, Chrome niet. Dan omzetten.
+    if (await isHeicBestand(bestand)) return laadHeic(bestand)
     throw new Error('Dit bestand kan de app niet lezen. Kies een foto (JPEG of PNG).')
   }
   return {
@@ -88,6 +93,64 @@ export async function laadBeeld(bestand: Blob) {
     h: img.naturalHeight,
     sluit: () => URL.revokeObjectURL(url),
   }
+}
+
+/** Is dit een HEIC/HEIF-bestand? Op het type, of op de kop van het bestand ('ftyp' + merk). */
+export async function isHeicBestand(bestand: Blob): Promise<boolean> {
+  if (/hei[cf]/i.test(bestand.type)) return true
+  const kop = new Uint8Array(await bestand.slice(0, 32).arrayBuffer())
+  const tekst = String.fromCharCode(...kop)
+  return tekst.slice(4, 8) === 'ftyp' && /heic|heix|hevc|hevx|heim|heis|mif1|msf1/.test(tekst.slice(8))
+}
+
+/**
+ * HEIC omzetten met libheif (pakket heic-to, ~2,5 MB). Alleen geladen als het nodig is, en niet
+ * vooraf bewaard (dan zou iedereen hem bij het installeren binnenhalen): de eerste keer is bereik nodig.
+ */
+async function laadHeic(bestand: Blob) {
+  let heicTo: typeof import('heic-to').heicTo
+  try {
+    ;({ heicTo } = await import('heic-to'))
+  } catch {
+    throw new Error(
+      'Dit is een HEIC-foto. Om die om te zetten heeft de app één keer bereik nodig: probeer het zo opnieuw. Of zet je camera op JPEG (‘Meest compatibel’).',
+    )
+  }
+  try {
+    const bm = await heicTo({ blob: bestand, type: 'bitmap' })
+    return { bron: bm as CanvasImageSource, b: bm.width, h: bm.height, sluit: () => bm.close() }
+  } catch {
+    throw new Error('Deze HEIC-foto kan de app niet lezen. Zet je camera op JPEG (‘Meest compatibel’) of kies een andere foto.')
+  }
+}
+
+/**
+ * Display P3 (de rijkere kleuren van iPhones en nieuwere Android-telefoons): kan deze browser een
+ * canvas in P3 (Chrome 111+, Safari 15.2+)? Dan blijven felle kleuren (rood jack, blauwe lucht) zo
+ * fel, en krijgt de JPEG een P3-profiel. Anders zet het canvas alles om naar sRGB.
+ */
+const kanP3 = (() => {
+  try {
+    const ctx = document.createElement('canvas').getContext('2d', { colorSpace: 'display-p3' })
+    return ctx?.getContextAttributes?.().colorSpace === 'display-p3'
+  } catch {
+    return false
+  }
+})()
+
+/** Heeft de foto een Display-P3-profiel? (iPhone; de naam staat in het profiel, gewoon of in UTF-16) */
+async function heeftP3(bestand: Blob): Promise<boolean> {
+  const kop = new Uint8Array(await bestand.slice(0, 256 * 1024).arrayBuffer())
+  const zoek = (naald: number[]) => {
+    outer: for (let i = 0; i <= kop.length - naald.length; i++) {
+      for (let j = 0; j < naald.length; j++) if (kop[i + j] !== naald[j]) continue outer
+      return true
+    }
+    return false
+  }
+  const ascii = [...'Display P3'].map((c) => c.charCodeAt(0))
+  const utf16 = ascii.flatMap((c) => [0, c])
+  return zoek(ascii) || zoek(utf16)
 }
 
 /** Lange zijde en JPEG-kwaliteit per versie; een panorama (langer dan 2 : 1) mag breder */
@@ -107,14 +170,20 @@ const naarBlob = (canvas: HTMLCanvasElement, kwaliteit: number) =>
  * kleine stapjes minder kwaliteit, maar nooit onder 0,8; daarna 15 % kleiner. Geeft ook het canvas
  * terug, zodat de volgende (kleinere) versie daaruit gemaakt kan worden.
  */
-async function maakVersie(bron: CanvasImageSource, b: number, h: number, v: (typeof VERSIES)[keyof typeof VERSIES]) {
+async function maakVersie(
+  bron: CanvasImageSource,
+  b: number,
+  h: number,
+  v: (typeof VERSIES)[keyof typeof VERSIES],
+  kleur?: PredefinedColorSpace,
+) {
   const pano = Math.max(b, h) / Math.min(b, h) > 2
   let lang = Math.min(Math.max(b, h), pano ? v.pano : v.lang)
   for (let poging = 0; poging < 6; poging++) {
     const s = lang / Math.max(b, h)
     const w = Math.max(1, Math.round(b * s))
     const hh = Math.max(1, Math.round(h * s))
-    const canvas = verkleinScherp(bron, 0, 0, b, h, w, hh)
+    const canvas = verkleinScherp(bron, 0, 0, b, h, w, hh, kleur)
     for (let q = v.kwaliteit; q >= MIN_KWALITEIT - 0.001; q -= 0.04) {
       const blob = await naarBlob(canvas, q)
       if (blob && blob.size <= v.maxBytes) return { blob, canvas, breedte: w, hoogte: hh }
@@ -160,11 +229,13 @@ export async function opnamemoment(bestand: Blob, nu = Date.now()): Promise<Date
 export async function verklein(bestand: Blob): Promise<Verkleind> {
   const genomen = (await opnamemoment(bestand)).toISOString()
   const beeld = await laadBeeld(bestand)
+  // Een foto met P3-profiel blijft in P3 (als de browser dat kan); de rest gewoon sRGB
+  const kleur: PredefinedColorSpace | undefined = kanP3 && (await heeftP3(bestand)) ? 'display-p3' : undefined
   try {
-    const groot = await maakVersie(beeld.bron, beeld.b, beeld.h, VERSIES.groot)
+    const groot = await maakVersie(beeld.bron, beeld.b, beeld.h, VERSIES.groot, kleur)
     // Elke kleinere versie uit de vorige: sneller, en net zo scherp
-    const midden = await maakVersie(groot.canvas, groot.breedte, groot.hoogte, VERSIES.midden)
-    const klein = await maakVersie(midden.canvas, midden.breedte, midden.hoogte, VERSIES.klein)
+    const midden = await maakVersie(groot.canvas, groot.breedte, groot.hoogte, VERSIES.midden, kleur)
+    const klein = await maakVersie(midden.canvas, midden.breedte, midden.hoogte, VERSIES.klein, kleur)
     return { groot: groot.blob, midden: midden.blob, klein: klein.blob, breedte: groot.breedte, hoogte: groot.hoogte, genomen }
   } finally {
     beeld.sluit()
@@ -172,9 +243,19 @@ export async function verklein(bestand: Blob): Promise<Verkleind> {
 }
 
 /** Verkleint in stappen van hooguit de helft: veel scherper dan in één keer van 4000 naar 960 px */
-function verkleinScherp(bron: CanvasImageSource, x: number, y: number, b: number, h: number, doelB: number, doelH: number) {
+function verkleinScherp(
+  bron: CanvasImageSource,
+  x: number,
+  y: number,
+  b: number,
+  h: number,
+  doelB: number,
+  doelH: number,
+  kleur?: PredefinedColorSpace,
+) {
+  const instellingen: CanvasRenderingContext2DSettings = kleur ? { colorSpace: kleur } : {}
   let canvas = document.createElement('canvas')
-  let ctx = canvas.getContext('2d')
+  let ctx = canvas.getContext('2d', instellingen)
   if (!ctx) throw new Error('Verkleinen lukt niet in deze browser')
   let w = b
   let hh = h
@@ -191,7 +272,7 @@ function verkleinScherp(bron: CanvasImageSource, x: number, y: number, b: number
     const volgende = document.createElement('canvas')
     volgende.width = Math.round(w / 2)
     volgende.height = Math.round(hh / 2)
-    const c2 = volgende.getContext('2d')
+    const c2 = volgende.getContext('2d', instellingen)
     if (!c2) break
     c2.imageSmoothingEnabled = true
     c2.imageSmoothingQuality = 'high'
@@ -205,7 +286,7 @@ function verkleinScherp(bron: CanvasImageSource, x: number, y: number, b: number
   const eind = document.createElement('canvas')
   eind.width = doelB
   eind.height = doelH
-  const ce = eind.getContext('2d')
+  const ce = eind.getContext('2d', instellingen)
   if (!ce) throw new Error('Verkleinen lukt niet in deze browser')
   ce.imageSmoothingEnabled = true
   ce.imageSmoothingQuality = 'high'
