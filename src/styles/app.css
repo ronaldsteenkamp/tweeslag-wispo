@@ -1947,6 +1947,10 @@ html.venster-open body {
 .foto-groot__onder {
   position: relative;
   z-index: 2;
+  /* Vaste ruimte voor de tekst: zo staat elke foto op dezelfde plek, hoe lang naam,
+     kamer of onderschrift ook zijn. Langere tekst loopt door in de lege ruimte eronder. */
+  flex: none;
+  height: 190px;
   width: calc(100% - 20px);
   max-width: 600px;
   padding-top: 10px;
@@ -1974,6 +1978,14 @@ html.venster-open body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--inkt-zacht);
+}
+
+.foto-groot__byline span {
+  display: block;
+}
+
+.foto-groot__naam {
+  color: var(--inkt);
 }
 
 .foto-groot__onder .knop {
