@@ -1849,7 +1849,8 @@ html.venster-open body {
   z-index: 0;
   cursor: zoom-in;
   max-width: 100%;
-  max-height: calc(100dvh - 200px - var(--boven) - var(--onder));
+  /* Ruimte voor de tekst eronder (190 px), de tussenruimte en de rand */
+  max-height: calc(100dvh - 240px - var(--boven) - var(--onder));
   object-fit: contain;
   /* Afdruk met een witte rand op het papier */
   background: var(--papier-diep);
@@ -1869,6 +1870,11 @@ html.venster-open body {
 }
 .foto-groot__baan img {
   max-width: calc(100vw - 36px);
+}
+/* Met bekende verhouding: zo breed als past, los van hoe groot het geladen bestand is */
+.foto-groot__baan img[style*='--verhouding'] {
+  width: min(calc(100vw - 36px), calc((100dvh - 240px - var(--boven) - var(--onder)) * var(--verhouding)));
+  height: auto;
 }
 .foto-groot__rail {
   position: absolute;
