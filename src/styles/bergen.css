@@ -128,3 +128,23 @@
 .welkom__kop:has(> .bergen-vlak--doorlopend) {
   padding-bottom: 104px;
 }
+
+/*
+ * Naad onder de bergen: de onderrand van een kop valt op telefoons met een 'krom' aantal pixels per
+ * punt (bijv. 3,5 op een OnePlus) midden in een pixel. In die randpixel lekte de donkerblauwe
+ * achtergrond van de kop door onder de sneeuw (Chrome tekent achtergrond en bergen los, elk met een
+ * halve dekking): een dunne donkere lijn tussen kop en papier. Tijdens het groeien bij het opstarten
+ * (main.tsx) verschuift die rand steeds, dus knipperde de lijn. Daarom heeft de kop geen losse
+ * achtergrondkleur meer, maar één verloop dat onderaan (onder het dal) sneeuwkleur is: in de randpixel
+ * zit dan geen nacht meer. Gemeten bij 3,5 px per punt: de lijn is weg.
+ */
+:is(.homekop, .schermkop, .welkom__kop, .slot.golf):has(> .bergen-vlak) {
+  background: linear-gradient(to top, var(--berg-sneeuwrand) 0, var(--berg-sneeuwrand) 3px, var(--hero) 3px);
+}
+
+/* Zelfde naad, tweede bron: de verre ketens lopen door tot dezelfde onderrand als de sneeuw ervoor,
+   dus in die halve pixel mengde ook hun blauw mee. Onderaan ligt altijd het dal eroverheen, dus de
+   onderste 4 px van de verre ketens zijn nooit te zien: die tekenen we niet. */
+.bergen-vlak__svg--achter {
+  clip-path: inset(0 0 4px 0);
+}
