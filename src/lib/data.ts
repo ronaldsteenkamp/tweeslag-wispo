@@ -63,6 +63,8 @@ export interface Challenge {
   titel: string
   omschrijving?: string
   punten: number
+  /** Wat voor bewijs de challenge vraagt; zonder dit veld een foto. Bij 'stukje' opent eerst het stukjesscherm. */
+  bewijs?: 'foto' | 'stukje'
 }
 export interface ChallengeDag {
   datum: string
@@ -180,6 +182,7 @@ const normaliseer: { [K in DataNaam]: (ruw: Ruw) => DataTypes[K] } = {
         titel: String(c?.titel ?? ''),
         omschrijving: c?.omschrijving,
         punten: Number(c?.punten) || 0,
+        bewijs: c?.bewijs === 'stukje' ? ('stukje' as const) : ('foto' as const),
       })),
     })),
     bingo: {
