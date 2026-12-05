@@ -42,6 +42,9 @@ export function wanneerGemaakt(iso: string) {
   return datumISO(d) === datumISO(nu()) ? `vandaag ${tijdUUMM(d)}` : `${datumLabel(datumISO(d), 'kort')} ${tijdUUMM(d)}`
 }
 
+/** Delen van een byline met ' · ' ertussen; wat leeg is (bijv. geen naam) valt weg, zonder losse punt */
+export const regel = (...delen: (string | null | undefined | false)[]) => delen.filter(Boolean).join(' · ')
+
 /** Kamerlabel zoals elders in de app: '101 · Gletsjer' */
 export function useKamerLabel() {
   const { data } = useData('kamers')
@@ -496,7 +499,7 @@ function ModuleBlok({ m, kamerLabel, onOpen, na }: { m: Module<Foto>; kamerLabel
       <figure className="dagblad__mod dagblad__rand">
         <FotoKnop foto={f} onOpen={() => onOpen(f)} />
         <figcaption className="dagblad__onder">
-          <b>{f.challenge_titel}</b> · {toon(f.naam)} · {tijdUUMM(momentVan(f))}
+          <b>{f.challenge_titel}</b> · {regel(toon(f.naam), tijdUUMM(momentVan(f)))}
         </figcaption>
         {onderschrift(f)}
       </figure>
@@ -508,7 +511,12 @@ function ModuleBlok({ m, kamerLabel, onOpen, na }: { m: Module<Foto>; kamerLabel
           <figure key={f.id}>
             <FotoKnop foto={f} snij={m.snij} onOpen={() => onOpen(f)} />
             <figcaption className="dagblad__onder">
-              <b>{toon(f.naam)}</b> · {tijdUUMM(momentVan(f))}
+              {f.naam && (
+                <>
+                  <b>{toon(f.naam)}</b> ·{' '}
+                </>
+              )}
+              {tijdUUMM(momentVan(f))}
             </figcaption>
             {onderschrift(f)}
           </figure>
@@ -524,8 +532,7 @@ function ModuleBlok({ m, kamerLabel, onOpen, na }: { m: Module<Foto>; kamerLabel
           <span className="dagblad__kolomkop">{f.challenge_titel}</span>
           {onderschrift(f)}
           <span className="dagblad__onder">
-            {toon(f.naam)}
-            {f.kamer ? ` · kamer ${kamerLabel(f.kamer)}` : ''} · {tijdUUMM(momentVan(f))}
+            {regel(toon(f.naam), f.kamer && `kamer ${kamerLabel(f.kamer)}`, tijdUUMM(momentVan(f)))}
           </span>
         </figcaption>
       </figure>
@@ -609,8 +616,7 @@ function Opening({ foto: f, kamerLabel, onOpen }: { foto: Foto; kamerLabel: Kame
         <figcaption>
           {f.onderschrift ? <h3 className="dagblad__quotekop">“{f.onderschrift}”</h3> : <h3>{f.challenge_titel}</h3>}
           <p className="fotomuur__byline">
-            {f.onderschrift ? `${f.challenge_titel} · ` : ''}Foto: {toon(f.naam)}
-            {f.kamer ? ` · kamer ${kamerLabel(f.kamer)}` : ''} · {tijdUUMM(momentVan(f))}
+            {regel(f.onderschrift && f.challenge_titel, toon(f.naam), f.kamer && `kamer ${kamerLabel(f.kamer)}`, tijdUUMM(momentVan(f)))}
           </p>
         </figcaption>
       </figure>
@@ -1277,8 +1283,7 @@ export function FotoGroot({
         <p className="foto-groot__kop">{foto.challenge_titel}</p>
         {foto.onderschrift && <p className="foto-groot__onderschrift">“{foto.onderschrift}”</p>}
         <p className="foto-groot__byline">
-          Foto: {toon(foto.naam)}
-          {foto.kamer && ` · kamer ${kamerLabel(foto.kamer)}`} · {wanneerGemaakt(momentVan(foto).toISOString())}
+          {regel(toon(foto.naam), foto.kamer && `kamer ${kamerLabel(foto.kamer)}`, wanneerGemaakt(momentVan(foto).toISOString()))}
         </p>
         {extra?.(foto)}
       </div>
