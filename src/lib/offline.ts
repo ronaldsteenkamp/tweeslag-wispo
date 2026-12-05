@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 
 /*
  * "App verversen" in Instellingen: de nieuwste versie ophalen en de bewaarde gegevens en foto's
- * opnieuw laden (de caches uit vite.config.ts: 'tweeslag-data' en 'tweeslag-fotos').
+ * opnieuw laden (de caches uit vite.config.ts: 'tweeslag-data', 'tweeslag-fotos' en 'tweeslag-fotos-groot').
  */
 
 const DATA_CACHE = 'tweeslag-data'
 const FOTO_CACHE = 'tweeslag-fotos'
+const GROOT_CACHE = 'tweeslag-fotos-groot'
 
 /**
  * App verversen: de nieuwste versie ophalen (en meteen gebruiken), de bewaarde gegevens en foto's
@@ -30,7 +31,7 @@ export async function verversApp(): Promise<void> {
     }
   }
   if (typeof caches !== 'undefined') {
-    await Promise.all([caches.delete(DATA_CACHE), caches.delete(FOTO_CACHE)]).catch(() => {})
+    await Promise.all([caches.delete(DATA_CACHE), caches.delete(FOTO_CACHE), caches.delete(GROOT_CACHE)]).catch(() => {})
   }
   window.location.reload()
 }

@@ -8,11 +8,18 @@ import { useTestVersie } from './nu'
 import { isTestId, testDataAan, testFotos } from './testdata'
 
 /*
- * Fotomuur. Foto's worden in de browser verkleind (max. 1600 px, ~300 kB) plus een kleine
- * versie voor de muur (480 px), zonder EXIF-gegevens (dus ook zonder locatie). Alleen het
- * opnamemoment wordt vooraf uitgelezen en apart meegestuurd ('genomen'), zodat een foto die
- * later verstuurd wordt toch op de goede dag staat. Ze staan in de privé-bucket 'fotos' en zijn
- * alleen te zien via tijdelijke links (signed URLs).
+ * Fotomuur. Elke foto wordt in de browser verkleind tot drie JPEG's, zonder EXIF-gegevens (dus
+ * ook zonder locatie):
+ * - groot  (<id>.jpg):        2560 px lange zijde (panorama 4000), kwaliteit 0,88: inzoomen en de zip
+ * - midden (<id>-midden.jpg): 1280 px (panorama 2048), 0,85: Foto van de dag en de grote weergave
+ * - klein  (<id>-klein.jpg):  640 px, 0,8: de muur, Home en de kiekjes
+ * Kwaliteit nooit onder 0,8 (daaronder komt banding in luchten en sneeuw); past een versie dan nog
+ * niet, dan wordt hij iets kleiner. Midden en klein gaan eerst omhoog (dan staat de foto op de
+ * muur), groot daarna op de achtergrond (zie fotowachtrij.ts). Oudere foto's hebben geen midden:
+ * dan wordt groot gebruikt (1600 px). Alleen het opnamemoment wordt vooraf uitgelezen en apart
+ * meegestuurd ('genomen'), zodat een foto die later verstuurd wordt toch op de goede dag staat.
+ * Ze staan in de privé-bucket 'fotos' en zijn alleen te zien via tijdelijke links (signed URLs).
+ * Meer in design-review/fotomuur/evaluatie.md (niet in de repo).
  */
 
 export const BUCKET = 'fotos'
@@ -53,6 +60,7 @@ export interface Foto {
 export const momentVan = (f: Foto) => new Date(f.genomen ?? f.gemaakt)
 
 export const kleinPad = (pad: string) => pad.replace(/\.jpg$/, '-klein.jpg')
+export const middenPad = (pad: string) => pad.replace(/\.jpg$/, '-midden.jpg')
 
 // ---------- Verkleinen ----------
 
@@ -82,29 +90,46 @@ export async function laadBeeld(bestand: Blob) {
   }
 }
 
-async function naarJpeg(bron: CanvasImageSource, b: number, h: number, maxZijde: number, maxBytes: number) {
-  let schaal = Math.min(1, maxZijde / Math.max(b, h))
+/** Lange zijde en JPEG-kwaliteit per versie; een panorama (langer dan 2 : 1) mag breder */
+export const VERSIES = {
+  groot: { lang: 2560, pano: 4000, kwaliteit: 0.88, maxBytes: 2_800_000 },
+  midden: { lang: 1280, pano: 2048, kwaliteit: 0.85, maxBytes: 900_000 },
+  klein: { lang: 640, pano: 640, kwaliteit: 0.8, maxBytes: 250_000 },
+} as const
+/** Lager niet: daaronder komen blokjes en banding in luchten en sneeuw */
+const MIN_KWALITEIT = 0.8
+
+const naarBlob = (canvas: HTMLCanvasElement, kwaliteit: number) =>
+  new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', kwaliteit))
+
+/**
+ * Eén versie als JPEG: in stappen verkleind (scherp), met de gewenste kwaliteit. Te groot? Dan in
+ * kleine stapjes minder kwaliteit, maar nooit onder 0,8; daarna 15 % kleiner. Geeft ook het canvas
+ * terug, zodat de volgende (kleinere) versie daaruit gemaakt kan worden.
+ */
+async function maakVersie(bron: CanvasImageSource, b: number, h: number, v: (typeof VERSIES)[keyof typeof VERSIES]) {
+  const pano = Math.max(b, h) / Math.min(b, h) > 2
+  let lang = Math.min(Math.max(b, h), pano ? v.pano : v.lang)
   for (let poging = 0; poging < 6; poging++) {
-    const w = Math.max(1, Math.round(b * schaal))
-    const hh = Math.max(1, Math.round(h * schaal))
-    const canvas = document.createElement('canvas')
-    canvas.width = w
-    canvas.height = hh
-    const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Verkleinen lukt niet in deze browser')
-    ctx.drawImage(bron, 0, 0, w, hh)
-    for (const kwaliteit of [0.82, 0.72, 0.62, 0.52]) {
-      const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', kwaliteit))
-      if (blob && blob.size <= maxBytes) return { blob, breedte: w, hoogte: hh }
+    const s = lang / Math.max(b, h)
+    const w = Math.max(1, Math.round(b * s))
+    const hh = Math.max(1, Math.round(h * s))
+    const canvas = verkleinScherp(bron, 0, 0, b, h, w, hh)
+    for (let q = v.kwaliteit; q >= MIN_KWALITEIT - 0.001; q -= 0.04) {
+      const blob = await naarBlob(canvas, q)
+      if (blob && blob.size <= v.maxBytes) return { blob, canvas, breedte: w, hoogte: hh }
     }
-    schaal *= 0.8
+    lang = Math.round(lang * 0.85)
   }
   throw new Error('De foto kon niet klein genoeg gemaakt worden')
 }
 
 export interface Verkleind {
   groot: Blob
+  /** Sinds de drie versies (december 2026); wachtende foto's van daarvoor hebben hem niet */
+  midden?: Blob
   klein: Blob
+  /** Maat van de grote versie */
   breedte: number
   hoogte: number
   /** Wanneer de foto genomen is (ISO), zie opnamemoment(). Ontbreekt bij oudere wachtende foto's. */
@@ -131,14 +156,16 @@ export async function opnamemoment(bestand: Blob, nu = Date.now()): Promise<Date
   return new Date(t)
 }
 
-/** Verkleint een gekozen foto tot max. 1600 px en ~300 kB, plus een kleine versie voor de muur */
+/** Verkleint een gekozen foto tot drie versies (groot, midden, klein); zie VERSIES */
 export async function verklein(bestand: Blob): Promise<Verkleind> {
   const genomen = (await opnamemoment(bestand)).toISOString()
   const beeld = await laadBeeld(bestand)
   try {
-    const groot = await naarJpeg(beeld.bron, beeld.b, beeld.h, 1600, 300_000)
-    const klein = await naarJpeg(beeld.bron, beeld.b, beeld.h, 480, 60_000)
-    return { groot: groot.blob, klein: klein.blob, breedte: groot.breedte, hoogte: groot.hoogte, genomen }
+    const groot = await maakVersie(beeld.bron, beeld.b, beeld.h, VERSIES.groot)
+    // Elke kleinere versie uit de vorige: sneller, en net zo scherp
+    const midden = await maakVersie(groot.canvas, groot.breedte, groot.hoogte, VERSIES.midden)
+    const klein = await maakVersie(midden.canvas, midden.breedte, midden.hoogte, VERSIES.klein)
+    return { groot: groot.blob, midden: midden.blob, klein: klein.blob, breedte: groot.breedte, hoogte: groot.hoogte, genomen }
   } finally {
     beeld.sluit()
   }
@@ -269,12 +296,13 @@ export async function uploadFoto(
   const pad = `${b.userId}/${id}.jpg`
   const opslag = c.storage.from(BUCKET)
   try {
-    const [g, k] = await Promise.all([
-      opslag.upload(pad, foto.groot, { contentType: 'image/jpeg', upsert: false }),
-      opslag.upload(kleinPad(pad), foto.klein, { contentType: 'image/jpeg', upsert: false }),
-    ])
-    if (g.error && !bestaatAl(g.error)) throw g.error
-    if (k.error && !bestaatAl(k.error)) throw k.error
+    // Eerst midden + klein (samen zo groot als vroeger groot + klein): dan staat de foto op de
+    // muur. Een wachtende foto van vóór de drie versies heeft geen midden: dan groot + klein.
+    const versies: [string, Blob][] = foto.midden
+      ? [[middenPad(pad), foto.midden], [kleinPad(pad), foto.klein]]
+      : [[pad, foto.groot], [kleinPad(pad), foto.klein]]
+    const uit = await Promise.all(versies.map(([p, blob]) => opslag.upload(p, blob, { contentType: 'image/jpeg', upsert: false })))
+    for (const u of uit) if (u.error && !bestaatAl(u.error)) throw u.error
     const rij: Record<string, unknown> = {
       pad,
       challenge_id: challenge.id,
@@ -305,12 +333,32 @@ export async function uploadFoto(
     // Staat er al: een eerdere poging is toch aangekomen
     if (error && !bestaatAl(error)) throw error
     meldWijziging()
+    // De grote versie daarna, op de achtergrond (bewaard op deze telefoon tot hij aankomt)
+    if (foto.midden) await grootLater(pad, foto.groot)
     return null
   } catch (e) {
     // Bestanden van een foto die al op de muur staat, laat de server hier niet weghalen (0009)
-    await opslag.remove([pad, kleinPad(pad)]).catch(() => {})
+    await opslag.remove([pad, middenPad(pad), kleinPad(pad)]).catch(() => {})
     return `Uploaden lukte niet: ${foutTekst(e)}`
   }
+}
+
+/**
+ * Hoe de grote versie later verstuurd wordt. fotowachtrij.ts meldt zich hier aan (bewaart hem in
+ * IndexedDB en probeert tot hij aankomt); zonder wachtrij gaat hij meteen, één poging.
+ */
+let grootLater: (pad: string, groot: Blob) => Promise<void> = async (pad, groot) => {
+  void uploadGroot(pad, groot)
+}
+export const zetGrootLater = (f: (pad: string, groot: Blob) => Promise<void>) => void (grootLater = f)
+
+/** Uploadt de grote versie van een foto die al op de muur staat. Geeft een foutmelding, of null. */
+export async function uploadGroot(pad: string, groot: Blob): Promise<string | null> {
+  const cb = supabase()
+  const b = backendStand()
+  if (!cb || b.status !== 'verbonden') return 'Geen verbinding.'
+  const { error } = await (await cb).storage.from(BUCKET).upload(pad, groot, { contentType: 'image/jpeg', upsert: false })
+  return error && !bestaatAl(error) ? `Uploaden lukte niet: ${foutTekst(error)}` : null
 }
 
 /**
@@ -325,7 +373,7 @@ export async function verwijderFoto(f: Foto): Promise<string | null> {
   const { data, error: e1 } = await c.from('fotos').delete().eq('id', f.id).select('id')
   if (e1) return `Weghalen lukte niet: ${e1.message}`
   if (!data?.length) return 'Weghalen lukte niet: deze foto is niet (meer) van jou.'
-  await c.storage.from(BUCKET).remove([f.pad, kleinPad(f.pad)]).catch(() => {})
+  await c.storage.from(BUCKET).remove([f.pad, middenPad(f.pad), kleinPad(f.pad)]).catch(() => {})
   meldWijziging()
   return null
 }
@@ -404,8 +452,9 @@ export async function downloadZip(
     while (volgende < fotos.length) {
       const i = volgende++
       let data: Uint8Array | null = null
-      for (let poging = 0; poging < 3 && !data; poging++) {
-        const { data: blob } = await opslag.download(fotos[i].pad)
+      for (let poging = 0; poging < 4 && !data; poging++) {
+        // De laatste poging: de middenversie (de grote kan nog onderweg zijn van de telefoon van de maker)
+        const { data: blob } = await opslag.download(poging < 3 ? fotos[i].pad : middenPad(fotos[i].pad))
         if (blob) data = new Uint8Array(await blob.arrayBuffer())
       }
       if (!data) mislukt++
@@ -428,13 +477,27 @@ export async function downloadZip(
   return { mislukt }
 }
 
-/** Tijdelijke link naar de grote versie (bij het openen van een foto) */
-export async function grooteLink(f: Foto): Promise<string | null> {
+/** Welke versies een foto (nog) niet heeft: dan direct de andere vragen */
+const ontbreekt = new Set<string>()
+
+/**
+ * Tijdelijke link naar de middenversie of de grote versie. Ontbreekt die (een foto van vóór de drie
+ * versies heeft geen midden; de grote kan nog onderweg zijn), dan de andere.
+ */
+export async function linkVoor(f: Foto, versie: 'midden' | 'groot'): Promise<string | null> {
   if (isTestId(f.id)) return f.klein ?? null
   const cb = supabase()
   if (!cb) return null
-  const { data } = await (await cb).storage.from(BUCKET).createSignedUrl(f.pad, LINK_GELDIG)
-  return data?.signedUrl ?? null
+  const opslag = (await cb).storage.from(BUCKET)
+  const paden = versie === 'midden' ? [middenPad(f.pad), f.pad] : [f.pad, middenPad(f.pad)]
+  for (const p of paden) {
+    if (ontbreekt.has(p)) continue
+    const { data, error } = await opslag.createSignedUrl(p, LINK_GELDIG)
+    if (data?.signedUrl) return data.signedUrl
+    // Niet gevonden: onthouden (een ontbrekende grote versie kan later nog komen, dus die niet)
+    if (error && p !== f.pad && /not.?found|404|object/i.test(`${error.message} ${(error as { statusCode?: string }).statusCode ?? ''}`)) ontbreekt.add(p)
+  }
+  return null
 }
 
 // ---------- Ophalen ----------

@@ -280,11 +280,11 @@ Migratie: `supabase/migrations/0004_meldingen.sql`. Edge Function: `supabase/fun
 Migratie: `supabase/migrations/0005_fotomuur.sql` (maakt ook de bucket `fotos` en de regels voor de opslag).
 
 - **Uploaden:** bij elke challenge staat een knopje *📷 Foto als bewijs*. Je kunt een foto maken of er een uit je foto's kiezen. Na het uploaden wordt de challenge vanzelf afgevinkt.
-- **Verkleinen:** de telefoon verkleint de foto vóór het uploaden tot max. 1600 px en ~300 kB, plus een kleine versie (480 px) voor de muur. Daarbij gaan ook de locatie- en cameragegevens (EXIF) eruit. Een foto van 3,4 MB werd bij de test 216 kB.
+- **Verkleinen:** de telefoon maakt vóór het uploaden drie JPEG's: **groot** (2560 px, panorama 4000, kwaliteit 0,88) voor inzoomen en de zip, **midden** (1280 px, 0,85) voor de Foto van de dag en de grote weergave, en **klein** (640 px, 0,8) voor de muur en Home. Altijd in stappen verkleind en nooit onder kwaliteit 0,8 (daaronder komt banding in luchten en sneeuw). Daarbij gaan ook de locatie- en cameragegevens (EXIF) eruit. Midden en klein gaan eerst (samen ~250 kB, dan staat de foto op de muur); de grote versie (~0,6–1,5 MB) volgt op de achtergrond via de wachtrij op de telefoon (`src/lib/fotowachtrij.ts`). Foto's van vóór december 2026 hebben geen middenversie; de app gebruikt dan de grote (1600 px).
 - **Fotomuur:** *Spel → 📸 Fotomuur*, de nieuwste eerst, met naam, kamer, challenge en tijd. Tik op een foto om hem schermvullend te bekijken; veeg naar links of rechts (of gebruik de pijltjes) voor de volgende of vorige foto, en veeg omlaag om te sluiten. Aan het eind van de muur worden vanzelf meer foto's geladen. Nieuwe foto's verschijnen vanzelf (Supabase Realtime). Op Home staan de vier nieuwste.
 - **Privé:** de bucket is niet openbaar. De app vraagt per foto een tijdelijke link (signed URL) aan die een uur geldig is; dat kan alleen een apparaat dat in de app is aangemeld. Naam en kamer bij een foto zet de server erbij, niet de telefoon.
 - **Verwijderen:** alleen beheerders (ingelogd) kunnen foto's van de muur halen, ook de maker zelf niet. Open de foto en tik op *Verwijderen*. De database dwingt dat af (migratie `0009_fotos_alleen_beheer_verwijdert.sql`).
-- **Grenzen:** alleen JPEG of WebP, max. 1 MB per bestand. Het gratis abonnement heeft 1 GB opslag: genoeg voor duizenden foto's.
+- **Grenzen:** alleen JPEG of WebP, max. 3 MB per bestand (migratie `0024_fotos_drie_versies.sql`; daarvoor 1 MB). Het gratis abonnement heeft 1 GB opslag: ~1,3 MB per foto, dus genoeg voor zo'n 700 foto's (25 deelnemers × 26 challenges = hooguit 650).
 - **Zonder internet** zie je de laatst geladen muur; uploaden kan alleen met verbinding.
 
 ### Live locatie op de pistekaart

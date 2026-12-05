@@ -202,7 +202,7 @@ function GroepsfotoBeheer({ heeftFoto }: { heeftFoto: boolean }) {
         </p>
       )}
       <p className="vk-beheer__uitleg">
-        Alleen beheerders zien dit. De foto staat in de app (niet op de openbare website) en wordt verkleind tot 1600 pixels,
+        Alleen beheerders zien dit. De foto staat in de app (niet op de openbare website) en wordt verkleind tot 2560 pixels,
         zonder locatiegegevens.
       </p>
       <BevestigDialoog

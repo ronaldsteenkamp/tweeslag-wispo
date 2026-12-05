@@ -99,6 +99,11 @@
   color: var(--inkt);
 }
 
+/* De scherpe versie van een geplaatste foto gaat nog op de achtergrond omhoog */
+.fotomuur__scherp {
+  margin-top: 10px;
+}
+
 /* ---------- Ter perse: wat nog op deze telefoon wacht ---------- */
 
 .fotomuur__pers {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { abonneerBackend, backendIngesteld, backendStand } from './backend'
-import { uploadFoto, type BewijsInfo, type Verkleind } from './fotos'
+import { uploadFoto, uploadGroot, zetGrootLater, type BewijsInfo, type Verkleind } from './fotos'
 
 /*
  * Foto's die zonder bereik als bewijs zijn gemaakt. Ze staan (verkleind) in IndexedDB op deze
@@ -11,6 +11,10 @@ import { uploadFoto, type BewijsInfo, type Verkleind } from './fotos'
  * (of sluit de app net na het versturen), dan zet een nieuwe poging hem er nooit twee keer op.
  * Een foto wordt nooit stilletjes weggegooid: na een paar mislukte pogingen blijft hij staan
  * ("Niet gelukt") tot je zelf op Opnieuw of Weggooien tikt.
+ *
+ * Daarnaast de grote versies (2560 px) van foto's die al op de muur staan: die gaan na midden en
+ * klein, op de achtergrond. Ze staan als eigen rij in dezelfde winkel (soort 'groot') en tellen
+ * niet mee in "Ter perse": de foto is al geplaatst.
  */
 
 interface Wachtend {
@@ -24,8 +28,24 @@ interface Wachtend {
   fout?: string
 }
 
+/** De grote versie van een foto die al op de muur staat */
+interface WachtendGroot {
+  id: string
+  soort: 'groot'
+  pad: string
+  groot: Blob
+  pogingen: number
+}
+type Rij = Wachtend | WachtendGroot
+const isGroot = (r: Rij): r is WachtendGroot => (r as WachtendGroot).soort === 'groot'
+
 /** Na zoveel mislukte pogingen (met verbinding) stoppen we met vanzelf proberen */
 const MAX_POGINGEN = 5
+/**
+ * Een grote versie die zo vaak mislukt (met verbinding), laten we gaan: de foto staat al op de
+ * muur in 1280 px. Ruim, zodat hij ook een tijdje zonder de bucket-migratie (0024) kan wachten.
+ */
+const MAX_POGINGEN_GROOT = 30
 
 const DB = 'tweeslag-wispo'
 const WINKEL = 'fotowachtrij'
@@ -52,7 +72,7 @@ async function metWinkel<T>(modus: IDBTransactionMode, f: (w: IDBObjectStore) =>
   }
 }
 
-const alle = () => metWinkel<Wachtend[]>('readonly', (w) => w.getAll() as IDBRequest<Wachtend[]>)
+const alleRijen = () => metWinkel<Rij[]>('readonly', (w) => w.getAll() as IDBRequest<Rij[]>)
 
 /** Wat de Fotomuur van een wachtende foto laat zien ("Ter perse") */
 export interface WachtendeFoto {
@@ -71,18 +91,22 @@ export interface WachtendeFoto {
 }
 
 let aantal = 0
+let aantalGroot = 0
 let lijst: Wachtend[] = []
 let bezigMet: string | null = null
 const voorbeelden = new Map<string, string>()
 const luisteraars = new Set<() => void>()
 const meld = () => luisteraars.forEach((f) => f())
 async function telOpnieuw() {
+  let rijen: Rij[] = []
   try {
-    lijst = await alle()
+    rijen = await alleRijen()
   } catch {
-    lijst = []
+    rijen = []
   }
+  lijst = rijen.filter((r): r is Wachtend => !isGroot(r))
   aantal = lijst.length
+  aantalGroot = rijen.length - lijst.length
   // Voorbeeldjes opruimen van foto's die er niet meer zijn
   for (const [id, url] of voorbeelden) {
     if (!lijst.some((r) => r.id === id)) {
@@ -129,6 +153,23 @@ export async function bewaarVoorLater(
 }
 
 let bezig = false
+/** Tijdens het versturen kwam er iets bij (bijv. een grote versie): daarna nog een ronde */
+let nogEens = false
+
+/** Bewaart de grote versie van een net geplaatste foto en verstuurt hem zodra het kan */
+async function grootLater(pad: string, groot: Blob) {
+  try {
+    const rij: WachtendGroot = { id: `groot:${pad}`, soort: 'groot', pad, groot, pogingen: 0 }
+    await metWinkel('readwrite', (w) => w.put(rij))
+  } catch {
+    // Opslag vol of privémodus: dan meteen één poging
+    void uploadGroot(pad, groot)
+    return
+  }
+  nogEens = true
+  void telOpnieuw()
+  void verstuurWachtrij()
+}
 
 /** Fout door wegvallend bereik (en dus niet door de foto zelf)? */
 export const lijktBereik = (fout: string) => /geen verbinding|failed to fetch|load failed|network|netwerk|timed? ?out|time-out|abort/i.test(fout)
@@ -138,8 +179,20 @@ export async function verstuurWachtrij() {
   const b = backendStand()
   if (bezig || b.status !== 'verbonden' || !b.gekoppeld) return
   bezig = true
+  nogEens = false
   try {
-    for (const rij of await alle()) {
+    // Eerst de foto's zelf, daarna de grote versies (die staan al op de muur)
+    const rijen = await alleRijen()
+    for (const rij of [...rijen.filter((r) => !isGroot(r)), ...rijen.filter(isGroot)]) {
+      if (backendStand().status !== 'verbonden') break
+      if (isGroot(rij)) {
+        const fout = await uploadGroot(rij.pad, rij.groot)
+        if (!fout) await metWinkel('readwrite', (w) => w.delete(rij.id))
+        else if (lijktBereik(fout)) break
+        else if (rij.pogingen + 1 >= MAX_POGINGEN_GROOT) await metWinkel('readwrite', (w) => w.delete(rij.id))
+        else await metWinkel('readwrite', (w) => w.put({ ...rij, pogingen: rij.pogingen + 1 }))
+        continue
+      }
       if (rij.vast) continue
       if (backendStand().status !== 'verbonden') break
       bezigMet = rij.id
@@ -158,6 +211,7 @@ export async function verstuurWachtrij() {
     bezig = false
     bezigMet = null
     void telOpnieuw()
+    if (nogEens) void verstuurWachtrij()
   }
 }
 
@@ -189,6 +243,19 @@ export function useFotoWachtrijLijst(): WachtendeFoto[] {
   return alsLijst()
 }
 
+/** Aantal grote versies dat nog van deze telefoon moet (de foto's staan al op de muur) */
+export function useGrootWachtrij() {
+  const [, ververs] = useState(0)
+  useEffect(() => {
+    const f = () => ververs((n) => n + 1)
+    luisteraars.add(f)
+    return () => {
+      luisteraars.delete(f)
+    }
+  }, [])
+  return aantalGroot
+}
+
 /** Aantal foto's dat nog op verbinding wacht */
 export function useFotoWachtrij() {
   const [, ververs] = useState(0)
@@ -208,6 +275,7 @@ let gestart = false
 export function startFotoWachtrij() {
   if (gestart || !backendIngesteld || !('indexedDB' in window)) return
   gestart = true
+  zetGrootLater(grootLater)
   void telOpnieuw()
   abonneerBackend(() => void verstuurWachtrij())
   window.addEventListener('online', () => window.setTimeout(() => void verstuurWachtrij(), 2000))

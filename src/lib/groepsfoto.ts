@@ -267,7 +267,7 @@ async function plaats(bestand: File | Blob, naamVoor: (v: { breedte: number; hoo
   const cb = supabase()
   if (!cb || backendStand().status !== 'verbonden') return { fout: geenVerbinding }
   try {
-    // Zelfde verkleining als in het clubblad: max. 1600 px, ~300 kB, zonder EXIF (dus zonder locatie)
+    // Zelfde verkleining als in het clubblad (de grote versie: 2560 px), zonder EXIF (dus zonder locatie)
     const v = bestand instanceof File ? await verklein(bestand) : { groot: bestand, breedte: 0, hoogte: 0 }
     const c = await cb
     const naam = naamVoor(v)

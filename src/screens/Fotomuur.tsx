@@ -6,10 +6,10 @@ import { useToonNaam } from '../lib/bijnamen'
 import { useDialoogFocus } from '../lib/dialoogFocus'
 import { useData, type Dag } from '../lib/data'
 import { useKamerNaam } from '../lib/kamernamen'
-import { alleFotos, downloadZip, grooteLink, momentVan, useFotos, zetJury, type Foto } from '../lib/fotos'
+import { alleFotos, downloadZip, linkVoor, momentVan, useFotos, zetJury, type Foto } from '../lib/fotos'
 import { veiligeNaam } from '../lib/zip'
 import { lokaalNaarDate } from '../lib/tijd'
-import { gooiWeg, probeerOpnieuw, useFotoWachtrijLijst, type WachtendeFoto } from '../lib/fotowachtrij'
+import { gooiWeg, probeerOpnieuw, useFotoWachtrijLijst, useGrootWachtrij, type WachtendeFoto } from '../lib/fotowachtrij'
 import { BevestigDialoog } from '../components/BevestigDialoog'
 import { nu, useNu } from '../lib/nu'
 import { testDataAan } from '../lib/testdata'
@@ -125,6 +125,7 @@ export default function Fotomuur({ terug, naarSpel, keuze }: { terug?: () => voi
   const kamerLabel = useKamerLabel()
   const echtWachtend = useFotoWachtrijLijst()
   const wachtend = DEMO ? DEMO.wachtrij : echtWachtend
+  const grootWachtend = useGrootWachtrij()
   const [open, setOpen] = useState<{ lijst: Foto[]; i: number } | null>(null)
   const echteStukjes = useGeplaatsteStukjes(backend.status !== 'uit' && !DEMO)
   const stukjes = DEMO ? DEMO.stukjes : echteStukjes
@@ -263,6 +264,13 @@ export default function Fotomuur({ terug, naarSpel, keuze }: { terug?: () => voi
           )}
 
           <TerPerse wachtend={wachtend} verbonden={verbonden} />
+          {grootWachtend > 0 && (
+            <p className="fotomuur__klein fotomuur__scherp" role="status">
+              {grootWachtend === 1
+                ? `Je foto staat in het blad. De scherpe versie ${verbonden ? 'gaat nog naar de drukker' : 'volgt zodra er bereik is'}.`
+                : `Je foto’s staan in het blad. De scherpe versies (${grootWachtend}) ${verbonden ? 'gaan nog naar de drukker' : 'volgen zodra er bereik is'}.`}
+            </p>
+          )}
 
           {mislukt && fotos && <p className="fotomuur__melding">Geen verbinding. Nieuwe foto’s verschijnen zodra er internet is.</p>}
 
@@ -584,14 +592,17 @@ function Brief({ stukje: s, kamerLabel }: { stukje: Stukje; kamerLabel: KamerLab
  */
 function Opening({ foto: f, kamerLabel, onOpen }: { foto: Foto; kamerLabel: KamerLabel; onOpen: () => void }) {
   const toon = useToonNaam()
-  const [groot, setGroot] = useState<string | null>(() => grootGeheugen.get(f.id) ?? null)
+  // De middenversie (1280 px): scherp tot aan de schermrand, zonder de grote op te halen
+  const sleutel = `${f.id}:midden`
+  const [groot, setGroot] = useState<string | null>(() => grootGeheugen.get(sleutel) || null)
   useEffect(() => {
     let actief = true
-    if (grootGeheugen.has(f.id)) setGroot(grootGeheugen.get(f.id)!)
+    // Een lege waarde betekent: wordt al opgehaald door de grote weergave
+    if (grootGeheugen.get(sleutel)) setGroot(grootGeheugen.get(sleutel)!)
     else
-      void grooteLink(f).then((u) => {
+      void linkVoor(f, 'midden').then((u) => {
         if (!u) return
-        grootGeheugen.set(f.id, u)
+        grootGeheugen.set(sleutel, u)
         // Pas wisselen als hij binnen is, zodat de kleine versie niet even verdwijnt
         const img = new Image()
         img.src = u
@@ -603,7 +614,7 @@ function Opening({ foto: f, kamerLabel, onOpen }: { foto: Foto; kamerLabel: Kame
     return () => {
       actief = false
     }
-  }, [f])
+  }, [f, sleutel])
   return (
     <section className="dagblad__opening" aria-label="Foto van de dag">
       <span className={`dagblad__rubriek${f.jury ? ' dagblad__rubriek--rood' : ''}`}>
@@ -815,7 +826,7 @@ function Jaarboek({ paginas, dagen, meer, onOpen }: { paginas: Pagina[]; dagen: 
       <p>
         {aantal}
         {meer ? '+' : ''} foto’s op {metFotos.size} pagina’s. Bewaar ze zelf: download alles in één keer of per
-        dag (gewone JPEG’s in een zip, ± 0,3 MB per foto). Op wifi gaat het het snelst.
+        dag (gewone JPEG’s in een zip, ± 1 MB per foto). Op wifi gaat het het snelst.
       </p>
       <div className="fotomuur__download">
         <button type="button" className="fotomuur__knop" onClick={() => void download()} disabled={!!bezig}>
@@ -898,8 +909,15 @@ const DUBBELTIK_ZOOM = 2.5
 /** Hoe lang het doorschuiven naar de volgende foto duurt (ms) */
 const BLADERTIJD = 200
 
-/** Grote versies (tijdelijke links) die al zijn opgehaald, zodat terugswipen meteen werkt */
+/**
+ * Midden- en grote versies (tijdelijke links) die al zijn opgehaald, zodat terugswipen meteen
+ * werkt. Sleutel: '<id>:midden' of '<id>:groot'.
+ */
 const grootGeheugen = new Map<string, string>()
+/** Beste versie die al binnen is: groot (na inzoomen), anders midden, anders klein */
+const besteVan = (f: Foto) => grootGeheugen.get(`${f.id}:groot`) || grootGeheugen.get(`${f.id}:midden`) || f.klein
+/** Vanaf deze zoom halen we de grote versie (2560 px) op */
+const GROOT_VANAF = 1.4
 
 /**
  * Foto's schermvullend bekijken. Swipe naar links of rechts (of gebruik de pijltjes) voor de
@@ -984,22 +1002,43 @@ export function FotoGroot({
     if (fotoId) markeerGezien([fotoId])
   }, [fotoId])
 
-  // Grote versie van deze foto en de buren alvast ophalen
+  /** Haalt een versie op en wisselt pas als hij binnen is (de vorige blijft zolang staan) */
+  const haal = useCallback((f: Foto, versie: 'midden' | 'groot', actief: () => boolean) => {
+    const sleutel = `${f.id}:${versie}`
+    if (grootGeheugen.has(sleutel)) return
+    grootGeheugen.set(sleutel, '') // bezig: niet dubbel vragen
+    void linkVoor(f, versie).then((u) => {
+      if (!u) return void grootGeheugen.delete(sleutel)
+      const img = new Image()
+      img.src = u
+      img.decode().then(
+        () => {
+          grootGeheugen.set(sleutel, u)
+          if (actief()) ververs((n) => n + 1)
+        },
+        () => grootGeheugen.delete(sleutel),
+      )
+    })
+  }, [])
+
+  // Middenversie van deze foto en de buren alvast ophalen
   useEffect(() => {
     let actief = true
-    for (const f of [fotos[i - 1], fotos[i], fotos[i + 1]]) {
-      if (!f || grootGeheugen.has(f.id)) continue
-      void grooteLink(f).then((u) => {
-        if (!u) return
-        grootGeheugen.set(f.id, u)
-        new Image().src = u
-        if (actief) ververs((n) => n + 1)
-      })
-    }
+    for (const f of [fotos[i - 1], fotos[i], fotos[i + 1]]) if (f) haal(f, 'midden', () => actief)
     return () => {
       actief = false
     }
-  }, [i, fotos])
+  }, [i, fotos, haal])
+
+  // Ingezoomd: de grote versie (2560 px), zodat het scherp blijft
+  const ingezoomd = zoom.s >= GROOT_VANAF
+  useEffect(() => {
+    let actief = true
+    if (ingezoomd && fotos[i]) haal(fotos[i], 'groot', () => actief)
+    return () => {
+      actief = false
+    }
+  }, [ingezoomd, i, fotos, haal])
 
   // Bijna bij de laatste foto: één keer meer laden (niet bij elke render opnieuw)
   const bijnaEind = useRef(onBijnaAanHetEind)
@@ -1239,7 +1278,7 @@ export function FotoGroot({
           // Een schermgroot vak, gecentreerd op de huidige foto, met de buur in het midden
           <div key={buur.id} className="foto-groot__rail" aria-hidden="true">
             <img
-              src={grootGeheugen.get(buur.id) ?? buur.klein}
+              src={besteVan(buur) || buur.klein}
               alt=""
               draggable={false}
               style={{
@@ -1255,7 +1294,7 @@ export function FotoGroot({
           begint (terwijl de vorige nog afrondt) zijn vinger */}
       <img
         ref={beeld}
-        src={grootGeheugen.get(foto.id) ?? foto.klein}
+        src={besteVan(foto) || foto.klein}
         alt={`${foto.challenge_titel} door ${toon(foto.naam)}`}
         draggable={false}
         className={zoom.s > 1 ? 'is-ingezoomd' : undefined}
