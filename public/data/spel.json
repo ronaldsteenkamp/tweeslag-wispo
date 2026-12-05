@@ -8,7 +8,6 @@
   "challenges": [
     {
       "datum": "2027-03-05",
-      "openOm": "00:00",
       "items": [
         { "id": "inpakdrama", "titel": "Inpakdrama", "omschrijving": "Maak de gekste foto van jezelf terwijl je je koffer inpakt. Zit erin, lig erop, of pak de kat bijna mee. Hoe absurder, hoe beter.", "punten": 10 },
         { "id": "bus-selfie", "titel": "Bonne nuit!", "omschrijving": "Maak een selfie in de bus, helemaal klaar voor de nacht: tandenborstel in de mond, oogmasker op, nekkussen om. Alles mag, als het maar op slapen gaan lijkt.", "punten": 10 },
