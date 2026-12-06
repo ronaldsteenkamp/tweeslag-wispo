@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useBackend } from '../lib/backend'
 import { useToonNaam } from '../lib/bijnamen'
 import { alleDeelnemers, useData, type Kamers } from '../lib/data'
+import { momentVan, useFotos, type Foto } from '../lib/fotos'
 import { useKamerNaam } from '../lib/kamernamen'
 import { useNu } from '../lib/nu'
 import { useOpgeslagen } from '../lib/opslag'
@@ -51,6 +52,81 @@ function statusVan(s: StemmingInfo, t: number, stand: StemStand | null, geteld: 
 /** Welke uitslagen je op deze telefoon al hebt laten tellen (heette eerder: opengekrast) */
 const useGeteld = () => useOpgeslagen<string[]>('spel.gekrast', [])
 
+/** Foto's uit het clubblad, alleen geladen als een fotostemming ze nodig heeft (gedeelde cache) */
+function useStemFotos(nodig: boolean): Map<string, Foto> {
+  const { fotos } = useFotos(200, nodig)
+  return useMemo(() => new Map((fotos ?? []).map((f) => [f.id, f])), [fotos])
+}
+
+/** Hoe een kandidaat heet, per soort stemming: naam, appartement, keuze of foto */
+function useLabel(s: StemmingInfo): { label: (k: string) => string; foto: (k: string) => Foto | undefined } {
+  const toon = useToonNaam()
+  const kamerNaam = useKamerNaam()
+  const { data: kamers } = useData('kamers')
+  const fotos = useStemFotos(s.soort === 'foto')
+  const label = useCallback(
+    (k: string) => {
+      switch (s.soort) {
+        case 'appartement': {
+          const kamer = kamers?.kamers.find((x) => x.nummer === k)
+          return (kamer && kamerNaam(kamer)) ?? `Appartement ${k}`
+        }
+        case 'keuze':
+          return k
+        case 'foto': {
+          const f = fotos.get(k)
+          return f ? `Foto van ${toon(f.naam)}` : 'Foto uit het clubblad'
+        }
+        default:
+          return toon(k)
+      }
+    },
+    [s.soort, kamers, kamerNaam, fotos, toon],
+  )
+  return { label, foto: (k) => fotos.get(k) }
+}
+
+/**
+ * Lintjes: dagwinsten op een persoon (niet het gala), per naam. Alleen uitslagen die al open zijn,
+ * en met `tot` alleen wat vóór dat moment openging (zo blijven nominaties vast tijdens het gala).
+ */
+export function lintjesVan(stemmingen: StemmingInfo[], stand: StemStand | null, tot = Infinity): Map<string, number> {
+  const uit = new Map<string, number>()
+  for (const s of stemmingen) {
+    if ((s.soort ?? 'persoon') !== 'persoon' || s.gala || s.sluit > tot || onthullingVan(s, stand) > tot) continue
+    for (const w of winnaars(stand?.uitslagen[s.id])) uit.set(w.kandidaat, (uit.get(w.kandidaat) ?? 0) + 1)
+  }
+  return uit
+}
+
+/** Alle stemmen die iemand in de dagstemmingen kreeg (om een gelijke stand in lintjes te beslissen) */
+function dagstemmenVan(stemmingen: StemmingInfo[], stand: StemStand | null, tot: number): Map<string, number> {
+  const uit = new Map<string, number>()
+  for (const s of stemmingen) {
+    if ((s.soort ?? 'persoon') !== 'persoon' || s.gala || s.sluit > tot || onthullingVan(s, stand) > tot) continue
+    for (const u of stand?.uitslagen[s.id] ?? []) uit.set(u.kandidaat, (uit.get(u.kandidaat) ?? 0) + u.stemmen)
+  }
+  return uit
+}
+
+/**
+ * Genomineerden van een galastemming: de zoveel met de meeste lintjes; bij gelijk aantal lintjes
+ * beslissen alle stemmen uit de dagstemmingen, en wie dan nog precies gelijk staat op de grens
+ * komt er ook bij. Plus de wildcard van De VakanCie.
+ */
+function genomineerden(s: StemmingInfo, stemmingen: StemmingInfo[], stand: StemStand | null): string[] | null {
+  if (!s.nominaties) return null
+  const stemmen = dagstemmenVan(stemmingen, stand, s.open)
+  const rij = [...lintjesVan(stemmingen, stand, s.open)]
+    .map(([naam, lintjes]) => ({ naam, lintjes, stemmen: stemmen.get(naam) ?? 0 }))
+    .sort((a, b) => b.lintjes - a.lintjes || b.stemmen - a.stemmen || a.naam.localeCompare(b.naam, 'nl'))
+  if (!rij.length) return null // nog geen lintjes uitgedeeld: iedereen staat op het biljet
+  const grens = rij[Math.min(s.nominaties, rij.length) - 1]
+  const namen = rij.filter((r, i) => i < s.nominaties! || (r.lintjes === grens.lintjes && r.stemmen === grens.stemmen)).map((r) => r.naam)
+  if (s.wildcard && !namen.some((n) => n.toLowerCase() === s.wildcard!.toLowerCase())) namen.push(s.wildcard)
+  return namen
+}
+
 // ---------- Kleine tekeningen (inline SVG, geen emoji) ----------
 
 /** Hokje met wit stipje; rood = jouw keuze */
@@ -73,7 +149,7 @@ function Turfje() {
 // ---------- Strookje: één stemming in het overzicht (ook op Home) ----------
 
 export function Strook({ s, status, nu, stand, aantal, wachtend, onKies }: { s: StemmingInfo; status: Status; nu: Date; stand: StemStand | null; aantal: number; wachtend?: boolean; onKies?: () => void }) {
-  const toon = useToonNaam()
+  const { label } = useLabel(s)
   const totaal = stand?.totalen[s.id] ?? 0
   const top = winnaars(stand?.uitslagen[s.id])
   const mijn = stand?.mijn[s.id]
@@ -118,7 +194,7 @@ export function Strook({ s, status, nu, stand, aantal, wachtend, onKies }: { s: 
     case 'gestemd':
       onder = (
         <>
-          {wachtend ? 'Klaar voor de bus: gaat mee zodra er bereik is' : <>Jij stemde op {mijn ? toon(mijn) : '…'}</>} · dicht om <span className="cijfer">{wanneer(s.sluit, nu)}</span>
+          {wachtend ? 'Klaar voor de bus: gaat mee zodra er bereik is' : <>Jij stemde op {mijn ? label(mijn) : '…'}</>} · dicht om <span className="cijfer">{wanneer(s.sluit, nu)}</span>
         </>
       )
       rechts = (
@@ -160,7 +236,7 @@ export function Strook({ s, status, nu, stand, aantal, wachtend, onKies }: { s: 
     case 'uitslag':
       onder = (
         <>
-          <b className="strook__winnaar naam">{top.map((w) => toon(w.kandidaat)).join(' & ')}</b> · <span className="cijfer">{top[0]?.stemmen}</span> van{' '}
+          <b className="strook__winnaar naam">{top.map((w) => label(w.kandidaat)).join(' & ')}</b> · <span className="cijfer">{top[0]?.stemmen}</span> van{' '}
           <span className="cijfer">{totaal}</span>
         </>
       )
@@ -203,6 +279,33 @@ export function Stemmen({ geluid }: { geluid: boolean }) {
 
   const alleNamen = useMemo(() => alleDeelnemers(kamers), [kamers])
   const gekozen = stemmingen.find((s) => s.id === openId)
+  const stemFotos = useStemFotos(gekozen?.soort === 'foto')
+  // Wie of wat er op het biljet staat, per soort (de server controleert hetzelfde)
+  const biljetKandidaten = useMemo(() => {
+    if (!gekozen) return { lijst: [] as string[], alle: 0 }
+    switch (gekozen.soort) {
+      case 'appartement': {
+        const nrs = (kamers?.kamers ?? []).filter((k) => k.bewoners.length).map((k) => k.nummer)
+        return { lijst: nrs, alle: nrs.length }
+      }
+      case 'keuze':
+        return { lijst: gekozen.opties ?? [], alle: gekozen.opties?.length ?? 0 }
+      case 'foto': {
+        const fotos = [...stemFotos.values()]
+          .filter((f) => (f.status ?? 'goed') === 'goed' && f.zichtbaar !== 'redactie')
+          .filter((f) => (gekozen.fotos === 'jury' ? !!f.jury : datumISO(momentVan(f)) === gekozen.datum))
+          .sort((a, b) => momentVan(a).getTime() - momentVan(b).getTime())
+          .map((f) => f.id)
+        return { lijst: fotos, alle: fotos.length }
+      }
+      default: {
+        const basis = gekozen.kandidaten.length ? gekozen.kandidaten : alleNamen
+        const genomineerd = genomineerden(gekozen, stemmingen, stand)
+        const lijst = genomineerd ? basis.filter((n) => genomineerd.some((g) => g.toLowerCase() === n.toLowerCase())) : basis
+        return { lijst, alle: basis.length }
+      }
+    }
+  }, [gekozen, kamers, stemFotos, alleNamen, stemmingen, stand])
 
   useEffect(() => {
     if (gekozen) boven.current?.scrollIntoView({ block: 'start', behavior: minderBeweging() ? 'auto' : 'smooth' })
@@ -230,7 +333,8 @@ export function Stemmen({ geluid }: { geluid: boolean }) {
             stand={stand}
             naam={naam}
             kamers={kamers ?? null}
-            kandidaten={gekozen.kandidaten.length ? gekozen.kandidaten : alleNamen}
+            kandidaten={biljetKandidaten.lijst}
+            alleKandidaten={biljetKandidaten.alle}
             kanStemmen={st === 'open' || (st === 'gestemd' && t < gekozen.sluit)}
             aantal={alleNamen.length}
             wachtend={wachtend.has(gekozen.id)}
@@ -298,6 +402,8 @@ export function Stemmen({ geluid }: { geluid: boolean }) {
         </section>
       )}
 
+      <GalaBlok stemmingen={stemmingen} stand={stand} nu={nu} naam={naam} />
+
       {[...perDag].map(([datum, lijst]) => (
         <section key={datum} className="stemmen__groep">
           <h2 className="stemmen__kop">
@@ -331,7 +437,7 @@ function VerbindingRegel({ stand, nu }: { stand: StemStand | null; nu: Date }) {
 interface Lijst {
   titel: string
   nummer?: string
-  namen: { naam: string; nr: number }[]
+  namen: { naam: string; nr: number; onder?: string }[]
 }
 
 /** Kandidaten per appartement, genummerd zoals op een echt stembiljet */
@@ -349,6 +455,24 @@ function maakLijsten(kandidaten: string[], kamers: Kamers | null, kamerNaam: (k:
   return lijsten
 }
 
+/** Lijsten op het biljet per soort: personen per appartement, of één lijst appartementen of keuzes */
+function lijstenVoor(s: StemmingInfo, kandidaten: string[], kamers: Kamers | null, kamerNaam: (k: { nummer: string; naam?: string }) => string | undefined, stand: StemStand | null): Lijst[] {
+  if (s.soort === 'appartement') {
+    const lijst = [...(kamers?.kamers ?? [])].filter((k) => k.bewoners.length).sort((a, b) => a.nummer.localeCompare(b.nummer, 'nl', { numeric: true }))
+    return [{ titel: 'Appartementen', namen: lijst.map((k, i) => ({ naam: k.nummer, nr: i + 1, onder: `app. ${k.nummer} · ${k.bewoners.length} bewoners` })) }]
+  }
+  if (s.soort === 'keuze') {
+    const tussen = new Map((s.tussenstand ? (stand?.uitslagen[s.id] ?? []) : []).map((u) => [u.kandidaat, u.stemmen]))
+    return [
+      {
+        titel: 'Keuzes',
+        namen: (s.opties ?? []).map((o, i) => ({ naam: o, nr: i + 1, onder: s.tussenstand ? `${tussen.get(o) ?? 0} ${(tussen.get(o) ?? 0) === 1 ? 'stem' : 'stemmen'} tot nu toe` : undefined })),
+      },
+    ]
+  }
+  return maakLijsten(kandidaten, kamers, kamerNaam)
+}
+
 function Biljet({
   s,
   nu,
@@ -356,6 +480,7 @@ function Biljet({
   naam,
   kamers,
   kandidaten,
+  alleKandidaten,
   kanStemmen,
   aantal,
   wachtend,
@@ -367,6 +492,8 @@ function Biljet({
   naam: string | null
   kamers: Kamers | null
   kandidaten: string[]
+  /** Zonder nominaties: zoveel kandidaten zouden er zijn */
+  alleKandidaten: number
   kanStemmen: boolean
   aantal: number
   wachtend: boolean
@@ -379,12 +506,16 @@ function Biljet({
   const [fout, setFout] = useState<string | null>(null)
   const [zoek, setZoek] = useState('')
   const [netGestemd, setNetGestemd] = useState(false)
-  const toon = useToonNaam()
+  const { label: toon, foto } = useLabel(s)
   const kamerNaam = useKamerNaam()
   const mijn = stand?.mijn[s.id]
   const totaal = stand?.totalen[s.id] ?? 0
   const eigen = naam?.toLowerCase()
-  const lijsten = useMemo(() => maakLijsten(kandidaten, kamers, kamerNaam), [kandidaten, kamers, kamerNaam])
+  const eigenKamer = kamers?.kamers.find((k) => k.bewoners.some((b) => b.toLowerCase() === eigen))?.nummer
+  const isZelf = (k: string) =>
+    s.soort === 'appartement' ? k === eigenKamer : s.soort === 'foto' ? foto(k)?.naam.toLowerCase() === eigen : s.soort === 'keuze' ? false : !s.opJezelf && k.toLowerCase() === eigen
+  const zelfTekst = s.soort === 'appartement' ? 'jullie eigen appartement' : 'dat ben jij'
+  const lijsten = useMemo(() => lijstenVoor(s, kandidaten, kamers, kamerNaam, stand), [s, kandidaten, kamers, kamerNaam, stand])
   const q = normaal(zoek)
   const zichtbaar = q
     ? lijsten
@@ -479,10 +610,10 @@ function Biljet({
   }
 
   const kies = (k: string) => {
-    if (k.toLowerCase() === eigen) {
+    if (isZelf(k)) {
       klank('fout', geluid)
       trilSpel('fout', geluid)
-      setFout('Op jezelf? Mooi geprobeerd.')
+      setFout(s.soort === 'appartement' ? 'Op je eigen appartement? Mooi geprobeerd.' : s.soort === 'foto' ? 'Je eigen foto? Mooi geprobeerd.' : 'Op jezelf? Mooi geprobeerd.')
       return
     }
     if (!kanStemmen || bezig) {
@@ -522,16 +653,54 @@ function Biljet({
       {voortgang}
       <p className="biljet2__instructie">
         <Hokje />
-        {wijzigen ? 'Nieuw biljet: maak één hokje rood. Je vorige gaat uit de bus.' : 'Maak één hokje rood. Op jezelf stemmen telt niet.'}
+        {wijzigen
+          ? 'Nieuw biljet: maak één hokje rood. Je vorige gaat uit de bus.'
+          : s.soort === 'appartement'
+            ? 'Maak één hokje rood. Op je eigen appartement stemmen telt niet.'
+            : s.soort === 'foto'
+              ? 'Maak één hokje rood. Op je eigen foto stemmen telt niet.'
+              : s.soort === 'keuze' || s.opJezelf
+                ? 'Maak één hokje rood.' + (s.opJezelf ? ' Op jezelf stemmen mag deze keer.' : '')
+                : 'Maak één hokje rood. Op jezelf stemmen telt niet.'}
       </p>
-      {kandidaten.length > 8 && (
+      {s.nominaties && kandidaten.length < alleKandidaten && <p className="biljet2__nominaties">Genomineerd door de lintjes van deze week{s.wildcard ? ', plus de wildcard van De VakanCie' : ''}.</p>}
+      {s.soort === 'foto' && (
+        <div className="fotokeuze">
+          {kandidaten.map((k, i) => {
+            const f = foto(k)
+            const zelf = isZelf(k)
+            return (
+              <button
+                key={k}
+                type="button"
+                className={`fotokeuze__foto${zelf ? ' is-zelf' : ''}`}
+                aria-pressed={keuze === k}
+                aria-disabled={zelf || !kanStemmen || bezig}
+                aria-label={`${i + 1}: ${toon(k)}${f?.challenge_titel ? `, ${f.challenge_titel}` : ''}${zelf ? ', je eigen foto' : ''}`}
+                onClick={() => kies(k)}
+              >
+                {f?.klein ? <img src={f.klein} alt="" loading="lazy" /> : <span className="fotokeuze__leeg" />}
+                <span className="fotokeuze__nr cijfer">{i + 1}</span>
+                <span className="kandidaat__vak" aria-hidden="true">
+                  <svg viewBox="0 0 40 40">
+                    <path d="M14 17l11-3-12 7 13-5-13 8 12-4-9 5" />
+                  </svg>
+                </span>
+                <span className="fotokeuze__onder naam">{zelf ? 'Je eigen foto' : toon(k).replace(/^Foto van /, '')}</span>
+              </button>
+            )
+          })}
+          {kandidaten.length === 0 && <p className="spel__voetnoot">Er staan nog geen foto's in het clubblad voor deze stemming.</p>}
+        </div>
+      )}
+      {s.soort !== 'foto' && kandidaten.length > 8 && (
         <label className="biljet__zoek">
           <Icoon naam="zoek" grootte={22} />
           <span className="verborgen">Zoek een naam</span>
           <input type="search" placeholder="Zoek een naam" value={zoek} onChange={(e) => setZoek(e.target.value)} autoComplete="off" enterKeyHint="search" />
         </label>
       )}
-      {zichtbaar.map((l, i) => (
+      {s.soort !== 'foto' && zichtbaar.map((l, i) => (
         <div key={l.titel} className="kieslijst" role="group" aria-label={`Lijst ${i + 1}: ${l.titel}`}>
           <h3>
             <span>
@@ -539,8 +708,8 @@ function Biljet({
             </span>
             {l.nummer && <span>app. {l.nummer}</span>}
           </h3>
-          {l.namen.map(({ naam: k, nr }) => {
-            const zelf = k.toLowerCase() === eigen
+          {l.namen.map(({ naam: k, nr, onder }) => {
+            const zelf = isZelf(k)
             return (
               <button
                 key={k}
@@ -553,7 +722,7 @@ function Biljet({
                 <span className="kandidaat__nr cijfer">{nr}</span>
                 <span className="kandidaat__naam naam">
                   {toon(k)}
-                  {zelf && <small>dat ben jij</small>}
+                  {zelf ? <small>{zelfTekst}</small> : onder && <small>{onder}</small>}
                 </span>
                 <span className="kandidaat__vak" aria-hidden="true">
                   <svg viewBox="0 0 40 40">
@@ -565,7 +734,7 @@ function Biljet({
           })}
         </div>
       ))}
-      {zichtbaar.length === 0 && <p className="laadtekst">Geen naam gevonden met ‘{zoek}’.</p>}
+      {s.soort !== 'foto' && zichtbaar.length === 0 && <p className="laadtekst">Geen naam gevonden met ‘{zoek}’.</p>}
       {fout && (
         <p className="spel__fout" role="alert">
           {fout}
@@ -771,7 +940,7 @@ function Turven({ n, gezet }: { n: number; gezet: number }) {
 }
 
 function Telavond({ s, stand, naam, geluid, nu, vakancie }: { s: StemmingInfo; stand: StemStand | null; naam: string | null; geluid: boolean; nu: Date; vakancie: boolean }) {
-  const toon = useToonNaam()
+  const { label: toon, foto } = useLabel(s)
   const [geteld, setGeteld] = useGeteld()
   const uitslag = stand?.uitslagen[s.id] ?? []
   const totaal = stand?.totalen[s.id] ?? 0
@@ -889,6 +1058,7 @@ function Telavond({ s, stand, naam, geluid, nu, vakancie }: { s: StemmingInfo; s
             <li key={u.kandidaat} className={`telrij${winnaar ? ' is-winnaar' : ''}${u.kandidaat === mijn ? ' is-mijn' : ''}${u.kandidaat === naam ? ' is-eigen' : ''}`}>
               <span className="telrij__plek cijfer">{af ? `${plaats(uitslag, i)}${uitslag.filter((x) => x.stemmen === u.stemmen).length > 1 ? '=' : ''}` : ''}</span>
               <span className="telrij__naam naam">
+                {s.soort === 'foto' && foto(u.kandidaat)?.klein && <img className="telrij__foto" src={foto(u.kandidaat)!.klein!} alt="" loading="lazy" />}
                 {toon(u.kandidaat)}
                 {u.kandidaat === mijn && <small>jouw stem</small>}
               </span>
@@ -903,7 +1073,8 @@ function Telavond({ s, stand, naam, geluid, nu, vakancie }: { s: StemmingInfo; s
           )
         })}
       </ol>
-      {af && <Podium uitslag={uitslag} nieuw={klaar} />}
+      {af && <Podium s={s} uitslag={uitslag} nieuw={klaar} />}
+      {af && s.badge === 'gouden-gondel' && <Wisselbeker s={s} winnaars={top.map((w) => toon(w.kandidaat))} nieuw={klaar} />}
       {af && (
         <p className="telblad__pv">
           Proces-verbaal: <span className="cijfer">{totaal}</span> {totaal === 1 ? 'biljet' : 'biljetten'}, vastgesteld op {datumLabel(datumISO(new Date(s.sluit)), 'kort')} om{' '}
@@ -959,8 +1130,8 @@ function BusOpenen({ s }: { s: StemmingInfo }) {
 }
 
 /** Podium (uit richting C): 2, 1, 3, met gedeelde plekken samen op één trede */
-function Podium({ uitslag, nieuw }: { uitslag: Uitslag[]; nieuw: boolean }) {
-  const toon = useToonNaam()
+function Podium({ s, uitslag, nieuw }: { s: StemmingInfo; uitslag: Uitslag[]; nieuw: boolean }) {
+  const { label: toon } = useLabel(s)
   if (uitslag.length < 2) return null
   const opPlek = (p: number) => uitslag.filter((_, i) => plaats(uitslag, i) === p)
   const treden = [2, 1, 3].map((p) => ({ p, wie: opPlek(p) })).filter((t) => t.wie.length)
@@ -977,6 +1148,87 @@ function Podium({ uitslag, nieuw }: { uitslag: Uitslag[]; nieuw: boolean }) {
         </div>
       ))}
     </div>
+  )
+}
+
+/** De Gouden Gondel als wisselbeker (uit richting C): de naam van de winnaar gegraveerd, volgend jaar de volgende */
+function Wisselbeker({ s, winnaars: namen, nieuw }: { s: StemmingInfo; winnaars: string[]; nieuw: boolean }) {
+  const jaar = s.datum.slice(0, 4)
+  return (
+    <div className={`wisselbeker${nieuw ? ' is-nieuw' : ''}`}>
+      <svg className="wisselbeker__beker" viewBox="0 0 150 170" aria-hidden="true">
+        <path className="wisselbeker__metaal" d="M35 10h80v34c0 30-18 50-40 50S35 74 35 44z" />
+        <path className="wisselbeker__schaduw" d="M95 10h20v34c0 24-12 42-28 48 10-10 8-40 8-82z" />
+        <path className="wisselbeker__oor" d="M35 22H18c0 22 8 34 22 36M115 22h17c0 22-8 34-22 36" />
+        <rect className="wisselbeker__metaal" x="66" y="92" width="18" height="24" />
+        <rect className="wisselbeker__voet" x="44" y="116" width="62" height="16" />
+        <rect className="wisselbeker__voet" x="36" y="132" width="78" height="30" />
+        <text x="75" y="151" textAnchor="middle">
+          WISSELBEKER
+        </text>
+        <path className="wisselbeker__gondel" d="M55 36h40l-6 8H61zM75 26v10" />
+      </svg>
+      <div className="wisselbeker__gravure">
+        <div className="wisselbeker__nieuw">
+          <span className="cijfer">{jaar} · Les Deux Alpes</span>
+          <span className="naam">{namen.join(' & ')}</span>
+        </div>
+        <div>
+          <span className="cijfer">{Number(jaar) + 1}</span>
+          <span>…</span>
+        </div>
+      </div>
+      <p>De naam blijft op de beker staan voor de volgende wispo.</p>
+    </div>
+  )
+}
+
+/** Het eindgala in het overzicht: lintjes (dagwinsten) en wie er genomineerd is */
+function GalaBlok({ stemmingen, stand, nu, naam }: { stemmingen: StemmingInfo[]; stand: StemStand | null; nu: Date; naam: string | null }) {
+  const toon = useToonNaam()
+  const gala = stemmingen.filter((s) => s.gala)
+  if (!gala.length) return null
+  const hoofd = gala.find((s) => s.nominaties) ?? gala.find((s) => s.badge === 'gouden-gondel') ?? gala[0]
+  const tot = nu.getTime() < hoofd.open ? Infinity : hoofd.open
+  const dagstemmen = dagstemmenVan(stemmingen, stand, tot)
+  const rij = [...lintjesVan(stemmingen, stand, tot)].sort(
+    (a, b) => b[1] - a[1] || (dagstemmen.get(b[0]) ?? 0) - (dagstemmen.get(a[0]) ?? 0) || a[0].localeCompare(b[0], 'nl'),
+  )
+  const genomineerd = genomineerden(hoofd, stemmingen, stand)
+  const top = rij.slice(0, Math.max(5, genomineerd?.length ?? 0))
+  const mijn = naam ? (rij.find(([n]) => n.toLowerCase() === naam.toLowerCase())?.[1] ?? 0) : null
+  return (
+    <section className="galablok" aria-label="Eindgala">
+      <span className="spel__caps">
+        Eindgala · {datumLabel(hoofd.datum, 'kort')} · afscheidsdiner
+      </span>
+      <h2>{hoofd.vraag}</h2>
+      <p>
+        Elke dagwinst is een lintje.{' '}
+        {hoofd.nominaties ? `De ${hoofd.nominaties} met de meeste lintjes staan op het biljet${hoofd.wildcard ? ', plus een wildcard van De VakanCie' : ''}.` : ''}
+      </p>
+      {top.length > 0 ? (
+        <ol className="galablok__lintjes">
+          {top.map(([n, aantal]) => (
+            <li key={n} className={genomineerd?.includes(n) && nu.getTime() >= hoofd.open ? 'is-genomineerd' : ''}>
+              <span className="naam">{toon(n)}</span>
+              <span className="lintjes" aria-label={`${aantal} ${aantal === 1 ? 'lintje' : 'lintjes'}`}>
+                {Array.from({ length: Math.min(aantal, 8) }, (_, i) => (
+                  <i key={i} />
+                ))}
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="galablok__leeg">Nog geen lintjes: de eerste uitslag moet nog geteld worden.</p>
+      )}
+      {mijn !== null && (
+        <p className="galablok__mijn">
+          Jij: <b className="cijfer">{mijn}</b> {mijn === 1 ? 'lintje' : 'lintjes'}
+        </p>
+      )}
+    </section>
   )
 }
 
