@@ -255,8 +255,11 @@ Migratie: `supabase/migrations/0003_stemming.sql` (uitvoeren na 0002).
 - **Regels (afgedwongen door de database):** stemmen kan alleen terwijl de stemming open is, niet op jezelf, en maar één keer per vraag. Dat geldt per naam, dus ook niet nogmaals vanaf een tweede telefoon. Stemmen gaat alleen via de functie `stem()`, niet rechtstreeks in de tabel.
 - **Geheim tot de sluitingstijd:** tijdens de stemming ziet iedereen alleen hoeveel stemmen er zijn. Wie op wie stemde ziet niemand in de app, ook de beheerders niet. Na de sluitingstijd gaat de bus open: op de *telavond* tel je in *Spel → Stemmen* zelf mee (de biljetten worden één voor één geturfd), daarna het stempel *Gekozen*, het podium en het proces-verbaal. Eén keer per telefoon; daarna staat de uitslag er meteen. De volgorde van het voorlezen is vast per stemming maar verzonnen: de server kent alleen de tellingen. De pushmelding noemt de winnaar bewust niet.
 - **Op Home:** de strookjes van open stemmingen waarop je nog niet stemde, en die van de laatst gesloten dag (de winnaar pas als je zelf hebt meegeteld).
-- **Per ongeluk verkeerd gestemd?** Een beheerder kan in *Beheer → Stemmingen* de stem van iemand intrekken (zonder te zien wat het was); diegene kan dan opnieuw stemmen.
-- **Zonder internet** zie je de laatst bekende stand en uitslagen; stemmen zelf kan alleen met verbinding.
+- **Per ongeluk verkeerd gestemd?** Met migratie `0025_stemming_fase2.sql` haal je zelf je biljet terug en kies je een ander hokje, tot de sluitingstijd. Een beheerder kan in *Beheer → Stemmingen* ook nog de stem van iemand intrekken (zonder te zien wat het was).
+- **Samen onthullen (0025):** na de sluitingstijd is de bus dicht; de uitslag komt pas als De VakanCie (beheerder of redactie) in de stemming op *Bus openen voor iedereen* drukt (twee tikken). Vangnet: 12 uur na sluiten gaat hij vanzelf open. De pushmelding *Telavond* gaat op dat moment uit.
+- **Zonder internet:** je kunt gewoon stemmen; het biljet blijft op de telefoon (*Klaar voor de bus*) en gaat vanzelf weg zodra er bereik is, met het moment van je tik. Met 0025 telt het als je vóór sluiten tikte en het binnen een half uur na sluiten binnenkomt; anders zie je een melding dat het te laat was.
+- **In de bus per appartement (0025):** op het biljet staat per appartement hoeveel bewoners al stemden. Alleen aantallen, nooit wie of op wie.
+- **Zonder 0025** werkt alles zoals daarvoor: uitslag bij sluiten, niet wijzigen.
 
 ### Pushmeldingen (fase 4)
 Migratie: `supabase/migrations/0004_meldingen.sql`. Edge Function: `supabase/functions/meldingen/` (`index.ts` en `planner.ts`). Planning: `supabase/cron_meldingen.sql`.
