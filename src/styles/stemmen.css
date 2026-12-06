@@ -1057,13 +1057,255 @@ button.strook:active {
   justify-self: start;
 }
 
+/* ---------- Fase 3: foto's, eindgala, lintjes en de wisselbeker ---------- */
+
+.biljet2__nominaties {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--inkt-zacht);
+}
+
+/* Stemmen op een foto: kiekjes in twee kolommen, het hokje in de hoek */
+.fotokeuze {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fotokeuze__foto {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 6px 6px 8px;
+  border: 1.5px solid var(--lijn);
+  background: var(--foto-rand);
+  color: var(--inkt);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.fotokeuze__foto img,
+.fotokeuze__leeg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--papier-diep);
+}
+
+.fotokeuze__nr {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  min-width: 26px;
+  padding: 3px 6px;
+  background: var(--sm-biljet);
+  font: 700 15px/1 var(--font-smal);
+  text-align: center;
+}
+
+.fotokeuze__foto .kandidaat__vak {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+}
+
+.fotokeuze__onder {
+  font: 600 15px/1.2 var(--font);
+}
+
+.fotokeuze__foto[aria-pressed='true'] {
+  border: 3px solid var(--sm-potlood);
+  padding: 4.5px 4.5px 6.5px;
+}
+
+.fotokeuze__foto[aria-pressed='true'] .kandidaat__vak path {
+  stroke-dashoffset: 0;
+}
+
+.fotokeuze__foto.is-zelf {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.telrij__foto {
+  float: left;
+  width: 44px;
+  height: 33px;
+  margin-right: 8px;
+  object-fit: cover;
+  border: 2px solid var(--foto-rand);
+}
+
+/* Het eindgala: navy, met lintjes in de clubkleuren */
+.galablok {
+  display: grid;
+  gap: 8px;
+  padding: 16px 16px 14px;
+  border-bottom: 6px double var(--ijsblauw);
+  background: var(--tweeslag-donkerblauw);
+  color: #fff;
+}
+
+.galablok .spel__caps {
+  color: var(--op-lucht-zacht);
+}
+
+.galablok h2 {
+  margin: 0;
+  font: 700 32px/0.95 var(--font-smal);
+  text-transform: uppercase;
+}
+
+.galablok p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #c9cdf0;
+}
+
+.galablok__lintjes {
+  display: grid;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.galablok__lintjes li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  font: 600 17px/1.1 var(--font);
+}
+
+.galablok__lintjes li.is-genomineerd .naam::after {
+  content: ' · genomineerd';
+  font: 400 13px var(--font);
+  color: var(--op-lucht-zacht);
+}
+
+.lintjes {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.lintjes i {
+  width: 12px;
+  height: 24px;
+  background: linear-gradient(90deg, var(--ijsblauw) 0 33%, #fff 33% 66%, var(--ijsblauw) 66%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+
+.galablok .galablok__mijn {
+  color: #fff;
+}
+
+/* De wisselbeker (uit richting C) */
+.wisselbeker {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  text-align: center;
+}
+
+.wisselbeker__beker {
+  width: 130px;
+  height: 147px;
+}
+
+.wisselbeker__metaal {
+  fill: var(--sm-goud);
+}
+
+.wisselbeker__schaduw {
+  fill: #9c7c1c;
+}
+
+.wisselbeker__oor {
+  fill: none;
+  stroke: var(--sm-goud);
+  stroke-width: 6;
+}
+
+.wisselbeker__voet {
+  fill: var(--inkt);
+}
+
+.wisselbeker text {
+  fill: var(--sm-goud);
+  font: 700 9px var(--font-smal);
+  letter-spacing: 0.08em;
+}
+
+.wisselbeker__gondel {
+  fill: none;
+  stroke: var(--tweeslag-donkerblauw);
+  stroke-width: 2.5;
+  opacity: 0.6;
+}
+
+.wisselbeker__gravure {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  max-width: 300px;
+  padding: 10px;
+  border: 2px solid var(--inkt);
+  background: var(--papier);
+}
+
+.wisselbeker__gravure div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px dotted var(--lijn);
+  font: 700 16px/1.1 var(--font-smal);
+  text-transform: uppercase;
+}
+
+.wisselbeker__gravure div:last-child {
+  border: 0;
+  color: var(--inkt-zacht);
+}
+
+.wisselbeker p {
+  max-width: 30ch;
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--inkt-zacht);
+}
+
+.wisselbeker.is-nieuw .wisselbeker__beker {
+  animation: sm-opstap 0.7s 1.4s var(--veer) both;
+}
+
+.wisselbeker.is-nieuw .wisselbeker__nieuw {
+  animation: sm-graveer 1.2s 2s steps(14) both;
+}
+
+@keyframes sm-graveer {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
 /* ---------- Minder beweging en Zuinig: meteen de eindstand ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   .stembus.is-vallend .stembus__briefje,
   .stembus.is-vallend .stembus__romp,
   .podium.is-nieuw .podium__trede,
-  .gekozen.is-nieuw {
+  .gekozen.is-nieuw,
+  .wisselbeker.is-nieuw .wisselbeker__beker,
+  .wisselbeker.is-nieuw .wisselbeker__nieuw {
     animation: none;
   }
 
@@ -1076,7 +1318,9 @@ button.strook:active {
 :root[data-zuinig] .stembus.is-vallend .stembus__briefje,
 :root[data-zuinig] .stembus.is-vallend .stembus__romp,
 :root[data-zuinig] .podium.is-nieuw .podium__trede,
-:root[data-zuinig] .gekozen.is-nieuw {
+:root[data-zuinig] .gekozen.is-nieuw,
+:root[data-zuinig] .wisselbeker.is-nieuw .wisselbeker__beker,
+:root[data-zuinig] .wisselbeker.is-nieuw .wisselbeker__nieuw {
   animation: none;
 }
 
@@ -1096,4 +1340,9 @@ button.strook:active {
     border-color: #a8141f;
     color: #a8141f;
   }
+}
+
+/* Een gala-stemming die nog dicht is: lichte tekst op navy (niet het grijs van een gewone strook) */
+.strook--gala.strook--komend .strook__vraag {
+  color: #c9cdf0;
 }

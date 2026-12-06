@@ -212,12 +212,25 @@ export function useBadges(actief = false) {
 
   return useMemo(() => {
     // Stemmingen gewonnen, per naam (alleen stemmingen die nu meetellen: geen oude teststemmingen)
-    const telt = new Set(stemmingen.map((s) => s.id))
+    // Alleen dagstemmingen op een persoon tellen als lintje (Stem van de dag, Lintjesregen); stemmingen
+    // met een eigen badge (Gouden Gondel, Rode Lantaarn, Smaakmaker) geven die badge aan de winnaar(s)
+    const perId = new Map(stemmingen.map((s) => [s.id, s]))
     const gewonnen = new Map<string, number>()
+    const prijzen = new Map<string, string[]>()
+    const geefPrijs = (n: string, id: string) => prijzen.set(sleutel(n), [...(prijzen.get(sleutel(n)) ?? []), id])
     if (backendIngesteld) {
       for (const [id, uitslag] of Object.entries(stemstand?.uitslagen ?? {})) {
-        if (!telt.has(id)) continue
-        for (const w of winnaars(uitslag)) gewonnen.set(sleutel(w.kandidaat), (gewonnen.get(sleutel(w.kandidaat)) ?? 0) + 1)
+        const st = perId.get(id)
+        if (!st || Date.now() < st.sluit) continue // een tussenstand is nog geen winst
+        const top = winnaars(uitslag)
+        if (st.badge) {
+          for (const w of top) {
+            if (st.soort === 'appartement') for (const b of kamers?.kamers.find((k) => k.nummer === w.kandidaat)?.bewoners ?? []) geefPrijs(b, st.badge)
+            else if (st.soort === 'persoon') geefPrijs(w.kandidaat, st.badge)
+          }
+        }
+        if (st.soort !== 'persoon' || st.gala) continue
+        for (const w of top) gewonnen.set(sleutel(w.kandidaat), (gewonnen.get(sleutel(w.kandidaat)) ?? 0) + 1)
       }
     }
     // Je eigen stemmen (die van anderen zijn geheim; die sturen ze zelf mee)
@@ -290,6 +303,7 @@ export function useBadges(actief = false) {
         radGekozen: server?.rad?.[s] ?? 0,
         totaal: sp?.totaal ?? 0,
         kamerkampioen: kampioenNamen.has(s),
+        prijzen: prijzen.get(s) ?? [],
       }
     }
 

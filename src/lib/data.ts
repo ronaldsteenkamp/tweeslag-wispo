@@ -88,7 +88,25 @@ export interface Stemming {
   uitleg?: string
   /** Hoort bij het eindgala: zwaarder vormgegeven dan een dagstemming */
   gala?: boolean
+  /** Waarop je stemt (migratie 0026): een persoon (standaard), een appartement, een keuze of een foto */
+  soort?: StemSoort
+  /** Op jezelf stemmen mag (bijv. Valpartij, Rode Lantaarn) */
+  opJezelf?: boolean
+  /** Bij een keuze: de stand is al zichtbaar terwijl hij open is */
+  tussenstand?: boolean
+  /** Bij een keuze: de opties (elk hooguit 40 tekens) */
+  opties?: string[]
+  /** Bij een foto: de foto's van die dag uit het clubblad, of alle foto's met een jurystempel */
+  fotos?: 'dag' | 'jury'
+  /** Badge voor de winnaar(s); bij een appartement voor alle bewoners */
+  badge?: string
+  /** Eindgala: alleen de zoveel personen met de meeste lintjes (dagwinsten) staan op het biljet */
+  nominaties?: number
+  /** Eindgala: één extra genomineerde, gekozen door De VakanCie */
+  wildcard?: string
 }
+export type StemSoort = 'persoon' | 'appartement' | 'keuze' | 'foto'
+export const STEM_SOORTEN: StemSoort[] = ['persoon', 'appartement', 'keuze', 'foto']
 export interface Stemmingen {
   stemmingen: Stemming[]
 }
@@ -211,6 +229,18 @@ const normaliseer: { [K in DataNaam]: (ruw: Ruw) => DataTypes[K] } = {
           sluit: tijd(s?.sluit, '23:59'),
           uitleg: typeof s?.uitleg === 'string' && s.uitleg.trim() ? s.uitleg.trim() : undefined,
           gala: s?.gala === true || undefined,
+          soort: STEM_SOORTEN.includes(s?.soort as StemSoort) ? (s.soort as StemSoort) : undefined,
+          opJezelf: s?.opJezelf === true || undefined,
+          tussenstand: s?.tussenstand === true || undefined,
+          opties: Array.isArray(s?.opties)
+            ? lijst<unknown>(s.opties)
+                .map((o) => String(o).trim().slice(0, 40))
+                .filter(Boolean)
+            : undefined,
+          fotos: s?.fotos === 'dag' || s?.fotos === 'jury' ? (s.fotos as 'dag' | 'jury') : undefined,
+          badge: typeof s?.badge === 'string' && s.badge.trim() ? s.badge.trim() : undefined,
+          nominaties: typeof s?.nominaties === 'number' && s.nominaties > 0 ? Math.floor(s.nominaties) : undefined,
+          wildcard: typeof s?.wildcard === 'string' && s.wildcard.trim() ? s.wildcard.trim() : undefined,
         }
       })
       .filter((s) => s.id && s.vraag && /^\d{4}-\d\d-\d\d$/.test(s.datum)),

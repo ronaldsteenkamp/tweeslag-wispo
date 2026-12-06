@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { abonneerBackend, backendIngesteld, backendStand, supabase } from './backend'
-import { alleDeelnemers, laad, useData } from './data'
+import { alleDeelnemers, laad, useData, type Kamers, type StemSoort, type Stemming } from './data'
 import { lees, schrijf, schrijfEnMeld } from './opslag'
 import { isTestStemming, isTestperiode, testStemmingen } from './testperiode'
 import { echteNu } from './nu'
@@ -26,7 +26,29 @@ export interface StemmingInfo {
   /** Uit stemmingen.json (niet op de server) */
   uitleg?: string
   gala?: boolean
+  soort: StemSoort
+  opJezelf?: boolean
+  tussenstand?: boolean
+  opties?: string[]
+  fotos?: 'dag' | 'jury'
+  badge?: string
+  nominaties?: number
+  wildcard?: string
 }
+
+/** De velden die alleen in stemmingen.json staan (de server kent alleen wat hij moet bewaken) */
+const extraVelden = (s: Stemming | StemmingInfo | undefined) => ({
+  uitleg: s?.uitleg,
+  gala: s?.gala,
+  soort: s?.soort ?? ('persoon' as StemSoort),
+  opJezelf: s?.opJezelf,
+  tussenstand: s?.tussenstand,
+  opties: s?.opties,
+  fotos: s?.fotos,
+  badge: s?.badge,
+  nominaties: s?.nominaties,
+  wildcard: s?.wildcard,
+})
 
 export interface Uitslag {
   kandidaat: string
@@ -177,16 +199,14 @@ export function useStemmingen(actief = true) {
         sluit: lokaalNaarDate(s.sluit).getTime(),
         kandidaten: [],
         alleenLokaal: true,
-        uitleg: s.uitleg,
-        gala: s.gala,
+        ...extraVelden(s),
       })
     }
     // De server is leidend voor de tijden: daar wordt het gecontroleerd
     for (const s of stand?.server ?? []) {
       const lokaal = map.get(s.id)
       map.set(s.id, {
-        uitleg: lokaal?.uitleg,
-        gala: lokaal?.gala,
+        ...extraVelden(lokaal),
         id: s.id,
         datum: s.datum,
         vraag: s.vraag,
@@ -226,6 +246,8 @@ const FOUTEN: Record<string, string> = {
   gesloten: 'Deze stemming is al gesloten.',
   geen_kandidaat: 'Deze naam staat niet in de kandidatenlijst op de server. Vraag de reisleiding de app even te openen.',
   niet_op_jezelf: 'Op jezelf stemmen telt niet.',
+  eigen_appartement: 'Op je eigen appartement stemmen telt niet.',
+  eigen_foto: 'Op je eigen foto stemmen telt niet.',
   al_gestemd: 'Je hebt al gestemd op deze vraag. Wijzigen kan nog niet.',
 }
 
@@ -358,6 +380,23 @@ let syncBezig = false
 const syncLuisteraars = new Set<() => void>()
 const meldSync = () => syncLuisteraars.forEach((f) => f())
 
+/**
+ * Kandidaten op de server, per soort: personen (alle namen), appartementen (kamernummers met
+ * bewoners), keuzes (de opties). Foto's controleert de server zelf in het clubblad.
+ */
+function kandidatenVoor(s: Stemming, namen: string[], kamers: Kamers): string[] {
+  switch (s.soort ?? 'persoon') {
+    case 'appartement':
+      return kamers.kamers.filter((k) => k.bewoners.length).map((k) => k.nummer)
+    case 'keuze':
+      return s.opties ?? []
+    case 'foto':
+      return []
+    default:
+      return namen
+  }
+}
+
 /** Zet stemmingen.json (met de namen uit kamers.json) in de database. Alleen voor beheerders. */
 export async function synchroniseerStemmingen(): Promise<SyncResultaat | null> {
   const cb = supabase()
@@ -369,16 +408,36 @@ export async function synchroniseerStemmingen(): Promise<SyncResultaat | null> {
   try {
     const [json, kamers, c] = await Promise.all([laad('stemmingen', true), laad('kamers', true), cb])
     const kandidaten = alleDeelnemers(kamers)
-    const rijen = [...json.stemmingen, ...testStemmingen()].flatMap((s) => {
+    const rijen = [...json.stemmingen, ...testStemmingen()].flatMap((s: Stemming) => {
       const open = lokaalNaarDate(s.open)
       const sluit = lokaalNaarDate(s.sluit)
       if (Number.isNaN(open.getTime()) || Number.isNaN(sluit.getTime()) || sluit <= open) {
         fouten.push(`${s.id}: open/sluit klopt niet`)
         return []
       }
-      return [{ id: s.id, datum: s.datum, vraag: s.vraag, open: open.toISOString(), sluit: sluit.toISOString(), kandidaten }]
+      const soort = s.soort ?? 'persoon'
+      if (soort === 'keuze' && !s.opties?.length) fouten.push(`${s.id}: een keuze zonder opties`)
+      return [
+        {
+          id: s.id,
+          datum: s.datum,
+          vraag: s.vraag,
+          open: open.toISOString(),
+          sluit: sluit.toISOString(),
+          kandidaten: kandidatenVoor(s, kandidaten, kamers),
+          soort,
+          op_jezelf: !!s.opJezelf,
+          tussenstand: !!s.tussenstand,
+        },
+      ]
     })
-    const { data: bestaand, error } = await c.from('stemmingen').select('id, datum, vraag, open, sluit, kandidaten')
+    // Migratie 0026 (soort, op_jezelf, tussenstand) nog niet gedraaid? Dan zonder die velden
+    let soorten = true
+    let { data: bestaand, error } = await c.from('stemmingen').select('id, datum, vraag, open, sluit, kandidaten, soort, op_jezelf, tussenstand')
+    if (error) {
+      soorten = false
+      ;({ data: bestaand, error } = await c.from('stemmingen').select('id, datum, vraag, open, sluit, kandidaten'))
+    }
     if (error) throw error
     const opServer = new Map((bestaand ?? []).map((r) => [r.id as string, r]))
     const gelijk = (a: (typeof rijen)[number], b: (typeof bestaand & object)[number] | undefined) =>
@@ -387,8 +446,11 @@ export async function synchroniseerStemmingen(): Promise<SyncResultaat | null> {
       a.vraag === b.vraag &&
       Date.parse(a.open) === Date.parse(b.open) &&
       Date.parse(a.sluit) === Date.parse(b.sluit) &&
-      a.kandidaten.join('|') === (b.kandidaten ?? []).join('|')
-    const gewijzigd = rijen.filter((r) => !gelijk(r, opServer.get(r.id)))
+      a.kandidaten.join('|') === (b.kandidaten ?? []).join('|') &&
+      (!soorten || (a.soort === b.soort && a.op_jezelf === b.op_jezelf && a.tussenstand === b.tussenstand))
+    const gewijzigd = rijen
+      .filter((r) => !gelijk(r, opServer.get(r.id)))
+      .map((r) => (soorten ? r : { id: r.id, datum: r.datum, vraag: r.vraag, open: r.open, sluit: r.sluit, kandidaten: r.kandidaten }))
     if (gewijzigd.length) {
       const { error: e2 } = await c.from('stemmingen').upsert(gewijzigd, { onConflict: 'id' })
       if (e2) throw e2
