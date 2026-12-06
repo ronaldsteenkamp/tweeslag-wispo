@@ -303,3 +303,13 @@ test('ingepakt: het moment gaat mee, nooit in de toekomst', () => {
   assert.equal(paklijstVoorServer(true, 9000, 5000).ingepakt_op, new Date(5000).toISOString())
   assert.equal(paklijstVoorServer(true, null, 5000).ingepakt_op, null)
 })
+test('Stemmen fase 3: lintjesregen en prijzen uit stemmingen', () => {
+  assert.ok(!ids({ stemWinst: 2 }).includes('lintjesregen'))
+  assert.ok(ids({ stemWinst: 3 }).includes('lintjesregen'))
+  assert.equal(badgesUit({ ...geenFeiten, stemWinst: 4 }, { fotos: 0, totaal: 0 }).find((b) => b.id === 'lintjesregen')?.aantal, 4)
+  assert.deepEqual(
+    ids({ prijzen: ['gouden-gondel', 'smaakmaker', 'onbekend'] }).filter((i) => ['gouden-gondel', 'rode-lantaarn', 'smaakmaker'].includes(i)),
+    ['gouden-gondel', 'smaakmaker'],
+  )
+  for (const id of ['lintjesregen', 'gouden-gondel', 'rode-lantaarn', 'smaakmaker']) assert.ok(BADGES.some((b) => b.id === id), id)
+})

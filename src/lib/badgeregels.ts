@@ -50,6 +50,10 @@ export type BadgeId =
   | 'kamerkampioen'
   | 'blut'
   | 'nachtuil'
+  | 'lintjesregen'
+  | 'gouden-gondel'
+  | 'rode-lantaarn'
+  | 'smaakmaker'
 
 /** Alles wat er over iemand bekend is, om de badges uit te rekenen */
 export interface Feiten {
@@ -83,7 +87,14 @@ export interface Feiten {
   kamerkampioen: boolean
   blut: boolean
   nachtuil: boolean
+  /** Badges uit stemmingen met een eigen prijs (Gouden Gondel, Rode Lantaarn, Smaakmaker) */
+  prijzen?: string[]
 }
+
+/** 🎗️ Lintjesregen: zoveel dagstemmingen gewonnen */
+export const LINTJES_NODIG = 3
+/** De badges die je met een stemming kunt winnen (veld 'badge' in stemmingen.json) */
+export const PRIJS_BADGES = ['gouden-gondel', 'rode-lantaarn', 'smaakmaker'] as const
 
 export const geenFeiten: Feiten = {
   profielVol: false,
@@ -228,6 +239,38 @@ export const BADGES: BadgeDef[] = [
     server: true,
   },
   {
+    id: 'lintjesregen',
+    soort: 'eer',
+    naam: 'Lintjesregen',
+    uitleg: `${LINTJES_NODIG} dagstemmingen gewonnen`,
+    nogTeDoen: (f) => `Win ${LINTJES_NODIG} dagstemmingen (nu ${f.stemWinst})`,
+    server: true,
+  },
+  {
+    id: 'gouden-gondel',
+    soort: 'eer',
+    naam: 'De Gouden Gondel',
+    uitleg: 'Reiziger van de week: de hoofdprijs van het eindgala',
+    nogTeDoen: () => 'Win de Gouden Gondel op het eindgala',
+    server: true,
+  },
+  {
+    id: 'rode-lantaarn',
+    soort: 'eer',
+    naam: 'De Rode Lantaarn',
+    uitleg: 'De meeste pech van de week, en het mooist gedragen',
+    nogTeDoen: () => 'Wordt op het eindgala gekozen (met applaus)',
+    server: true,
+  },
+  {
+    id: 'smaakmaker',
+    soort: 'eer',
+    naam: 'Smaakmaker',
+    uitleg: 'Je appartement won een stemming',
+    nogTeDoen: () => 'Win met je appartement een stemming (koken, gastvrijheid)',
+    server: true,
+  },
+  {
     id: 'fotograaf',
     soort: 'eer',
     naam: 'Fotograaf',
@@ -335,6 +378,8 @@ export function badgesUit(f: Feiten, leiders: { fotos: number; totaal: number })
   if (f.stemWinst > 0) geef('stem-van-de-dag', f.stemWinst)
   if (f.stemvee) geef('stemvee')
   if (f.waarzegger >= WAARZEGGER_NODIG) geef('waarzegger', f.waarzegger)
+  if (f.stemWinst >= LINTJES_NODIG) geef('lintjesregen', f.stemWinst)
+  for (const id of PRIJS_BADGES) if (f.prijzen?.includes(id)) geef(id)
   if (f.fotos >= FOTOS_NODIG && f.fotos === leiders.fotos) geef('fotograaf')
   if (f.highRoller) geef('high-roller')
   if (f.radGekozen >= RAD_NODIG) geef('lot')

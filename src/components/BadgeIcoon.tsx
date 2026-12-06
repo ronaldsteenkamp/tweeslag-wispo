@@ -25,6 +25,11 @@ const PADEN: Record<BadgeId, string> = {
   stemvee: 'M4 12h16v8.5H4zM8 12V4.5h8V12M10 8.5l1.5 1.5L14 7',
   waarzegger: 'M12 15.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM6.5 20.5h11l-2-5h-7zM9.5 8a2.8 2.8 0 0 1 2.5-1.8',
   fotograaf: 'M4 8h3.5l2-2.5h5L16.5 8H20v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+  // Stemmen: lintjes (dagwinsten) en de prijzen van het eindgala
+  lintjesregen: 'M5 3.5h4l-1.5 9H4zM10 3.5h4l-.5 9h-3zM15 3.5h4l1 9h-3.5zM6 15.5a2.5 2.5 0 1 0 0 .01M12 16.5a2.5 2.5 0 1 0 0 .01M18 15.5a2.5 2.5 0 1 0 0 .01',
+  'gouden-gondel': 'M2.5 4.5l19 4M12 6.5v3.5M6.5 10h11l1.5 7.5H5zM8.5 12.5h2.5v3H8.5zM13 12.5h2.5v3H13zM9 20.5h6',
+  'rode-lantaarn': 'M10 2.5h4M12 2.5v2.5M8.5 5h7l1 3v9l-1 2.5h-7l-1-2.5V8zM7.5 8h9M7.5 17h9M12 10.5v4',
+  smaakmaker: 'M4 11h16a8 8 0 0 1-16 0zM2.5 11h19M9 20.5h6M9 4.5c0 1.5 1.5 1.5 1.5 3M13.5 4.5c0 1.5 1.5 1.5 1.5 3',
   koploper: 'M8 3.5l2.5 5M16 3.5l-2.5 5M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM11 13.5l1.5-1v5',
   kamerkampioen: 'M3 20V9M3 16h18v4M21 16v-3a3 3 0 0 0-3-3h-7v6M7 13.5a1.8 1.8 0 1 0 0-.01M16 2.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z',
   // Op de berg
