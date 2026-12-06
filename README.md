@@ -263,7 +263,8 @@ Migratie: `supabase/migrations/0003_stemming.sql` (uitvoeren na 0002).
 - **Soorten (0026):** naast stemmen op een persoon ook op een appartement (`"soort": "appartement"`, niet op je eigen), een keuze (`"soort": "keuze"` met `"opties"`, met `"tussenstand": true` is de stand al te zien) en een foto uit het clubblad (`"soort": "foto"`, `"fotos": "dag"` of `"jury"`, niet op je eigen foto). `"opJezelf": true` laat stemmen op jezelf toe. De server controleert dit allemaal.
 - **Eindgala (0026):** elke gewonnen dagstemming op een persoon is een lintje. Op het biljet van de Gouden Gondel (`"nominaties": 5`) staan de vijf met de meeste lintjes (gelijk aantal: de meeste stemmen in de dagstemmingen beslist), plus `"wildcard"` als De VakanCie die invult. Lintjes tellen tot de galastemming opent. De winnaar krijgt de wisselbeker met gravure.
 - **Badges uit stemmingen:** `"badge"` op een stemming (`gouden-gondel`, `rode-lantaarn`, `smaakmaker`) gaat naar de winnaar, bij een appartement naar alle bewoners. *Lintjesregen* bij drie dagwinsten.
-- **Nog invullen door De VakanCie:** de opties van *Reislied*, *De laatste afdaling samen* en *Film voor de terugreis* staan als placeholder in `stemmingen.json`, en de dagen van *Kok van de dag* kloppen alleen als er die avonden zelf gekookt wordt.
+- **Eén stemming per skidag:** op zo 7 t/m do 11 is er steeds één vraag; op de busreisdagen (vr 5, za 6, za 13, zo 14) mogen er meer, en vr 12 is het eindgala met alle prijzen. Houd je daaraan bij het aanpassen van `stemmingen.json`.
+- **Nog invullen door De VakanCie:** de opties van het *Reislied* staan als placeholder in `stemmingen.json`.
 
 ### Pushmeldingen (fase 4)
 Migratie: `supabase/migrations/0004_meldingen.sql`. Edge Function: `supabase/functions/meldingen/` (`index.ts` en `planner.ts`). Planning: `supabase/cron_meldingen.sql`.
