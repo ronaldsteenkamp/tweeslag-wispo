@@ -6,7 +6,7 @@ import { useKamerNaam } from '../lib/kamernamen'
 import { useNu } from '../lib/nu'
 import { useOpgeslagen } from '../lib/opslag'
 import { klank, minderBeweging, trilSpel } from '../lib/spelgeluid'
-import { stem, useStemmingen, winnaars, type StemmingInfo, type StemStand, type Uitslag } from '../lib/stemming'
+import { onthul, onthullingVan, stem, useStemmingen, winnaars, wisMislukteWachtrij, type StemmingInfo, type StemStand, type Uitslag } from '../lib/stemming'
 import { datumISO, datumLabel, tijdUUMM } from '../lib/tijd'
 import { Icoon } from './Icoon'
 import { normaal } from './NaamKiezer'
@@ -39,9 +39,12 @@ type Status = 'komend' | 'open' | 'gestemd' | 'telt' | 'nieuw' | 'uitslag' | 'le
 function statusVan(s: StemmingInfo, t: number, stand: StemStand | null, geteld: string[]): Status {
   if (t < s.open) return 'komend'
   if (t < s.sluit) return stand?.mijn[s.id] ? 'gestemd' : 'open'
-  // Opgehaald vóór de sluitingstijd? Dan hebben we de uitslag nog niet
+  // Opgehaald vóór de sluitingstijd? Dan weten we nog niets
   if (!stand || stand.opgehaald < s.sluit) return 'telt'
-  if (!winnaars(stand.uitslagen[s.id]).length) return 'leeg'
+  if (!winnaars(stand.uitslagen[s.id]).length) {
+    // Wel biljetten in de bus maar nog geen uitslag: wacht op De VakanCie (of de volgende verversing)
+    return (stand.totalen[s.id] ?? 0) > 0 ? 'telt' : 'leeg'
+  }
   return geteld.includes(s.id) ? 'uitslag' : 'nieuw'
 }
 
@@ -69,7 +72,7 @@ function Turfje() {
 
 // ---------- Strookje: één stemming in het overzicht (ook op Home) ----------
 
-export function Strook({ s, status, nu, stand, aantal, onKies }: { s: StemmingInfo; status: Status; nu: Date; stand: StemStand | null; aantal: number; onKies?: () => void }) {
+export function Strook({ s, status, nu, stand, aantal, wachtend, onKies }: { s: StemmingInfo; status: Status; nu: Date; stand: StemStand | null; aantal: number; wachtend?: boolean; onKies?: () => void }) {
   const toon = useToonNaam()
   const totaal = stand?.totalen[s.id] ?? 0
   const top = winnaars(stand?.uitslagen[s.id])
@@ -115,18 +118,25 @@ export function Strook({ s, status, nu, stand, aantal, onKies }: { s: StemmingIn
     case 'gestemd':
       onder = (
         <>
-          Jij stemde op {mijn ? toon(mijn) : '…'} · telavond <span className="cijfer">{wanneer(s.sluit, nu)}</span>
+          {wachtend ? 'Klaar voor de bus: gaat mee zodra er bereik is' : <>Jij stemde op {mijn ? toon(mijn) : '…'}</>} · dicht om <span className="cijfer">{wanneer(s.sluit, nu)}</span>
         </>
       )
       rechts = (
         <>
           <Hokje rood />
-          In de bus
+          {wachtend ? 'Klaar' : 'In de bus'}
         </>
       )
       break
     case 'telt':
-      onder = 'De bus is dicht. De uitslag komt zodra er verbinding is.'
+      onder =
+        stand?.fase2 && nu.getTime() < onthullingVan(s, stand) ? (
+          <>
+            De bus is dicht. De VakanCie opent hem samen met jullie, uiterlijk <span className="cijfer">{wanneer(onthullingVan(s, stand), nu)}</span>.
+          </>
+        ) : (
+          'De bus is dicht. De uitslag komt zodra er verbinding is.'
+        )
       rechts = (
         <>
           <Turfje />
@@ -183,7 +193,7 @@ export function Strook({ s, status, nu, stand, aantal, onKies }: { s: StemmingIn
 export function Stemmen({ geluid }: { geluid: boolean }) {
   const nu = useNu(5000)
   const backend = useBackend()
-  const { stemmingen, stand, mislukt } = useStemmingen(backend.status !== 'uit')
+  const { stemmingen, stand, mislukt, wachtend, mislukteWachtrij } = useStemmingen(backend.status !== 'uit')
   const { data: kamers } = useData('kamers')
   const [naam] = useOpgeslagen<string | null>('naam', null)
   const [geteld] = useGeteld()
@@ -221,12 +231,13 @@ export function Stemmen({ geluid }: { geluid: boolean }) {
             naam={naam}
             kamers={kamers ?? null}
             kandidaten={gekozen.kandidaten.length ? gekozen.kandidaten : alleNamen}
-            kanStemmen={!geenVerbinding && st === 'open'}
+            kanStemmen={st === 'open' || (st === 'gestemd' && t < gekozen.sluit)}
             aantal={alleNamen.length}
+            wachtend={wachtend.has(gekozen.id)}
             geluid={geluid}
           />
         ) : (
-          <Telavond s={gekozen} stand={stand} naam={naam} geluid={geluid} />
+          <Telavond s={gekozen} stand={stand} naam={naam} geluid={geluid} nu={nu} vakancie={backend.beheerder || backend.redactie} />
         )}
         {geenVerbinding && <VerbindingRegel stand={stand} nu={nu} />}
       </div>
@@ -248,6 +259,18 @@ export function Stemmen({ geluid }: { geluid: boolean }) {
     <div className="stemmen" ref={boven}>
       {geenVerbinding && <VerbindingRegel stand={stand} nu={nu} />}
 
+      {mislukteWachtrij.length > 0 && (
+        <div className="stemmen__te-laat" role="status">
+          <p>
+            Je biljet voor <b>{mislukteWachtrij.map((id) => stemmingen.find((s) => s.id === id)?.vraag ?? id).join(', ')}</b> kwam te laat in de bus: er was te lang geen
+            bereik. Het telt niet mee.
+          </p>
+          <button type="button" className="tekstknop" onClick={wisMislukteWachtrij}>
+            Begrepen
+          </button>
+        </div>
+      )}
+
       {stemmingen.length === 0 && (
         <div className="stemmen__leeg">
           <Stembus label="Nog leeg" />
@@ -261,7 +284,7 @@ export function Stemmen({ geluid }: { geluid: boolean }) {
             Nu <small>{teStemmen ? `${teStemmen} om te stemmen` : 'alles in de bus'}</small>
           </h2>
           {[...nuOpen, ...straksVandaag].map((s) => (
-            <Strook key={s.id} s={s} status={status(s)} nu={nu} stand={stand} aantal={alleNamen.length} onKies={() => setOpenId(s.id)} />
+            <Strook key={s.id} s={s} status={status(s)} nu={nu} stand={stand} aantal={alleNamen.length} wachtend={wachtend.has(s.id)} onKies={() => setOpenId(s.id)} />
           ))}
         </section>
       )}
@@ -281,7 +304,7 @@ export function Stemmen({ geluid }: { geluid: boolean }) {
             {dagKop(datum)} <small>{datum === vandaag || datum === gisteren ? datumLabel(datum, 'kort') : 'uitslagen'}</small>
           </h2>
           {lijst.map((s) => (
-            <Strook key={s.id} s={s} status={status(s)} nu={nu} stand={stand} aantal={alleNamen.length} onKies={() => setOpenId(s.id)} />
+            <Strook key={s.id} s={s} status={status(s)} nu={nu} stand={stand} aantal={alleNamen.length} wachtend={wachtend.has(s.id)} onKies={() => setOpenId(s.id)} />
           ))}
         </section>
       ))}
@@ -335,6 +358,7 @@ function Biljet({
   kandidaten,
   kanStemmen,
   aantal,
+  wachtend,
   geluid,
 }: {
   s: StemmingInfo
@@ -345,9 +369,12 @@ function Biljet({
   kandidaten: string[]
   kanStemmen: boolean
   aantal: number
+  wachtend: boolean
   geluid: boolean
 }) {
   const [keuze, setKeuze] = useState<string | null>(null)
+  // Je biljet teruggehaald om een ander hokje te kiezen (kan tot de sluitingstijd, migratie 0025)
+  const [wijzigen, setWijzigen] = useState(false)
   const [bezig, setBezig] = useState(false)
   const [fout, setFout] = useState<string | null>(null)
   const [zoek, setZoek] = useState('')
@@ -374,27 +401,61 @@ function Biljet({
       {s.uitleg && <p>{s.uitleg}</p>}
     </div>
   )
+  const voortgang = stand?.fase2 && nu.getTime() >= s.open && nu.getTime() < s.sluit && <Voortgang s={s} stand={stand} kamers={kamers} />
+  const magWijzigen = !!stand?.fase2 && kanStemmen && nu.getTime() < s.sluit
 
-  if (mijn) {
+  if (mijn && !wijzigen) {
     return (
       <section className={`biljet2${s.gala ? ' biljet2--gala' : ''}`}>
         {kop}
-        <div className={`inbus${netGestemd ? ' is-net' : ''}`}>
-          <Stembus label={s.vraag} vallend={netGestemd} />
-          <p className="inbus__teller">
-            <span className="cijfer">{totaal}</span>
-            <small>
-              {aantal ? `van ${aantal}` : 'biljetten'}
-              <br />
-              in de bus
-            </small>
-          </p>
-          <h3>In de bus</h3>
-          <p>
-            Je maakte het hokje van <b className="naam">{toon(mijn)}</b> rood. Om <b className="cijfer">{wanneer(s.sluit, nu)}</b> gaat de bus open en wordt er
-            geteld.
-          </p>
-        </div>
+        {wachtend ? (
+          <div className="inbus">
+            <Stembus label={s.vraag} />
+            <h3>Klaar voor de bus</h3>
+            <p className="inbus__wacht">
+              <Icoon naam="offline" grootte={22} />
+              <span>
+                Geen bereik. Je biljet voor <b className="naam">{toon(mijn)}</b> zit gevouwen in je zak en gaat vanzelf in de bus zodra je weer bereik hebt, ook als je de app
+                dichtdoet.
+              </span>
+            </p>
+            <p>
+              Het telt als je vóór <b className="cijfer">{wanneer(s.sluit, nu)}</b> tikte
+              {stand?.fase2 ? ' en hij binnen een half uur daarna verstuurd is.' : ' en hij er vóór die tijd in zit.'}
+            </p>
+          </div>
+        ) : (
+          <div className={`inbus${netGestemd ? ' is-net' : ''}`}>
+            <Stembus label={s.vraag} vallend={netGestemd} />
+            <p className="inbus__teller">
+              <span className="cijfer">{totaal}</span>
+              <small>
+                {aantal ? `van ${aantal}` : 'biljetten'}
+                <br />
+                in de bus
+              </small>
+            </p>
+            <h3>In de bus</h3>
+            <p>
+              Je maakte het hokje van <b className="naam">{toon(mijn)}</b> rood. Om <b className="cijfer">{wanneer(s.sluit, nu)}</b> gaat de bus dicht
+              {stand?.fase2 ? '; De VakanCie opent hem samen met jullie.' : ' en wordt er geteld.'}
+            </p>
+          </div>
+        )}
+        {voortgang}
+        {magWijzigen && (
+          <button
+            type="button"
+            className="tekstknop inbus__terug"
+            onClick={() => {
+              setKeuze(mijn)
+              setNetGestemd(false)
+              setWijzigen(true)
+            }}
+          >
+            Toch een ander hokje? Biljet terughalen (kan tot {wanneer(s.sluit, nu)})
+          </button>
+        )}
       </section>
     )
   }
@@ -427,7 +488,7 @@ function Biljet({
     if (!kanStemmen || bezig) {
       klank('fout', geluid)
       trilSpel('fout', geluid)
-      if (!kanStemmen) setFout('Geen verbinding. Stemmen kan zodra er weer internet is.')
+      if (!kanStemmen) setFout('Deze stemming is niet meer open.')
       return
     }
     setFout(null)
@@ -440,11 +501,12 @@ function Biljet({
     if (!keuze || bezig) return
     setBezig(true)
     setFout(null)
-    const f = await stem(s.id, keuze)
+    const { fout: f, wachtend: bewaard } = await stem(s.id, keuze)
     setBezig(false)
     setFout(f)
     if (!f) {
-      setNetGestemd(true)
+      setWijzigen(false)
+      setNetGestemd(!bewaard)
       setKeuze(null)
       klank('stempel', geluid)
       trilSpel('stempel', geluid)
@@ -457,9 +519,10 @@ function Biljet({
   return (
     <section className={`biljet2${s.gala ? ' biljet2--gala' : ''}`}>
       {kop}
+      {voortgang}
       <p className="biljet2__instructie">
         <Hokje />
-        Maak één hokje rood. Op jezelf stemmen telt niet.
+        {wijzigen ? 'Nieuw biljet: maak één hokje rood. Je vorige gaat uit de bus.' : 'Maak één hokje rood. Op jezelf stemmen telt niet.'}
       </p>
       {kandidaten.length > 8 && (
         <label className="biljet__zoek">
@@ -519,7 +582,8 @@ function Biljet({
         <p>
           {keuze ? (
             <>
-              Op <b className="naam">{toon(keuze)}</b>. Daarna ligt je stem vast en is hij geheim.
+              Op <b className="naam">{toon(keuze)}</b>.{' '}
+              {stand?.fase2 ? `Tot ${wanneer(s.sluit, nu)} kun je hem nog terughalen. Wie op wie stemt, blijft geheim.` : 'Daarna ligt je stem vast en is hij geheim.'}
             </>
           ) : (
             'Schuif je biljet naar de bus. Daarna is het geheim, ook voor De VakanCie.'
@@ -527,6 +591,37 @@ function Biljet({
         </p>
       </div>
     </section>
+  )
+}
+
+/** Hoeveel bewoners per appartement al een biljet in de bus deden (uit richting B). Nooit wie. */
+function Voortgang({ s, stand, kamers }: { s: StemmingInfo; stand: StemStand; kamers: Kamers | null }) {
+  const kamerNaam = useKamerNaam()
+  const per = stand.voortgang?.[s.id] ?? {}
+  const rijen = (kamers?.kamers ?? [])
+    .filter((k) => k.bewoners.length)
+    .sort((a, b) => a.nummer.localeCompare(b.nummer, 'nl', { numeric: true }))
+    .map((k) => ({ nummer: k.nummer, naam: kamerNaam(k) ?? k.nummer, gestemd: Math.min(per[k.nummer] ?? 0, k.bewoners.length), van: k.bewoners.length }))
+  if (!rijen.length) return null
+  return (
+    <div className="voortgang" aria-label="In de bus per appartement">
+      <span className="spel__caps">In de bus per appartement</span>
+      <ul>
+        {rijen.map((r) => (
+          <li key={r.nummer} className={r.gestemd >= r.van ? 'is-vol' : ''}>
+            <span className="voortgang__naam">{r.naam}</span>
+            <span className="voortgang__getal cijfer">
+              {r.gestemd}/{r.van}
+            </span>
+            <span className="voortgang__balkjes" aria-hidden="true">
+              {Array.from({ length: r.van }, (_, i) => (
+                <i key={i} className={i < r.gestemd ? 'is-aan' : ''} />
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -675,12 +770,14 @@ function Turven({ n, gezet }: { n: number; gezet: number }) {
   )
 }
 
-function Telavond({ s, stand, naam, geluid }: { s: StemmingInfo; stand: StemStand | null; naam: string | null; geluid: boolean }) {
+function Telavond({ s, stand, naam, geluid, nu, vakancie }: { s: StemmingInfo; stand: StemStand | null; naam: string | null; geluid: boolean; nu: Date; vakancie: boolean }) {
   const toon = useToonNaam()
   const [geteld, setGeteld] = useGeteld()
   const uitslag = stand?.uitslagen[s.id] ?? []
   const totaal = stand?.totalen[s.id] ?? 0
   const bekend = !!stand && stand.opgehaald >= s.sluit
+  const onthulling = onthullingVan(s, stand)
+  const wachtOpVakancie = !!stand?.fase2 && nu.getTime() < onthulling && totaal > 0
   const top = winnaars(uitslag)
   const mijn = stand?.mijn[s.id]
   const al = geteld.includes(s.id)
@@ -706,7 +803,15 @@ function Telavond({ s, stand, naam, geluid }: { s: StemmingInfo; stand: StemStan
         {kop}
         <div className="telblad__dicht">
           <Stembus label={s.vraag} />
-          <p>{!bekend ? 'De bus is dicht. De uitslag komt zodra er verbinding is.' : 'Er zat niets in de bus: er is niet gestemd.'}</p>
+          {wachtOpVakancie ? (
+            <p>
+              De bus is dicht met <b className="cijfer">{totaal}</b> {totaal === 1 ? 'biljet' : 'biljetten'} erin. De VakanCie opent hem samen met jullie, uiterlijk{' '}
+              <b className="cijfer">{wanneer(onthulling, nu)}</b>.
+            </p>
+          ) : (
+            <p>{!bekend || totaal > 0 ? 'De bus is dicht. De uitslag komt zodra er verbinding is.' : 'Er zat niets in de bus: er is niet gestemd.'}</p>
+          )}
+          {wachtOpVakancie && vakancie && <BusOpenen s={s} />}
         </div>
       </section>
     )
@@ -819,6 +924,40 @@ function Telavond({ s, stand, naam, geluid }: { s: StemmingInfo; stand: StemStan
   )
 }
 
+/** Voor De VakanCie: de bus voor iedereen openen. Twee tikken, want iedereen ziet het meteen. */
+function BusOpenen({ s }: { s: StemmingInfo }) {
+  const [zeker, setZeker] = useState(false)
+  const [bezig, setBezig] = useState(false)
+  const [fout, setFout] = useState<string | null>(null)
+  return (
+    <div className="busopenen">
+      <button
+        type="button"
+        className={`knop knop--breed${zeker ? ' busopenen__zeker' : ''}`}
+        disabled={bezig}
+        onClick={async () => {
+          if (!zeker) {
+            setZeker(true)
+            return
+          }
+          setBezig(true)
+          setFout(await onthul(s.id))
+          setBezig(false)
+          setZeker(false)
+        }}
+      >
+        {bezig ? 'Bus gaat open…' : zeker ? 'Ja, open hem voor iedereen' : 'Bus openen voor iedereen'}
+      </button>
+      <p className="spel__voetnoot">{zeker ? 'Iedereen kan dan meteen meetellen. Tik nog een keer om te bevestigen.' : 'Alleen De VakanCie ziet deze knop.'}</p>
+      {fout && (
+        <p className="spel__fout" role="alert">
+          {fout}
+        </p>
+      )}
+    </div>
+  )
+}
+
 /** Podium (uit richting C): 2, 1, 3, met gedeelde plekken samen op één trede */
 function Podium({ uitslag, nieuw }: { uitslag: Uitslag[]; nieuw: boolean }) {
   const toon = useToonNaam()
@@ -889,7 +1028,7 @@ function AlleStemmingen({ stemmingen, nu, beheerder }: { stemmingen: StemmingInf
 export function StemmingOpHome({ naarStemmen }: { naarStemmen: (id?: string) => void }) {
   const nu = useNu(15000)
   const backend = useBackend()
-  const { stemmingen, stand } = useStemmingen(backend.status !== 'uit')
+  const { stemmingen, stand, wachtend } = useStemmingen(backend.status !== 'uit')
   const { data: kamers } = useData('kamers')
   const [naam] = useOpgeslagen<string | null>('naam', null)
   const [geteld] = useGeteld()
@@ -913,7 +1052,7 @@ export function StemmingOpHome({ naarStemmen }: { naarStemmen: (id?: string) => 
         </button>
       </div>
       {[...teStemmen, ...vanDieDag].map((s) => (
-        <Strook key={s.id} s={s} status={statusVan(s, t, stand, geteld)} nu={nu} stand={stand} aantal={aantal} onKies={() => naarStemmen(s.id)} />
+        <Strook key={s.id} s={s} status={statusVan(s, t, stand, geteld)} nu={nu} stand={stand} aantal={aantal} wachtend={wachtend.has(s.id)} onKies={() => naarStemmen(s.id)} />
       ))}
     </section>
   )

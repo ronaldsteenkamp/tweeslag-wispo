@@ -946,6 +946,117 @@ button.strook:active {
   text-transform: uppercase;
 }
 
+/* ---------- Fase 2: voortgang, wachtrij, wijzigen, bus openen ---------- */
+
+/* In de bus per appartement (uit richting B): alleen aantallen */
+.voortgang {
+  display: grid;
+  gap: 6px;
+}
+
+.voortgang ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voortgang li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 8px 10px;
+  background: var(--papier-diep);
+}
+
+.voortgang__naam {
+  overflow: hidden;
+  font: 700 15px/1.1 var(--font-smal);
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.voortgang__getal {
+  font: 700 18px/1 var(--font-smal);
+}
+
+.voortgang__balkjes {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 3px;
+}
+
+.voortgang__balkjes i {
+  flex: 1;
+  height: 6px;
+  max-width: 22px;
+  background: var(--lijn);
+}
+
+.voortgang__balkjes i.is-aan {
+  background: var(--inkt);
+}
+
+.voortgang li.is-vol .voortgang__getal {
+  color: var(--ijsblauw-inkt);
+}
+
+.inbus .inbus__wacht {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: none;
+  padding: 12px;
+  border: 2px dashed var(--inkt);
+  background: var(--papier);
+  color: var(--inkt);
+  text-align: left;
+}
+
+.inbus__wacht svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.inbus__terug {
+  align-self: center;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.busopenen {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.busopenen__zeker {
+  background: var(--piste-rood);
+  color: #fff;
+}
+
+.stemmen__te-laat {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border-left: 5px solid var(--piste-rood);
+  background: var(--papier-vlak);
+}
+
+.stemmen__te-laat p {
+  margin: 0;
+}
+
+.stemmen__te-laat .tekstknop {
+  justify-self: start;
+}
+
 /* ---------- Minder beweging en Zuinig: meteen de eindstand ---------- */
 
 @media (prefers-reduced-motion: reduce) {

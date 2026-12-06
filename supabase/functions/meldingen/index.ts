@@ -151,15 +151,32 @@ async function json(pad: string) {
 }
 
 async function geslotenStemmingen(nu: number): Promise<GeslotenStemming[]> {
-  const vanaf = new Date(nu - 3 * 3600_000).toISOString()
-  const { data: st, error } = await db
-    .from('stemmingen')
-    .select('id, vraag, sluit')
-    .lte('sluit', new Date(nu).toISOString())
-    .gt('sluit', vanaf)
-    // Teststemmingen (testperiode vóór de reis, id 'test-…') geven geen melding
-    .not('id', 'like', 'test-%')
+  // De melding komt als de bus opengaat: als De VakanCie hem opent (onthuld_op, migratie 0025),
+  // uiterlijk 12 uur na sluiten. Zonder die kolom (oudere database): bij sluiten.
+  const vanaf = new Date(nu - 15 * 3600_000).toISOString()
+  const vraag = (kolommen: string) =>
+    db
+      .from('stemmingen')
+      .select(kolommen)
+      .lte('sluit', new Date(nu).toISOString())
+      .gt('sluit', vanaf)
+      // Teststemmingen (testperiode vóór de reis, id 'test-…') geven geen melding
+      .not('id', 'like', 'test-%')
+  let metOnthulling = true
+  let { data: ruw, error } = await vraag('id, vraag, sluit, onthuld_op')
+  if (error) {
+    metOnthulling = false
+    ;({ data: ruw, error } = await vraag('id, vraag, sluit'))
+  }
   if (error) throw error
+  // Voor de planner telt 'sluit' als het moment dat de bus opengaat
+  const st = ((ruw ?? []) as { id: string; vraag: string; sluit: string; onthuld_op?: string | null }[])
+    .map((s) => ({
+      id: s.id,
+      vraag: s.vraag,
+      sluit: metOnthulling ? (s.onthuld_op ?? new Date(Date.parse(s.sluit) + 12 * 3600_000).toISOString()) : s.sluit,
+    }))
+    .filter((s) => Date.parse(s.sluit) <= nu)
   if (!st?.length) return []
   const { data: stemmen, error: e2 } = await db
     .from('stemmen')
