@@ -15,7 +15,8 @@ export function Segmenten<T extends string>({
 }) {
   return (
     <div className="schermkop__keuze">
-      <div className={`segment segment--auto${opties.length > 3 ? ' segment--vier' : ''}`} role="group" aria-label={label}>
+      {/* Vijf opties (Spel): breedte naar de tekst, anders wordt 'Challenges' samengeperst */}
+      <div className={`segment ${opties.length === 5 ? 'segment--vijf' : 'segment--auto'}${opties.length > 3 ? ' segment--vier' : ''}`} role="group" aria-label={label}>
         {opties.map(([w, l]) => (
           <button
             key={w}

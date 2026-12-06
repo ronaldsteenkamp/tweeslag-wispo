@@ -34,13 +34,14 @@ import '../styles/bewijs.css'
 const spelOpen = lokaalNaarDate(config.spelOpen)
 const ONDERDELEN = [
   ['challenges', 'Challenges'],
-  ['bingo', 'Busbingo'],
+  ['bingo', 'Bingo'],
   ['rad', 'Rad'],
+  ['stemmen', 'Stemmen'],
   ['stand', 'Stand'],
 ] as const
 type Onderdeel = (typeof ONDERDELEN)[number][0]
-/** Oude bewaarde keuzes (Stemmen en Klassement staan nu samen onder Stand) */
-const naarOnderdeel = (w: string): Onderdeel => (w === 'stemmen' || w === 'klassement' ? 'stand' : ONDERDELEN.some(([o]) => o === w) ? (w as Onderdeel) : 'challenges')
+/** Oude bewaarde keuzes (Klassement heet nu Stand) */
+const naarOnderdeel = (w: string): Onderdeel => (w === 'klassement' ? 'stand' : ONDERDELEN.some(([o]) => o === w) ? (w as Onderdeel) : 'challenges')
 const openMoment = (d: ChallengeDag) => lokaalNaarDate(`${d.datum}T${d.openOm ?? config.challengesOpenOm}`)
 /** Emoji vooraan een tekst (uit spel.json) weglaten: het Spel praat in drukwerk, niet in emoji */
 const zonderEmoji = (t: string) => t.replace(/^[\p{Extended_Pictographic}\p{Regional_Indicator}][\p{Extended_Pictographic}️‍\p{Regional_Indicator}]*\s*/u, '')
@@ -232,7 +233,9 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
             ) : (
               <p className="schermkop__notitie">
                 {/* Geen plek in het klassement hier: die staat bij Stand */}
-                {backendIngesteld
+                {onderdeel === 'stemmen'
+                  ? 'Eén stem per vraag. Geheim, ook voor De VakanCie.'
+                  : backendIngesteld
                   ? 'Je score telt mee in het klassement.'
                   : 'Je score staat alleen op deze telefoon. Laat hem zien bij de prijsuitreiking!'}
               </p>
@@ -256,10 +259,9 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
       )}
 
       {onderdeel === 'stand' ? (
-        <>
-          <Klassement />
-          <Stemmen />
-        </>
+        <Klassement />
+      ) : onderdeel === 'stemmen' ? (
+        <Stemmen geluid={geluid} />
       ) : onderdeel === 'rad' ? (
         <RadOnderdeel keuzePlek={nieuweKop ? radKeuzePlek : null} />
       ) : onderdeel === 'challenges' ? (
