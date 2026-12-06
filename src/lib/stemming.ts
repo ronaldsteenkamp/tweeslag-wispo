@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { abonneerBackend, backendIngesteld, backendStand, supabase } from './backend'
 import { alleDeelnemers, laad, useData } from './data'
-import { lees, schrijf } from './opslag'
+import { lees, schrijf, schrijfEnMeld } from './opslag'
 import { isTestStemming, isTestperiode, testStemmingen } from './testperiode'
+import { echteNu } from './nu'
 import { lokaalNaarDate } from './tijd'
 
 /*
@@ -41,8 +42,33 @@ export interface StemStand {
   uitslagen: Record<string, Uitslag[]>
   /** Op wie jij stemde, per stemming */
   mijn: Record<string, string>
+  /**
+   * Wanneer de uitslag opengaat (ms), per stemming: als De VakanCie de bus opent, uiterlijk 12 uur na
+   * sluiten (migratie 0025). Ontbreekt dit (oudere server), dan is dat de sluitingstijd.
+   */
+  onthulling?: Record<string, number>
+  /** Per open stemming: hoeveel bewoners per appartement (kamernummer, '' = zonder) al stemden */
+  voortgang?: Record<string, Record<string, number>>
+  /** De server kent stem wijzigen, stemmen zonder bereik en samen onthullen (migratie 0025) */
+  fase2?: boolean
   opgehaald: number
 }
+
+/** Een stem die (nog) niet naar de server kon: zonder bereik getikt */
+export interface WachtendeStem {
+  stemming: string
+  kandidaat: string
+  /** Moment van de tik (echte tijd, ms) */
+  getikt: number
+}
+
+const WACHTRIJ = 'stemming.wachtrij'
+const MISLUKT = 'stemming.wachtrij.mislukt'
+
+export const wachtrij = () => lees<WachtendeStem[]>(WACHTRIJ, [])
+
+/** Moment dat de uitslag van een stemming zichtbaar wordt (ms) */
+export const onthullingVan = (s: { id: string; sluit: number }, st: StemStand | null) => st?.onthulling?.[s.id] ?? s.sluit
 
 const CACHE = 'stemming.stand'
 
@@ -71,25 +97,35 @@ async function haal() {
   }
   try {
     const c = await cb
-    const [s, t, m] = await Promise.all([
+    const [s, t, m, v] = await Promise.all([
       c.from('stemmingen').select('id, datum, vraag, open, sluit, kandidaten'),
       c.rpc('stemstand'),
       c.from('stemmen').select('stemming_id, kandidaat'),
+      // Bestaat pas na migratie 0025; een fout hier is geen probleem
+      c.rpc('stemvoortgang'),
     ])
     const fout = s.error ?? t.error ?? m.error
     if (fout) throw fout
     const totalen: StemStand['totalen'] = {}
     const uitslagen: StemStand['uitslagen'] = {}
-    for (const r of (t.data ?? []) as { stemming_id: string; kandidaat: string | null; stemmen: number }[]) {
+    const onthulling: Record<string, number> = {}
+    let fase2 = false
+    for (const r of (t.data ?? []) as { stemming_id: string; kandidaat: string | null; stemmen: number; onthulling?: string }[]) {
+      if (r.onthulling) {
+        fase2 = true
+        onthulling[r.stemming_id] = Date.parse(r.onthulling)
+      }
       if (r.kandidaat === null) totalen[r.stemming_id] = r.stemmen
       else (uitslagen[r.stemming_id] ??= []).push({ kandidaat: r.kandidaat, stemmen: r.stemmen })
     }
+    const voortgang: Record<string, Record<string, number>> = {}
+    if (!v.error) for (const r of (v.data ?? []) as { stemming_id: string; kamer: string; gestemd: number }[]) (voortgang[r.stemming_id] ??= {})[r.kamer] = r.gestemd
     for (const lijst of Object.values(uitslagen)) {
       lijst.sort((a, b) => b.stemmen - a.stemmen || a.kandidaat.localeCompare(b.kandidaat, 'nl'))
     }
     const mijn: StemStand['mijn'] = {}
     for (const r of (m.data ?? []) as { stemming_id: string; kandidaat: string }[]) mijn[r.stemming_id] = r.kandidaat
-    stand = { server: (s.data ?? []) as StemStand['server'], totalen, uitslagen, mijn, opgehaald: Date.now() }
+    stand = { server: (s.data ?? []) as StemStand['server'], totalen, uitslagen, mijn, onthulling, voortgang, fase2, opgehaald: Date.now() }
     mislukt = false
     schrijf(CACHE, stand)
   } catch {
@@ -168,7 +204,12 @@ export function useStemmingen(actief = true) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [json, stand?.opgehaald])
 
-  return { stemmingen: lijst, stand, mislukt }
+  // Stemmen die nog in de wachtrij staan, tellen op deze telefoon alvast als 'jouw stem'
+  const wachtend = new Map(wachtrij().map((w) => [w.stemming, w.kandidaat]))
+  const metWachtrij: StemStand | null = wachtend.size
+    ? { ...(stand ?? { server: [], totalen: {}, uitslagen: {}, mijn: {}, opgehaald: 0 }), mijn: { ...(stand?.mijn ?? {}), ...Object.fromEntries(wachtend) } }
+    : stand
+  return { stemmingen: lijst, stand: metWachtrij, mislukt, wachtend: new Set(wachtend.keys()), mislukteWachtrij: lees<string[]>(MISLUKT, []) }
 }
 
 /** Winnaar(s): iedereen met het hoogste aantal stemmen */
@@ -185,34 +226,118 @@ const FOUTEN: Record<string, string> = {
   gesloten: 'Deze stemming is al gesloten.',
   geen_kandidaat: 'Deze naam staat niet in de kandidatenlijst op de server. Vraag de reisleiding de app even te openen.',
   niet_op_jezelf: 'Op jezelf stemmen telt niet.',
-  al_gestemd: 'Je hebt al gestemd op deze vraag.',
+  al_gestemd: 'Je hebt al gestemd op deze vraag. Wijzigen kan nog niet.',
 }
 
-/** Stemmen; geeft een foutmelding terug, of null als het gelukt is */
-export async function stem(stemmingId: string, kandidaat: string): Promise<string | null> {
-  const cb = supabase()
-  if (!cb || backendStand().status !== 'verbonden') return 'Geen verbinding. Stemmen kan alleen met internet.'
-  try {
-    const c = await cb
-    const { error } = await c.rpc('stem', { p_stemming: stemmingId, p_kandidaat: kandidaat })
-    if (error) {
-      void verversStemstand()
-      return FOUTEN[error.message] ?? `Stemmen lukte niet: ${error.message}`
-    }
-    if (stand) {
-      stand = {
-        ...stand,
-        mijn: { ...stand.mijn, [stemmingId]: kandidaat },
-        totalen: { ...stand.totalen, [stemmingId]: (stand.totalen[stemmingId] ?? 0) + 1 },
-      }
-      schrijf(CACHE, stand)
-      meld()
-    }
-    void verversStemstand()
-    return null
-  } catch {
-    return 'Geen verbinding. Probeer het zo opnieuw.'
+const isNetwerkFout = (e: unknown) => {
+  const t = String((e as { message?: string })?.message ?? e).toLowerCase()
+  return !navigator.onLine || t.includes('fetch') || t.includes('network') || t.includes('timeout') || t.includes('load failed')
+}
+
+/** De stem naar de server; met p_getikt als hij zonder bereik getikt was (valt terug op de oude stem() zonder) */
+async function stuurStem(stemmingId: string, kandidaat: string, getikt?: number) {
+  const c = await supabase()!
+  const basis = { p_stemming: stemmingId, p_kandidaat: kandidaat }
+  if (getikt === undefined) return c.rpc('stem', basis)
+  const r = await c.rpc('stem', { ...basis, p_getikt: new Date(getikt).toISOString() })
+  // Oudere server (vóór migratie 0025) kent p_getikt niet
+  if (r.error && (r.error.code === 'PGRST202' || /function .*does not exist|could not find the function/i.test(r.error.message))) return c.rpc('stem', basis)
+  return r
+}
+
+function zetMijn(stemmingId: string, kandidaat: string, nieuw: boolean) {
+  if (!stand) return
+  stand = {
+    ...stand,
+    mijn: { ...stand.mijn, [stemmingId]: kandidaat },
+    totalen: { ...stand.totalen, [stemmingId]: (stand.totalen[stemmingId] ?? 0) + (nieuw ? 1 : 0) },
   }
+  schrijf(CACHE, stand)
+}
+
+function inWachtrij(w: WachtendeStem) {
+  schrijfEnMeld(WACHTRIJ, [...wachtrij().filter((x) => x.stemming !== w.stemming), w])
+  meld()
+}
+
+export type StemUitkomst = { fout: string | null; wachtend?: boolean }
+
+/**
+ * Stemmen (of je stem wijzigen). Zonder bereik gaat hij in de wachtrij en later vanzelf naar de
+ * server, met het moment van de tik. Geeft een foutmelding, of null als het gelukt (of bewaard) is.
+ */
+export async function stem(stemmingId: string, kandidaat: string): Promise<StemUitkomst> {
+  const getikt = echteNu().getTime()
+  const was = stand?.mijn[stemmingId]
+  if (!supabase() || backendStand().status !== 'verbonden') {
+    if (!supabase()) return { fout: 'Stemmen is in deze versie niet gekoppeld.' }
+    inWachtrij({ stemming: stemmingId, kandidaat, getikt })
+    return { fout: null, wachtend: true }
+  }
+  try {
+    const { error } = await stuurStem(stemmingId, kandidaat)
+    if (error) {
+      if (isNetwerkFout(error)) {
+        inWachtrij({ stemming: stemmingId, kandidaat, getikt })
+        return { fout: null, wachtend: true }
+      }
+      void verversStemstand()
+      return { fout: FOUTEN[error.message] ?? `Stemmen lukte niet: ${error.message}` }
+    }
+    schrijfEnMeld(WACHTRIJ, wachtrij().filter((x) => x.stemming !== stemmingId))
+    zetMijn(stemmingId, kandidaat, !was)
+    meld()
+    void verversStemstand()
+    return { fout: null }
+  } catch (e) {
+    if (isNetwerkFout(e)) {
+      inWachtrij({ stemming: stemmingId, kandidaat, getikt })
+      return { fout: null, wachtend: true }
+    }
+    return { fout: 'Stemmen lukte niet. Probeer het zo opnieuw.' }
+  }
+}
+
+let wachtrijBezig = false
+
+/** De wachtrij versturen (bij verbinding, bij starten en bij elke verversing) */
+export async function verstuurWachtrij() {
+  const lijst = wachtrij()
+  if (!lijst.length || wachtrijBezig || !supabase() || backendStand().status !== 'verbonden') return
+  wachtrijBezig = true
+  try {
+    for (const w of lijst) {
+      try {
+        const { error } = await stuurStem(w.stemming, w.kandidaat, w.getikt)
+        if (error && isNetwerkFout(error)) break
+        schrijfEnMeld(WACHTRIJ, wachtrij().filter((x) => !(x.stemming === w.stemming && x.getikt === w.getikt)))
+        if (error) {
+          // Te laat of niet (meer) geldig: niet nog eens proberen, wel laten weten
+          schrijfEnMeld(MISLUKT, [...lees<string[]>(MISLUKT, []), w.stemming])
+        } else zetMijn(w.stemming, w.kandidaat, false)
+      } catch (e) {
+        if (isNetwerkFout(e)) break
+      }
+    }
+  } finally {
+    wachtrijBezig = false
+    meld()
+    void verversStemstand()
+  }
+}
+
+/** De melding over een te laat verstuurde stem gezien */
+export const wisMislukteWachtrij = () => schrijfEnMeld(MISLUKT, [])
+
+/** De VakanCie opent de bus voor iedereen (migratie 0025). Geeft een foutmelding of null. */
+export async function onthul(stemmingId: string): Promise<string | null> {
+  const cb = supabase()
+  if (!cb || backendStand().status !== 'verbonden') return 'Geen verbinding.'
+  const c = await cb
+  const { error } = await c.rpc('onthul', { p_stemming: stemmingId })
+  if (error) return error.message === 'nog_open' ? 'Deze stemming is nog open.' : error.message === 'geen_beheerder' ? 'Alleen De VakanCie kan de bus openen.' : `Openen lukte niet: ${error.message}`
+  await verversStemstand()
+  return null
 }
 
 // ---------- Beheer ----------
@@ -344,8 +469,11 @@ export function startStemming() {
   if (gestart || !backendIngesteld) return
   gestart = true
   let gedaan = false
+  // Stemmen die zonder bereik getikt zijn: versturen zodra er verbinding is
+  window.addEventListener('online', () => void verstuurWachtrij())
   abonneerBackend(() => {
     const b = backendStand()
+    if (b.status === 'verbonden') void verstuurWachtrij()
     if (!gedaan && b.status === 'verbonden' && b.beheerder) {
       gedaan = true
       void synchroniseerStemmingen()
