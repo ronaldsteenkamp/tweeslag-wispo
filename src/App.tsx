@@ -66,9 +66,9 @@ function tabUitAdres(tabs: Tab[]): Scherm {
   }
   // schrijfEnMeld en niet schrijf: Spel en Groep kunnen al openstaan (als buurscherm voor het vegen)
   // en moeten dan meteen naar het juiste onderdeel, anders zie je eerst het vorige (bijv. Appartementen)
-  // Vanuit een melding over de uitslag: meteen naar Spel → Stand
+  // Vanuit een melding over de uitslag: meteen naar Spel → Stemmen (of Stand)
   if (h === 'stemmen' || h === 'klassement') {
-    schrijfEnMeld('spel.onderdeel', 'stand')
+    schrijfEnMeld('spel.onderdeel', h === 'stemmen' ? 'stemmen' : 'stand')
     return 'spel'
   }
   // Oude adressen (van voor de tabbalk met vijf tabs)

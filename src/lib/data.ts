@@ -84,6 +84,10 @@ export interface Stemming {
   /** 'JJJJ-MM-DDTUU:MM' (Nederlandse tijd); 'UU:MM' in de JSON wordt aangevuld met de datum */
   open: string
   sluit: string
+  /** Eén regel onder de vraag op het stembiljet (alleen in de app, niet op de server) */
+  uitleg?: string
+  /** Hoort bij het eindgala: zwaarder vormgegeven dan een dagstemming */
+  gala?: boolean
 }
 export interface Stemmingen {
   stemmingen: Stemming[]
@@ -205,6 +209,8 @@ const normaliseer: { [K in DataNaam]: (ruw: Ruw) => DataTypes[K] } = {
           vraag,
           open: tijd(s?.open, '00:00'),
           sluit: tijd(s?.sluit, '23:59'),
+          uitleg: typeof s?.uitleg === 'string' && s.uitleg.trim() ? s.uitleg.trim() : undefined,
+          gala: s?.gala === true || undefined,
         }
       })
       .filter((s) => s.id && s.vraag && /^\d{4}-\d\d-\d\d$/.test(s.datum)),

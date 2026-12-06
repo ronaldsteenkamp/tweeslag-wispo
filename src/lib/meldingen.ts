@@ -59,7 +59,7 @@ let herstelMislukt = false
 export const MELDINGSOORTEN = [
   { id: 'planning', titel: 'Bus en planning', uitleg: 'Een half uur voor de bus en andere vaste momenten' },
   { id: 'challenges', titel: 'Nieuwe challenges', uitleg: 'Als de challenges van de dag opengaan' },
-  { id: 'uitslag', titel: 'Uitslag van de stemming', uitleg: 'Als een stemming dicht is en de winnaar bekend' },
+  { id: 'uitslag', titel: 'Telavond', uitleg: 'Als een stembus opengaat en je kunt meetellen' },
   { id: 'redactie', titel: 'Jouw kiekje of stukje', uitleg: 'Als de redactie het geplaatst of teruggestuurd heeft' },
 ] as const
 

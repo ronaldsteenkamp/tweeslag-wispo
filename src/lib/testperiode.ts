@@ -29,11 +29,11 @@ export const isTestperiode = (moment = nu()) => config.spelTestperiode && moment
 export const isTestStemming = (id: string) => id.startsWith('test-')
 
 const TESTVRAGEN = [
-  '🧪 Test: mooiste skipak',
-  '🧪 Test: wie valt het vaakst?',
-  '🧪 Test: beste après-ski-danser',
-  '🧪 Test: wie is er altijd te laat?',
-  '🧪 Test: grootste snoepkoning(in)',
+  'Test: mooiste skipak',
+  'Test: wie valt het vaakst?',
+  'Test: beste après-ski-danser',
+  'Test: wie is er altijd te laat?',
+  'Test: grootste snoepkoning(in)',
 ]
 
 /** Teststemmingen van gisteren tot over een week (alleen dagen vóór de start) */

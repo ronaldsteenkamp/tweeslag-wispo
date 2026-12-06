@@ -154,16 +154,14 @@ export function uitslagMeldingen(nu: number, stemmingen: GeslotenStemming[]): Me
   const uit: Melding[] = []
   for (const groep of groepen.values()) {
     groep.sort((a, b) => a.id.localeCompare(b.id))
-    const regels = groep.map((s) => {
-      const max = Math.max(0, ...s.uitslag.map((u) => u.stemmen))
-      const top = max > 0 ? s.uitslag.filter((u) => u.stemmen === max).map((u) => u.kandidaat) : []
-      return `${s.vraag}: ${top.length ? top.join(' & ') : 'niemand gestemd'}`
-    })
+    // Geen namen: de winnaar zie je pas als je in de app de bus opent en meetelt (telavond)
+    const gestemd = groep.filter((s) => s.uitslag.some((u) => u.stemmen > 0))
+    if (!gestemd.length) continue
     uit.push({
       sleutel: `uitslag:${groep.map((s) => s.id).join('+')}`,
       soort: 'uitslag',
-      titel: groep.length === 1 ? '🏆 De uitslag is bekend!' : '🏆 De uitslagen zijn bekend!',
-      tekst: regels.join('\n').slice(0, 300),
+      titel: gestemd.length === 1 ? 'Telavond: de stembus is open' : `Telavond: ${gestemd.length} stembussen open`,
+      tekst: `${gestemd.map((s) => s.vraag).join(' · ')}. Open de app en tel mee.`.slice(0, 300),
       url: '#stemmen',
     })
   }

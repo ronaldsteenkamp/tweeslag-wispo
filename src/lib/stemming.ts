@@ -22,6 +22,9 @@ export interface StemmingInfo {
   kandidaten: string[]
   /** Staat (nog) niet op de server */
   alleenLokaal: boolean
+  /** Uit stemmingen.json (niet op de server) */
+  uitleg?: string
+  gala?: boolean
 }
 
 export interface Uitslag {
@@ -138,11 +141,16 @@ export function useStemmingen(actief = true) {
         sluit: lokaalNaarDate(s.sluit).getTime(),
         kandidaten: [],
         alleenLokaal: true,
+        uitleg: s.uitleg,
+        gala: s.gala,
       })
     }
     // De server is leidend voor de tijden: daar wordt het gecontroleerd
     for (const s of stand?.server ?? []) {
+      const lokaal = map.get(s.id)
       map.set(s.id, {
+        uitleg: lokaal?.uitleg,
+        gala: lokaal?.gala,
         id: s.id,
         datum: s.datum,
         vraag: s.vraag,
@@ -176,7 +184,7 @@ const FOUTEN: Record<string, string> = {
   nog_niet_open: 'Deze stemming is nog niet open.',
   gesloten: 'Deze stemming is al gesloten.',
   geen_kandidaat: 'Deze naam staat niet in de kandidatenlijst op de server. Vraag de reisleiding de app even te openen.',
-  niet_op_jezelf: 'Je kunt niet op jezelf stemmen 😉',
+  niet_op_jezelf: 'Op jezelf stemmen telt niet.',
   al_gestemd: 'Je hebt al gestemd op deze vraag.',
 }
 
