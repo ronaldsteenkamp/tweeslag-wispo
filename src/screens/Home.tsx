@@ -18,7 +18,7 @@ import { useFotos } from '../lib/fotos'
 import { heeftIets, useMijnProfiel } from '../lib/profiel'
 import { platform } from '../lib/installatie'
 import { useNu } from '../lib/nu'
-import { lees, schrijf, useOpgeslagen } from '../lib/opslag'
+import { lees, schrijf, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
 import { testDataAan, testFiches } from '../lib/testdata'
 import { dagStatus, duur, type ItemMetStatus } from '../lib/programma'
 import { useKlassement } from '../lib/scorebord'
@@ -99,8 +99,10 @@ export default function Home({
   const fase: Fase = reis === 'voor' && index === 0 ? 'vertrekdag' : reis
   const dag = index >= 0 ? dagen[index] : undefined
 
-  const naarStemmen = () => {
-    schrijf('spel.onderdeel', 'stand')
+  // Naar Spel → Stemmen, eventueel meteen met één stemming open (biljet of telavond)
+  const naarStemmen = (id?: string) => {
+    schrijfEnMeld('spel.onderdeel', 'stemmen')
+    if (id) schrijfEnMeld('stemming.open', id)
     naarTab('spel')
   }
   // Alleen zolang er nog helemaal niets op je plaatje staat (niets is verplicht)

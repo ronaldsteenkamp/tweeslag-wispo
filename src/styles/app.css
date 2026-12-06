@@ -1741,55 +1741,6 @@ html.venster-open body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Stemming ---------- */
-
-.stemming h2 {
-  margin: 0;
-}
-
-.stemming .kaartje__kop > .klein {
-  white-space: nowrap;
-}
-
-.stemming__kandidaten {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 8px;
-}
-
-.stemming__kandidaten .knop small {
-  font-weight: 400;
-}
-
-.stemming__gestemd {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--succes-zacht);
-  color: var(--succes);
-  font-family: var(--font-kop);
-}
-
-.stemming__gestemd svg {
-  flex: none;
-}
-
-.stemming__winnaar {
-  margin: 0;
-  font-family: var(--font-kop);
-  font-size: 1.3rem;
-  font-weight: 700;
-}
-
-.stemming__winnaar small {
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: var(--tekst-zacht);
-}
-
 .ranglijst--klein li {
   padding: 6px 10px;
 }
@@ -2063,79 +2014,6 @@ html.venster-open body {
 
 .meldingen-log small {
   color: var(--tekst-zacht);
-}
-
-.alle-stemmingen summary {
-  cursor: pointer;
-  font-family: var(--font-kop);
-  font-weight: 700;
-  font-size: 1.05rem;
-}
-
-.alle-stemmingen__dag h3 {
-  margin: 14px 0 6px;
-  font-size: 0.95rem;
-}
-
-.alle-stemmingen__dag h3::first-letter {
-  text-transform: uppercase;
-}
-
-.alle-stemmingen ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.alle-stemmingen li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-kop);
-}
-
-.alle-stemmingen li > span:first-child {
-  display: flex;
-  flex-direction: column;
-}
-
-.alle-stemmingen small {
-  color: var(--tekst-zacht);
-  font-size: 0.8rem;
-}
-
-.alle-stemmingen li.is-voorbij {
-  opacity: 0.6;
-}
-
-.stemming--home {
-  border: 2px solid var(--accent);
-}
-
-.winnaars {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.winnaars li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  font-family: var(--font-kop);
-}
-
-.winnaars__naam {
-  font-size: 1.15rem;
-  text-align: right;
 }
 
 .correcties {
