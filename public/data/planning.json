@@ -51,7 +51,7 @@
     {
       "datum": "2027-03-09",
       "titel": "Skidag 3",
-      "kopzin": "Sten heeft geen zin om dingen te regelen. Ook niet in jou.",
+      "kopzin": "Sten heeft geen zin om dingen te regelen, hij is te brak.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:00", "titel": "Naar de gletsjer", "omschrijving": "Vroeg omhoog, dan is de sneeuw boven het mooist. Warme laag aan, het kan koud zijn op 3200 meter.", "locatie": "Jandri Express", "melding": true },
