@@ -14,7 +14,7 @@
     {
       "datum": "2027-03-06",
       "titel": "Aankomst",
-      "kopzin": "Je hebt 12 uur in een bus geslapen en je ruikt naar een warme tosti. Douchen.",
+      "kopzin": "Je hebt 12 uur in een bus geslapen en je ruikt naar een natte tosti. Douchen.",
       "items": [
         { "tijd": "09:00", "titel": "Aankomst in Les Deux Alpes", "omschrijving": "Bagage in de bagageruimte van het verblijf. Daarna ontbijten in het dorp.", "gewicht": "hoog" },
         { "tijd": "11:00", "titel": "Ski’s huren", "omschrijving": "Neem je schoenmaat en lengte mee. De verhuur is gereserveerd op naam van Tweeslag.", "locatie": "Skiverhuur in het centrum", "melding": true },
@@ -38,7 +38,7 @@
     {
       "datum": "2027-03-08",
       "titel": "Skidag 2",
-      "kopzin": "Een berg is gewoon een heuvel die te veel aan de proteïneshakes heeft gezeten.",
+      "kopzin": "Gisteren was een opwarmertje. Vandaag gaat de berg je persoonlijk leren kennen.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Vrij skiën", "omschrijving": "Ga met je eigen groepje op pad. Spreek een vast verzamelpunt af." },
@@ -51,7 +51,7 @@
     {
       "datum": "2027-03-09",
       "titel": "Skidag 3",
-      "kopzin": "Sten heeft geen zin om dingen te regelen, hij is te brak.",
+      "kopzin": "Elke gondel heeft een noodrem. Jij niet. Kies dus alvast een zachte boom uit.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:00", "titel": "Naar de gletsjer", "omschrijving": "Vroeg omhoog, dan is de sneeuw boven het mooist. Warme laag aan, het kan koud zijn op 3200 meter.", "locatie": "Jandri Express", "melding": true },
@@ -73,7 +73,7 @@
     {
       "datum": "2027-03-11",
       "titel": "Skidag 5",
-      "kopzin": "Groepsfoto om 16:00. Ga staan alsof je de berg vanochtend contant hebt gekocht.",
+      "kopzin": "Groepsfoto om 16:00. Ga staan alsof je de eigenaar bent van den berg.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Vrij skiën" },
@@ -85,7 +85,7 @@
     {
       "datum": "2027-03-12",
       "titel": "Skidag 6",
-      "kopzin": "Laatste skidag. Wie nu nog geen zwarte heeft gedaan, sterft als blauwe piste.",
+      "kopzin": "Laatste skidag. Wie nu nog geen zwarte piste heeft gedaan, wordt achtergelaten. In de bus is geen plek voor lafaards.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Laatste volle skidag", "omschrijving": "Nog één keer naar boven. Geniet ervan!", "gewicht": "hoog" },
@@ -96,7 +96,7 @@
     {
       "datum": "2027-03-13",
       "titel": "Terugreis",
-      "kopzin": "Tel je tassen. Wat je in Frankrijk laat liggen, wordt Frans en komt nooit meer terug.",
+      "kopzin": "Tel je tassen. Wat je hier laat liggen, is binnen een uur een Franse kolonie.",
       "tijdlijn": true,
       "items": [
         { "tijd": "09:00", "titel": "Ski’s inleveren", "omschrijving": "Of skiën tot de middag en daarna inleveren. Uiterlijk 15:00.", "locatie": "Skiverhuur in het centrum", "melding": true },
