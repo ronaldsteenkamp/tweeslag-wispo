@@ -193,6 +193,12 @@
   margin-top: 8px;
 }
 
+/* Tijdens de reis even veel kop als ervoor (aftellen met zin, ± 330 px). Het bergvlak loopt tot de
+   onderkant van de kop (bergen.css), dus de extra hoogte laat meer van hetzelfde landschap zien */
+.homekop--dag {
+  min-height: calc(var(--boven) + 330px);
+}
+
 .homekop--dag .homekop__titel {
   margin-top: 0;
   font-size: clamp(38px, 12vw, 48px);
