@@ -47,15 +47,11 @@ type Fase = 'voor' | 'vertrekdag' | 'tijdens' | 'na'
 const vertrek = lokaalNaarDate(config.vertrek)
 const vertrekTijd = config.vertrek.slice(11)
 
-/** Pistekleur bij een soort activiteit: rustig = groen, op de berg = blauw, feest = rood, verplicht = zwart */
-type Kleur = 'groen' | 'blauw' | 'rood' | 'zwart' | 'licht'
-function kleurVoor(titel: string): Kleur {
-  const t = titel.toLowerCase()
-  if (/bus|vertrek|verzamel|aankomst|inlever|uitcheck|inchecken|ophalen/.test(t)) return 'zwart'
-  if (/apr[eè]s|feest|karaoke|quiz|spelletjes|prijs/.test(t)) return 'rood'
-  if (/ontbijt|lunch|diner|fondue|stop|douche/.test(t)) return 'groen'
-  return 'blauw'
-}
+/**
+ * Kleur van een bord. Pistekleuren alleen waar ze iets betekenen (status, een echte piste); de
+ * activiteiten van de dag staan in de clubkleur: 'club' (lijn) en 'clubvol' (gevuld, een hoogtepunt).
+ */
+type Kleur = 'groen' | 'blauw' | 'rood' | 'zwart' | 'licht' | 'club' | 'clubvol'
 function icoonVoor(titel: string): IcoonNaam {
   const t = titel.toLowerCase()
   if (/verzamel/.test(t)) return 'groep'
@@ -534,7 +530,7 @@ function Afdaling({ dag, nu }: { dag: Dag; nu?: Date }) {
               key={`${i.tijd}-${i.titel}-${n}`}
               className={`afdaling__item${i.status === 'voorbij' || vervallen ? ' is-voorbij' : ''}${bezig ? ' is-nu' : ''}`}
             >
-              <Bord kleur={kleurVoor(i.titel)} icoon={icoonVoor(i.titel)} vierkant={!!i.optioneel} />
+              <Bord kleur={i.gewicht === 'hoog' ? 'clubvol' : 'club'} icoon={icoonVoor(i.titel)} vierkant={!!i.optioneel} />
               <time>{i.tijd}</time>
               <div>
                 {bezig && <span className="afdaling__nu">Nu</span>}
@@ -673,34 +669,62 @@ function Borden({ naam, naarTab }: { naam: string | null; naarTab: (t: Tab) => v
   const eigenKamer = naam ? kamers?.kamers.find((k) => k.bewoners.includes(naam))?.nummer : undefined
   const plek = eigenKamer && klassement ? klassement.kamers.findIndex((k) => k.kamer === eigenKamer) + 1 : 0
   return (
-    <nav className="borden" aria-label="Snel naar">
-      <button type="button" onClick={() => naarTab('spel')}>
-        <Bord kleur="zwart" icoon="spel" />
-        <b>Spel</b>
-        <small>{plek > 0 ? `Kamer ${eigenKamer} staat ${plek}e` : 'Challenges van vandaag'}</small>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
+    <nav className="liftkaartjes" aria-label="Snel naar">
+      <Liftkaartje
+        icoon="spel"
+        strook={plek > 0 ? `${plek}e` : 'Spel'}
+        titel="Challenges"
+        onder={plek > 0 ? `Kamer ${eigenKamer} staat ${plek}e` : 'De dagkaart van vandaag'}
+        onKlik={() => naarTab('spel')}
+      />
+      <Liftkaartje
+        icoon="rad"
+        strook="Rad"
+        titel="Wie is de klos?"
+        onder="Het rad en het Jaccasino"
+        onKlik={() => {
           schrijf('spel.onderdeel', 'rad')
           naarTab('spel')
         }}
-      >
-        <Bord kleur="groen" icoon="rad" />
-        <b>Rad</b>
-        <small>Wie moet er klossen?</small>
-      </button>
-      <button type="button" onClick={() => (window.location.hash = '#fotos')}>
-        <Bord kleur="rood" icoon="camera" />
-        <b>Foto’s</b>
-        <small>Het clubblad</small>
-      </button>
-      <button type="button" onClick={() => naarTab('kaart')}>
-        <Bord kleur="blauw" icoon="kaart" vierkant />
-        <b>Kaart</b>
-        <small>Wie is waar</small>
-      </button>
+      />
+      <Liftkaartje
+        icoon="camera"
+        strook="Foto’s"
+        titel="Clubblad"
+        onder="Kiekjes en stukjes van de groep"
+        onKlik={() => (window.location.hash = '#fotos')}
+      />
+      <Liftkaartje icoon="kaart" strook="Kaart" titel="Pistekaart" onder="Wie is waar op de berg" onKlik={() => naarTab('kaart')} />
     </nav>
+  )
+}
+
+/** Een liftkaartje (zelfde taal als het skipas-blad en de dagkaart): afscheurstrook, perforatie, liftnaam */
+function Liftkaartje({
+  icoon,
+  strook,
+  titel,
+  onder,
+  onKlik,
+}: {
+  icoon: IcoonNaam
+  strook: string
+  titel: string
+  onder: string
+  onKlik: () => void
+}) {
+  return (
+    <button type="button" className="liftkaartje" onClick={onKlik}>
+      <span className="liftkaartje__strook" aria-hidden="true">
+        <Icoon naam={icoon} grootte={22} />
+        <small>{strook}</small>
+      </span>
+      <span className="liftkaartje__tekst">
+        <b>{titel}</b>
+        <small>{onder}</small>
+      </span>
+      <Icoon naam="pijl" grootte={18} className="liftkaartje__pijl" />
+    </button>
   )
 }
 

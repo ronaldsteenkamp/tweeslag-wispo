@@ -4620,21 +4620,34 @@ html[data-zuinig] .sneeuw {
   font-size: 0.85rem;
   opacity: 0.85;
 }
-/* Rad: de keuze van het rad staat in de kop (lichte knoppen op donkerblauw) */
+/* Onderdeel kiezen in de kop: ruiters, zoals de tabbladen van een kaartenbak. Geen pil eromheen;
+   het gekozen tabblad is papier en steekt iets hoger uit, de rest is half doorzichtig. */
 .schermkop__keuze .segment {
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  align-items: end;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
 }
 
 .schermkop__keuze .segment__knop {
   min-height: 44px;
-  color: rgba(255, 255, 255, 0.85);
+  border-radius: var(--rond-bord) var(--rond-bord) 2px 2px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
 }
 
 .schermkop__keuze .segment__knop.is-actief {
-  background: var(--papier-vlak);
+  min-height: 50px;
+  background: var(--papier);
   color: var(--inkt);
   box-shadow: none;
+}
+
+.schermkop__keuze .segment__knop:focus-visible {
+  outline: 3px solid var(--ijsblauw);
+  outline-offset: 2px;
 }
 
 .schermkop__keuze .segment__knop:disabled {
@@ -5092,21 +5105,27 @@ button.badge {
   margin-bottom: 4px;
 }
 
-/* Segmenten in de kop: Barlow, rustig */
-.schermkop__keuze .segment__knop {
-  font-family: var(--font);
-  font-weight: 600;
-  font-size: 0.95rem;
+/* Ruiters in de kop: smalle koppenletter, zoals de bovenregels.
+   Dubbele klasse: anders wint '.ks button:not(.knop)' uit kamers.css op Groep. */
+.schermkop__keuze .segment .segment__knop {
+  font-family: var(--font-smal);
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
 }
 
-/* Vier segmenten (Spel): iets kleiner, zodat 'Challenges' op 360 px past */
+/* Vijf ruiters (Spel): breedte naar de tekst, zodat 'Klassement' en 'Busbingo' op 360 px passen */
 .schermkop__keuze .segment--vier .segment__knop {
-  padding: 0 2px;
-  font-size: 0.85rem;
+  padding: 0 7px;
+  font-size: 0.95rem;
 }
 @media (max-width: 374px) {
+  .schermkop__keuze .segment--vier {
+    gap: 2px;
+  }
   .schermkop__keuze .segment--vier .segment__knop {
-    font-size: 0.78rem;
+    padding: 0 3px;
+    font-size: 0.86rem;
   }
 }
 

@@ -18,10 +18,15 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      // Het logo rechtstreeks in het laadscherm van index.html (geen apart verzoek, dus geen leeg moment)
+      // Het woordmerk rechtstreeks in het laadscherm van index.html (geen apart verzoek, dus geen leeg moment)
       name: 'logo-in-laadscherm',
       transformIndexHtml: (html) =>
-        html.replace('<!--logo-->', readFileSync(new URL('./public/logo.svg', import.meta.url), 'utf8').trim()),
+        html.replace(
+          '<!--logo-->',
+          readFileSync(new URL('./public/img/2slag-wit.svg', import.meta.url), 'utf8')
+            .trim()
+            .replace(' role="img" aria-label="2slag"', ' class="laden__merk"'),
+        ),
     },
     {
       // De lettertypes meteen meeladen met de pagina. Anders vraagt de browser ze pas aan als de

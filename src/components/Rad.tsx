@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Icoon } from './Icoon'
+import { Icoon, type IcoonNaam } from './Icoon'
 import { PISTE_KLEUREN, useData, type Kamers, type PisteKleur, type Rad as RadData } from '../lib/data'
 import { useToonNaam } from '../lib/bijnamen'
 import { lees, useOpgeslagen } from '../lib/opslag'
@@ -22,12 +22,12 @@ import '../styles/rad.css'
 
 type Soort = 'klos' | 'piste' | 'drankje' | 'eigen' | 'casino'
 
-const SOORTEN: { waarde: Soort; label: string }[] = [
-  { waarde: 'klos', label: 'Klos' },
-  { waarde: 'piste', label: 'Piste' },
-  { waarde: 'drankje', label: 'Drankje' },
-  { waarde: 'eigen', label: 'Eigen' },
-  { waarde: 'casino', label: 'Casino' },
+const SOORTEN: { waarde: Soort; label: string; icoon: IcoonNaam }[] = [
+  { waarde: 'klos', label: 'Klos', icoon: 'persoon' },
+  { waarde: 'piste', label: 'Piste', icoon: 'berg' },
+  { waarde: 'drankje', label: 'Drankje', icoon: 'glas' },
+  { waarde: 'eigen', label: 'Eigen', icoon: 'potlood' },
+  { waarde: 'casino', label: 'Casino', icoon: 'rad' },
 ]
 
 /** Wie op zijn eigen telefoon bij het klos-rad altijd zelf de klos is */
@@ -171,7 +171,7 @@ function Rad({
 
   const keuzebalk = (
     <div
-      className="segment segment--vijf"
+      className="radkeuze"
       role="tablist"
       aria-label="Welk rad"
       onKeyDown={tabToetsen(
@@ -187,10 +187,11 @@ function Rad({
           role="tab"
           aria-selected={soort === s.waarde}
           tabIndex={soort === s.waarde ? 0 : -1}
-          className={`segment__knop${soort === s.waarde ? ' is-actief' : ''}`}
+          className={`radkeuze__kaart radkeuze__kaart--${s.waarde}${soort === s.waarde ? ' is-actief' : ''}`}
           onClick={() => setSoort(s.waarde)}
           disabled={bezig || casinoBezig}
         >
+          <Icoon naam={s.icoon} grootte={20} />
           {s.label}
         </button>
       ))}
