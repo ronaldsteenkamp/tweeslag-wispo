@@ -18,7 +18,7 @@ import { useFotos } from '../lib/fotos'
 import { heeftIets, useMijnProfiel } from '../lib/profiel'
 import { platform } from '../lib/installatie'
 import { useNu } from '../lib/nu'
-import { lees, schrijf, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
+import { lees, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
 import { testDataAan, testFiches } from '../lib/testdata'
 import { dagStatus, duur, type ItemMetStatus } from '../lib/programma'
 import { useKlassement } from '../lib/scorebord'
@@ -170,7 +170,7 @@ export default function Home({
                 titel="Busbingo"
                 onder="Jouw kaart staat klaar. Wie heeft als eerste een rij vol?"
                 onKlik={() => {
-                  schrijf('spel.onderdeel', 'bingo')
+                  schrijfEnMeld('spel.onderdeel', 'bingo')
                   naarTab('spel')
                 }}
               />
@@ -688,7 +688,7 @@ function OpDeBerg({
         titel="Wie is de klos?"
         onder="Het rad en het Jaccasino"
         onKlik={() => {
-          schrijf('spel.onderdeel', 'rad')
+          schrijfEnMeld('spel.onderdeel', 'rad')
           naarTab('spel')
         }}
       />
@@ -829,7 +829,7 @@ function CasinoEindstand() {
         titel="Jaccasino"
         knop="Casino"
         onKlik={() => {
-          schrijf('spel.onderdeel', 'rad')
+          schrijfEnMeld('spel.onderdeel', 'rad')
           window.location.hash = '#spel'
         }}
       />
@@ -867,7 +867,7 @@ function KamerRij({ naam, naarGroep }: { naam: string | null; naarGroep: () => v
           : `Indeling in ${kamers.verblijf ?? config.bestemming}`
       }
       onKlik={() => {
-        schrijf('groep.onderdeel', 'kamers')
+        schrijfEnMeld('groep.onderdeel', 'kamers')
         naarGroep()
       }}
     />
