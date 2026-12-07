@@ -163,8 +163,8 @@ export default function Home({
               <Kopje titel="Vandaag" knop="Planning" onKlik={() => naarTab('planning')} />
               <Afdaling dag={dag} nu={nu} />
             </section>
-            <section>
-              <h2 className="home__kopje">Voor onderweg</h2>
+            {/* Dezelfde rijen als op de berg, met de busbingo voorop */}
+            <OpDeBerg titel="Voor onderweg" naam={naam} nu={nu} naarTab={naarTab} naarWeer={naarWeer} profielOpen={profielOpen}>
               <Rij
                 bord={<Bord kleur="licht" icoon="bus" vierkant />}
                 titel="Busbingo"
@@ -174,7 +174,7 @@ export default function Home({
                   naarTab('spel')
                 }}
               />
-            </section>
+            </OpDeBerg>
             <InstallatieBanner />
           </>
         )}
@@ -188,7 +188,7 @@ export default function Home({
                 <Afdaling dag={dag} nu={nu} />
               </section>
             )}
-            <OpDeBerg naam={naam} nu={nu} naarTab={naarTab} naarWeer={naarWeer} profielOpen={profielOpen} />
+            <OpDeBerg titel="Op de berg" naam={naam} nu={nu} naarTab={naarTab} naarWeer={naarWeer} profielOpen={profielOpen} />
             <StemmingOpHome naarStemmen={naarStemmen} />
             <FotoStrip naarFotomuur={() => (window.location.hash = '#fotos')} />
             <InstallatieBanner />
@@ -653,14 +653,19 @@ function WeerRij({ nu, naarWeer }: { nu: Date; naarWeer: () => void }) {
   )
 }
 
-/** Tijdens de reis: zelfde rijen als 'Voor de bus', met het weer bovenaan */
+/** Vertrekdag en tijdens de reis: zelfde rijen als 'Voor de bus', met het weer bovenaan */
 function OpDeBerg({
+  titel,
   naam,
   nu,
   naarTab,
   naarWeer,
   profielOpen,
+  children,
 }: {
+  titel: string
+  /** Rijen vóór het weer (bijv. de busbingo op de vertrekdag) */
+  children?: ReactNode
   naam: string | null
   nu: Date
   naarTab: (t: Tab) => void
@@ -674,7 +679,8 @@ function OpDeBerg({
   const plek = eigenKamer && klassement ? klassement.kamers.findIndex((k) => k.kamer === eigenKamer) + 1 : 0
   return (
     <section>
-      <h2 className="home__kopje">Op de berg</h2>
+      <h2 className="home__kopje">{titel}</h2>
+      {children}
       <WeerRij nu={nu} naarWeer={naarWeer} />
       {profielOpen && <ProfielRij />}
       <Rij
