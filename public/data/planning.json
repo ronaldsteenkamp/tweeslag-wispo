@@ -4,7 +4,7 @@
     {
       "datum": "2027-03-05",
       "titel": "Vertrek",
-      "kopzin": "Paspoort, pinpas, oordopjes. Sten gaat het niet voor je regelen.",
+      "kopzin": "Laatste kans om je moeder te bellen. Vanaf nu ben je eigendom van de bus.",
       "items": [
         { "tijd": "18:30", "titel": "Verzamelen", "omschrijving": "Bagage inladen. Skischoenen in de handbagage, dan heb je ze zeker bij aankomst.", "locatie": "Parkeerplaats bij de sporthal", "melding": true },
         { "tijd": "19:30", "titel": "Vertrek bus", "omschrijving": "Op tijd zijn! De bus wacht niet.", "locatie": "Parkeerplaats bij de sporthal", "melding": true, "gewicht": "hoog" },
@@ -14,7 +14,7 @@
     {
       "datum": "2027-03-06",
       "titel": "Aankomst",
-      "kopzin": "Eerst ski’s, dan de kamer, dan pas après-ski. In die volgorde, ja.",
+      "kopzin": "Je hebt 12 uur in een bus geslapen en je ruikt naar een warme tosti. Douchen.",
       "items": [
         { "tijd": "09:00", "titel": "Aankomst in Les Deux Alpes", "omschrijving": "Bagage in de bagageruimte van het verblijf. Daarna ontbijten in het dorp.", "gewicht": "hoog" },
         { "tijd": "11:00", "titel": "Ski’s huren", "omschrijving": "Neem je schoenmaat en lengte mee. De verhuur is gereserveerd op naam van Tweeslag.", "locatie": "Skiverhuur in het centrum", "melding": true },
@@ -26,7 +26,7 @@
     {
       "datum": "2027-03-07",
       "titel": "Skidag 1",
-      "kopzin": "Zorg dat je niks breekt vandaag. Het is pas dag 3.",
+      "kopzin": "Zorg dat je niks breekt vandaag. Gips past niet in een skischoen.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "omschrijving": "Smeer een lunchpakket als je op de berg wilt eten.", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Inskiën in groepjes", "omschrijving": "Beginners, gevorderden en de snelle groep. Rustig beginnen op de blauwe pistes.", "locatie": "Onderstation Jandri Express", "melding": true },
@@ -38,7 +38,7 @@
     {
       "datum": "2027-03-08",
       "titel": "Skidag 2",
-      "kopzin": "Spierpijn is gewoon zwakte die je lichaam verlaat.",
+      "kopzin": "Een berg is gewoon een heuvel die te veel aan de proteïneshakes heeft gezeten.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Vrij skiën", "omschrijving": "Ga met je eigen groepje op pad. Spreek een vast verzamelpunt af." },
@@ -51,7 +51,7 @@
     {
       "datum": "2027-03-09",
       "titel": "Skidag 3",
-      "kopzin": "Sten heeft geen zin om dingen te regelen. Regel het zelf.",
+      "kopzin": "Sten heeft geen zin om dingen te regelen. Ook niet in jou.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:00", "titel": "Naar de gletsjer", "omschrijving": "Vroeg omhoog, dan is de sneeuw boven het mooist. Warme laag aan, het kan koud zijn op 3200 meter.", "locatie": "Jandri Express", "melding": true },
@@ -62,7 +62,7 @@
     {
       "datum": "2027-03-10",
       "titel": "Skidag 4",
-      "kopzin": "Wie zijn broodje in de fondue laat vallen, geeft een rondje.",
+      "kopzin": "Halverwege. Je lever heeft een klacht ingediend. Klacht afgewezen.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Afdaling naar Venosc", "omschrijving": "Voor de gevorderden: naar het dorpje Venosc en met de gondel terug.", "locatie": "Venosc", "melding": true },
@@ -73,7 +73,7 @@
     {
       "datum": "2027-03-11",
       "titel": "Skidag 5",
-      "kopzin": "Groepsfoto om 16:00. Kijk alsof je nog nooit bent gevallen.",
+      "kopzin": "Groepsfoto om 16:00. Ga staan alsof je de berg vanochtend contant hebt gekocht.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Vrij skiën" },
@@ -85,7 +85,7 @@
     {
       "datum": "2027-03-12",
       "titel": "Skidag 6",
-      "kopzin": "Laatste volle skidag. Zorg dat je niks breekt, de bus wacht niet op het gips.",
+      "kopzin": "Laatste skidag. Wie nu nog geen zwarte heeft gedaan, sterft als blauwe piste.",
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Laatste volle skidag", "omschrijving": "Nog één keer naar boven. Geniet ervan!", "gewicht": "hoog" },
@@ -96,7 +96,7 @@
     {
       "datum": "2027-03-13",
       "titel": "Terugreis",
-      "kopzin": "Tel je tassen. Een skischoen in Frankrijk is een skischoen voor altijd.",
+      "kopzin": "Tel je tassen. Wat je in Frankrijk laat liggen, wordt Frans en komt nooit meer terug.",
       "tijdlijn": true,
       "items": [
         { "tijd": "09:00", "titel": "Ski’s inleveren", "omschrijving": "Of skiën tot de middag en daarna inleveren. Uiterlijk 15:00.", "locatie": "Skiverhuur in het centrum", "melding": true },
@@ -108,7 +108,7 @@
     {
       "datum": "2027-03-14",
       "titel": "Thuiskomst",
-      "kopzin": "Je bent er weer. Wassen die skisokken, alsjeblieft.",
+      "kopzin": "Je bent thuis. Niemand roept hier nog santé terug. Dit is je leven nu.",
       "items": [
         { "tijd": "08:00", "titel": "Aankomst", "omschrijving": "Verwachte aankomsttijd. De reisleiding stuurt onderweg een update in de groepsapp.", "locatie": "Parkeerplaats bij de sporthal", "gewicht": "hoog" }
       ]
