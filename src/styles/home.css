@@ -167,19 +167,6 @@
   height: 120px;
 }
 
-/* Alleen nog het dal (Home op de vertrekdag) */
-.homekop__berg {
-  display: block;
-  width: calc(100% + 40px);
-  height: 96px;
-  margin: 6px -20px -1px;
-}
-
-.homekop__berg--laag {
-  height: 44px;
-}
-
-.homekop__berg .dal,
 .affiche .dal {
   fill: var(--h-papier);
 }
@@ -701,106 +688,6 @@
   text-transform: uppercase;
 }
 
-/* ---------- Liftkaartjes (tijdens) ----------
- * Zelfde taal als het skipas-blad en de dagkaart: links een afscheurstrook met icoon, dan een
- * gestippelde perforatie met twee uitsparingen, rechts de 'liftnaam'. Volle breedte: groot tapvlak. */
-
-.liftkaartjes {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.liftkaartje {
-  --strook: 78px;
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  min-height: 68px;
-  padding: 0;
-  border: 1px solid var(--h-lijn);
-  border-radius: var(--rond-bord);
-  background: var(--h-kaart);
-  color: var(--h-inkt);
-  text-align: left;
-  touch-action: manipulation;
-  transition: transform var(--duur-tik) var(--gemak), background-color var(--duur-wissel) var(--gemak);
-}
-
-/* De uitsparingen boven en onder de perforatie (in de kleur van het papier) */
-.liftkaartje::before,
-.liftkaartje::after {
-  content: '';
-  position: absolute;
-  left: calc(var(--strook) - 7px);
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--h-papier);
-  box-shadow: inset 0 0 0 1px var(--h-lijn);
-  clip-path: inset(50% 0 0 0);
-}
-
-.liftkaartje::before {
-  top: -8px;
-}
-
-.liftkaartje::after {
-  bottom: -8px;
-  clip-path: inset(0 0 50% 0);
-}
-
-.liftkaartje:active {
-  transform: scale(0.98);
-  background: var(--papier-diep);
-  transition-duration: 0ms;
-}
-
-.liftkaartje__strook {
-  flex: none;
-  width: var(--strook);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  border-right: 2px dashed var(--h-lijn);
-}
-
-.liftkaartje__strook small {
-  font: 700 12px/1 var(--h-smal);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--h-zacht);
-}
-
-.liftkaartje__tekst {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  padding: 10px 8px 10px 16px;
-}
-
-.liftkaartje__tekst b {
-  font: 700 22px/1 var(--h-smal);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.liftkaartje__tekst small {
-  font: 14px/1.3 var(--h-tekst);
-  color: var(--h-zacht);
-}
-
-.liftkaartje__pijl {
-  align-self: center;
-  flex: none;
-  margin-right: 14px;
-}
-
 /* ---------- Ná: ansichtkaarten en eindstand ---------- */
 
 .ansichten {
@@ -1145,9 +1032,5 @@
 @media (max-width: 370px) {
   .homekop__titel small {
     font-size: 19px;
-  }
-
-  .liftkaartje__tekst small {
-    font-size: 13px;
   }
 }
