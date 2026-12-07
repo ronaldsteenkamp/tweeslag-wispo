@@ -1,5 +1,5 @@
 {
-  "_uitleg": "Inhoud van het spel. Challenges gaan open op de 'datum' (vanaf 'openOm', standaard 07:00). Elke challenge heeft een uniek 'id' (kleine letters, geen spaties): verander dat niet meer tijdens de reis, anders raken mensen hun vinkje kwijt. Busbingo: zet er minstens 24 vakjes in; bij meer kiest de app per telefoon willekeurig 24 vakjes. Het middelste vakje is een vrij vakje. Met 'bewijs': 'stukje' opent een challenge meteen het scherm om een stukje te schrijven (een foto mag dan als alternatief); zonder 'bewijs' is het een foto-challenge.",
+  "_uitleg": "Inhoud van het spel. Challenges gaan open op de 'datum' (vanaf 'openOm', standaard 07:00). Elke challenge heeft een uniek 'id' (kleine letters, geen spaties): verander dat niet meer tijdens de reis, anders raken mensen hun vinkje kwijt. Busbingo: zet er minstens 24 vakjes in; bij meer kiest de app per telefoon willekeurig 24 vakjes. Het middelste vakje is een vrij vakje. Met 'bewijs': 'stukje' opent een challenge meteen het scherm om een stukje te schrijven (een foto mag dan als alternatief); zonder 'bewijs' is het een foto-challenge. Een challenge met 'punten': 0 is voor de saus: hij telt niet mee (zo is dagkaart 10, na de prijsuitreiking in de terugbus).",
   "punten": {
     "bingoVakje": 2,
     "bingoRij": 10,
@@ -81,9 +81,9 @@
     {
       "datum": "2027-03-14",
       "items": [
-        { "id": "zombiebus", "titel": "Zombiebus", "omschrijving": "Maak een foto van de terugbus vroeg in de ochtend: open monden, kwijl op de schouder van je buurman, iemand die nog steeds zijn skihelm op heeft. Wie slaapt, verliest.", "punten": 10 },
-        { "id": "compliment", "titel": "Complimentje", "omschrijving": "Een compliment aan de VakanCie. Overdrijven mag, slijmen ook, maar het moet wel gemeend zijn.", "punten": 10, "bewijs": "stukje" },
-        { "id": "thuis", "titel": "Weer thuis", "omschrijving": "Stuur een foto van het allereerste wat je doet als je weer thuis bent: op de bank ploffen, de wasmachine aanzetten, de kat knuffelen, met je skischoenen nog aan in bed. Wat het ook is, op de foto ermee.", "punten": 5 }
+        { "id": "zombiebus", "titel": "Zombiebus", "omschrijving": "Maak een foto van de terugbus vroeg in de ochtend: open monden, kwijl op de schouder van je buurman, iemand die nog steeds zijn skihelm op heeft. Wie slaapt, verliest.", "punten": 0 },
+        { "id": "compliment", "titel": "Complimentje", "omschrijving": "Een compliment aan de VakanCie. Overdrijven mag, slijmen ook, maar het moet wel gemeend zijn.", "punten": 0, "bewijs": "stukje" },
+        { "id": "thuis", "titel": "Weer thuis", "omschrijving": "Stuur een foto van het allereerste wat je doet als je weer thuis bent: op de bank ploffen, de wasmachine aanzetten, de kat knuffelen, met je skischoenen nog aan in bed. Wat het ook is, op de foto ermee.", "punten": 0 }
       ]
     }
   ],
