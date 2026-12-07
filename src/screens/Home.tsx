@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Klep } from '../components/Klep'
 import { DataStatus } from '../components/DataStatus'
 import { Icoon, type IcoonNaam } from '../components/Icoon'
@@ -95,6 +95,8 @@ export default function Home({
   const reis = reisFase(nu)
   const fase: Fase = reis === 'voor' && index === 0 ? 'vertrekdag' : reis
   const dag = index >= 0 ? dagen[index] : undefined
+  // Reisdagen (de vertrekdag ook nog na het vertrek van de bus) tonen in de kop de tijdlijn van de dag
+  const reisdag = index === 0 || dag?.tijdlijn === true
 
   // Naar Spel → Stemmen, eventueel meteen met één stemming open (biljet of telavond)
   const naarStemmen = (id?: string) => {
@@ -108,8 +110,11 @@ export default function Home({
   return (
     <div className="scherm home">
       {fase === 'voor' && <KopVoor naam={naam} pak={pak} />}
-      {fase === 'vertrekdag' && dag && <KopVertrekdag nu={nu} naam={naam} dag={dag} />}
-      {fase === 'tijdens' && <KopDag nu={nu} naam={naam} dag={dag} index={index} aantal={dagen.length} naarWeer={naarWeer} />}
+      {fase === 'vertrekdag' && dag && <KopReisdag nu={nu} naam={naam} dag={dag} boven={`${datumLabel(dag.datum)} · vandaag`} />}
+      {fase === 'tijdens' && reisdag && dag && (
+        <KopReisdag nu={nu} naam={naam} dag={dag} boven={`${datumLabel(dag.datum, 'kort')} maart · dag ${index + 1} van ${dagen.length}`} />
+      )}
+      {fase === 'tijdens' && !reisdag && <KopDag nu={nu} naam={naam} dag={dag} index={index} aantal={dagen.length} naarWeer={naarWeer} />}
       {fase === 'na' && <KopNa naam={naam} />}
 
       <div className="home__papier">
@@ -317,16 +322,17 @@ function KopVoor({ naam, pak }: { naam: string | null; pak: PakStand }) {
   )
 }
 
-function KopVertrekdag({ nu, naam, dag }: { nu: Date; naam: string | null; dag: Dag }) {
+/** Reisdag (heen en terug): het volgende moment groot, daaronder de tijdlijn van de dag */
+function KopReisdag({ nu, naam, dag, boven }: { nu: Date; naam: string | null; dag: Dag; boven: string }) {
   const { items } = dagStatus(dag, nu)
   const doorgaand = items.filter((i) => i.status !== 'vervallen')
-  // Het eerstvolgende moment (of wat nu bezig is)
-  const hoofd = doorgaand.find((i) => i.status === 'straks') ?? doorgaand.find((i) => i.status === 'bezig') ?? doorgaand[0]
-  const route = doorgaand.slice(0, 4)
+  // Het eerstvolgende moment, of wat nu bezig is; is alles voorbij, dan het laatste
+  const hoofd =
+    doorgaand.find((i) => i.status === 'straks') ?? doorgaand.find((i) => i.status === 'bezig') ?? doorgaand[doorgaand.length - 1]
   return (
     <header className="homekop">
       <Sneeuw aantal={8} />
-      <KopRij boven={`${datumLabel(dag.datum)} · vandaag`} naam={naam} />
+      <KopRij boven={boven} naam={naam} />
       {hoofd && (
         <h1 className="homekop__titel">
           {hoofd.tijd}
@@ -337,20 +343,72 @@ function KopVertrekdag({ nu, naam, dag }: { nu: Date; naam: string | null; dag: 
           </small>
         </h1>
       )}
-      <ol className="route" aria-label="Vandaag">
-        <li className="is-nu">
-          <span className="route__tijd">nu</span>
-        </li>
-        {route.map((i) => (
-          <li key={`${i.tijd}-${i.titel}`} className={i.status === 'voorbij' ? 'is-voorbij' : undefined}>
+      {dag.kopzin && <p className="homekop__zin">{dag.kopzin}</p>}
+      <Tijdlijn items={doorgaand} nu={nu} />
+      {/* Zelfde panorama als de andere dagen, met de vlag op La Meije */}
+      <Bergen className="homekop__bergen" camera={cameraVoor('home')} vlag={MEIJE} dalHoogte={22} />
+    </header>
+  )
+}
+
+/**
+ * Tijdlijn van een reisdag: een stip wordt ijsblauw zodra zijn tijd er is, en de lijn ertussen
+ * loopt mee met de klok (gemeten in beeldpunten, want de stippen staan niet even ver uit elkaar).
+ * Bij meer dan vier momenten schuift het venster mee.
+ */
+function Tijdlijn({ items, nu }: { items: ItemMetStatus[]; nu: Date }) {
+  const lijst = useRef<HTMLOListElement>(null)
+  const t = nu.getTime()
+  const gehaaldTotaal = items.filter((i) => i.start.getTime() <= t).length
+  const begin = Math.max(0, Math.min(items.length - 4, gehaaldTotaal - 2))
+  const zicht = items.slice(begin, begin + 4)
+  const gehaald = zicht.filter((i) => i.start.getTime() <= t).length
+  // Waar 'nu' staat, in stippen: 1,5 = halverwege de tweede en de derde
+  let plek = 0
+  if (gehaald >= zicht.length) plek = zicht.length - 1
+  else if (gehaald > 0) {
+    const a = zicht[gehaald - 1].start.getTime()
+    const b = zicht[gehaald].start.getTime()
+    plek = gehaald - 1 + (t - a) / (b - a)
+  }
+  useLayoutEffect(() => {
+    const ol = lijst.current
+    if (!ol) return
+    const meet = () => {
+      const stippen = [...ol.children] as HTMLElement[]
+      if (stippen.length < 2) return ol.style.setProperty('--tot', '0px')
+      const links = ol.getBoundingClientRect().left
+      // De stip zit links in de eerste, rechts in de laatste en midden in de andere (zie .route li)
+      const x = stippen.map((li, k) => {
+        const r = li.getBoundingClientRect()
+        return (k === 0 ? r.left + 7.5 : k === stippen.length - 1 ? r.right - 7.5 : r.left + r.width / 2) - links
+      })
+      const k = Math.min(Math.floor(plek), x.length - 1)
+      const px = k >= x.length - 1 ? x[x.length - 1] : x[k] + (plek - k) * (x[k + 1] - x[k])
+      ol.style.setProperty('--tot', `${Math.max(0, px - x[0]).toFixed(1)}px`)
+    }
+    meet()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(meet)
+    ro.observe(ol)
+    return () => ro.disconnect()
+  }, [plek, zicht.length])
+  return (
+    <ol ref={lijst} className="route" aria-label="Tijdlijn van vandaag">
+      {zicht.map((i, k) => {
+        const nuHier = k === gehaald - 1
+        return (
+          <li
+            key={`${i.tijd}-${i.titel}`}
+            className={nuHier ? 'is-nu' : k < gehaald ? 'is-gehaald' : undefined}
+            aria-current={nuHier ? 'time' : undefined}
+          >
             <span className="route__tijd">{i.tijd}</span>
             <span className="route__wat">{i.titel}</span>
           </li>
-        ))}
-      </ol>
-      {/* Zelfde panorama als de andere dagen; de vlag staat er al, want vandaag gaan we */}
-      <Bergen className="homekop__bergen" camera={cameraVoor('home')} vlag={MEIJE} dalHoogte={22} />
-    </header>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -392,8 +450,8 @@ function KopDag({
           </button>
         )}
       </div>
+      {dag?.kopzin && <p className="homekop__zin">{dag.kopzin}</p>}
       <Bergen className="homekop__bergen homekop__bergen--laag" camera={cameraVoor('home')} dalHoogte={12} />
-
     </header>
   )
 }
