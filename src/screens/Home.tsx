@@ -187,17 +187,9 @@ export default function Home({
                 <Afdaling dag={dag} nu={nu} />
               </section>
             )}
-            <Borden naam={naam} naarTab={naarTab} />
+            <OpDeBerg naam={naam} nu={nu} naarTab={naarTab} naarWeer={naarWeer} profielOpen={profielOpen} />
             <StemmingOpHome naarStemmen={naarStemmen} />
             <FotoStrip naarFotomuur={() => (window.location.hash = '#fotos')} />
-            {profielOpen && (
-              <section>
-                <ProfielRij />
-              </section>
-            )}
-            <section>
-              <LiftenRij />
-            </section>
             <InstallatieBanner />
           </>
         )}
@@ -355,9 +347,8 @@ function KopVertrekdag({ nu, naam, dag }: { nu: Date; naam: string | null; dag: 
           </li>
         ))}
       </ol>
-      <svg className="homekop__berg homekop__berg--laag" viewBox="0 0 390 40" preserveAspectRatio="none" aria-hidden="true">
-        <path className="dal" d="M0 40V28C70 18 140 30 210 24S340 16 390 26V40Z" />
-      </svg>
+      {/* Zelfde panorama als de andere dagen; de vlag staat er al, want vandaag gaan we */}
+      <Bergen className="homekop__bergen" camera={cameraVoor('home')} vlag={MEIJE} dalHoogte={22} />
     </header>
   )
 }
@@ -639,7 +630,7 @@ function ProfielRij() {
   )
 }
 
-/** Vóór de reis: zo is het nu op de berg */
+/** Vóór en tijdens de reis: zo is het nu op de berg */
 function WeerRij({ nu, naarWeer }: { nu: Date; naarWeer: () => void }) {
   const { weer, laden } = useWeer()
   const vandaag = datumISO(nu)
@@ -661,25 +652,38 @@ function WeerRij({ nu, naarWeer }: { nu: Date; naarWeer: () => void }) {
   )
 }
 
-/** Tijdens de reis: drie borden naar Spel, Fotomuur en Kaart */
-function Borden({ naam, naarTab }: { naam: string | null; naarTab: (t: Tab) => void }) {
+/** Tijdens de reis: zelfde rijen als 'Voor de bus', met het weer bovenaan */
+function OpDeBerg({
+  naam,
+  nu,
+  naarTab,
+  naarWeer,
+  profielOpen,
+}: {
+  naam: string | null
+  nu: Date
+  naarTab: (t: Tab) => void
+  naarWeer: () => void
+  profielOpen: boolean
+}) {
   const backend = useBackend()
   const { klassement } = useKlassement(backend.status !== 'uit')
   const { data: kamers } = useData('kamers')
   const eigenKamer = naam ? kamers?.kamers.find((k) => k.bewoners.includes(naam))?.nummer : undefined
   const plek = eigenKamer && klassement ? klassement.kamers.findIndex((k) => k.kamer === eigenKamer) + 1 : 0
   return (
-    <nav className="liftkaartjes" aria-label="Snel naar">
-      <Liftkaartje
-        icoon="spel"
-        strook={plek > 0 ? `${plek}e` : 'Spel'}
+    <section>
+      <h2 className="home__kopje">Op de berg</h2>
+      <WeerRij nu={nu} naarWeer={naarWeer} />
+      {profielOpen && <ProfielRij />}
+      <Rij
+        bord={<Bord kleur="blauw" icoon="spel" vierkant />}
         titel="Challenges"
-        onder={plek > 0 ? `Kamer ${eigenKamer} staat ${plek}e` : 'De dagkaart van vandaag'}
+        onder={plek > 0 ? `Kamer ${eigenKamer} staat ${plek}e in het klassement` : 'De dagkaart van vandaag'}
         onKlik={() => naarTab('spel')}
       />
-      <Liftkaartje
-        icoon="rad"
-        strook="Rad"
+      <Rij
+        bord={<Bord kleur="blauw" icoon="rad" vierkant />}
         titel="Wie is de klos?"
         onder="Het rad en het Jaccasino"
         onKlik={() => {
@@ -687,44 +691,20 @@ function Borden({ naam, naarTab }: { naam: string | null; naarTab: (t: Tab) => v
           naarTab('spel')
         }}
       />
-      <Liftkaartje
-        icoon="camera"
-        strook="Foto’s"
+      <Rij
+        bord={<Bord kleur="blauw" icoon="camera" vierkant />}
         titel="Clubblad"
         onder="Kiekjes en stukjes van de groep"
         onKlik={() => (window.location.hash = '#fotos')}
       />
-      <Liftkaartje icoon="kaart" strook="Kaart" titel="Pistekaart" onder="Wie is waar op de berg" onKlik={() => naarTab('kaart')} />
-    </nav>
-  )
-}
-
-/** Een liftkaartje (zelfde taal als het skipas-blad en de dagkaart): afscheurstrook, perforatie, liftnaam */
-function Liftkaartje({
-  icoon,
-  strook,
-  titel,
-  onder,
-  onKlik,
-}: {
-  icoon: IcoonNaam
-  strook: string
-  titel: string
-  onder: string
-  onKlik: () => void
-}) {
-  return (
-    <button type="button" className="liftkaartje" onClick={onKlik}>
-      <span className="liftkaartje__strook" aria-hidden="true">
-        <Icoon naam={icoon} grootte={22} />
-        <small>{strook}</small>
-      </span>
-      <span className="liftkaartje__tekst">
-        <b>{titel}</b>
-        <small>{onder}</small>
-      </span>
-      <Icoon naam="pijl" grootte={18} className="liftkaartje__pijl" />
-    </button>
+      <Rij
+        bord={<Bord kleur="zwart" icoon="kaart" vierkant />}
+        titel="Pistekaart"
+        onder="Wie is waar op de berg"
+        onKlik={() => naarTab('kaart')}
+      />
+      <LiftenRij />
+    </section>
   )
 }
 
