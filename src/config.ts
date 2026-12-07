@@ -12,6 +12,8 @@ export const config = {
   thuiskomst: '2027-03-14T08:00',
   /** Vanaf dit moment is het spel open (en begint het echte spel) */
   spelOpen: '2027-03-05T18:00',
+  /** Busbingo gaat dicht: na aankomst (09:00) met wat speling voor een late bus. Daarna telt de kaart nog wel mee */
+  bingoDicht: '2027-03-06T12:00',
   /**
    * true: het spel staat al open vóór spelOpen, als testperiode om uit te proberen (busbingo, stemmen,
    * klassement). Een dagkaart met challenges gaat ook dan pas op zijn eigen dag open; beheerders zien alle dagen.

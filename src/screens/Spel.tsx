@@ -32,6 +32,7 @@ import '../styles/spel.css'
 import '../styles/bewijs.css'
 
 const spelOpen = lokaalNaarDate(config.spelOpen)
+const bingoDicht = lokaalNaarDate(config.bingoDicht)
 const ONDERDELEN = [
   ['challenges', 'Challenges'],
   ['bingo', 'Busbingo'],
@@ -296,6 +297,7 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
           score={bingo}
           punten={data.punten}
           tekort={data.bingo.vakjes.length < 24}
+          dicht={nu >= bingoDicht}
           geluid={geluid}
           onWissel={(t) => setGemarkeerd((oud) => (oud.includes(t) ? oud.filter((x) => x !== t) : [...oud, t]))}
         />
@@ -662,10 +664,13 @@ function Bingo({
   score,
   punten,
   tekort,
+  dicht,
   geluid,
   onWissel,
 }: {
   kaart: string[]
+  /** Na aankomst: de kaart staat vast, de punten tellen nog mee */
+  dicht: boolean
   score: ReturnType<typeof bingoScore>
   punten: SpelData['punten']
   tekort: boolean
@@ -722,10 +727,16 @@ function Bingo({
 
   return (
     <>
-      <p className="spel__uitleg">
-        Busbingo voor in de nachtbus. Zie je het, omcirkel het. {punten.bingoVakje} punten per vakje, {punten.bingoRij} per rij
-        (ook kolommen en diagonalen) en {punten.bingoVolleKaart} voor een volle kaart.
-      </p>
+      {dicht ? (
+        <p className="spel__uitleg">
+          De bus is aangekomen, de busbingo zit erop. Je kaart staat vast en telt mee met {score.totaal} punten.
+        </p>
+      ) : (
+        <p className="spel__uitleg">
+          Busbingo voor in de nachtbus. Zie je het, omcirkel het. {punten.bingoVakje} punten per vakje, {punten.bingoRij} per rij
+          (ook kolommen en diagonalen) en {punten.bingoVolleKaart} voor een volle kaart.
+        </p>
+      )}
       {tekort && <p className="melding">Let op: spel.json heeft minder dan 24 busbingovakjes.</p>}
       <div className="lotto" role="grid" aria-label="Busbingo" ref={raster}>
         {Array.from({ length: 25 }, (_, i) => {
@@ -747,9 +758,9 @@ function Bingo({
               role="gridcell"
               className={`lotto__vak${aan ? ' is-aan' : ''}${netAan === i ? ' net-aan' : ''}`}
               aria-pressed={aan}
-              disabled={!tekst}
+              disabled={!tekst || dicht}
               onClick={() => {
-                if (!tekst) return
+                if (!tekst || dicht) return
                 setNetAan(aan ? null : i)
                 klank(aan ? 'papier' : 'pen', geluid)
                 if (!aan) trilSpel('tik', geluid)
