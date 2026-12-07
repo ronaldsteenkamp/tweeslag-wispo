@@ -4,7 +4,8 @@ import { audio, minderBeweging, ruisStoot, toon, tril as radTril } from './radmo
 /*
  * Geluid en trillen van het Spel ("stempelkaart"): alles gesynthetiseerd met Web Audio, dus geen
  * bestanden en het werkt offline. Eén knop in het Spel zet geluid en trillen samen aan of uit
- * (instelling 'spel.geluid', los van het rad).
+ * (instelling 'spel.geluid', los van het rad). Dezelfde instelling geldt voor de tik van knoppen die
+ * er overal hetzelfde uitzien: de ruiters in de kop (Segmenten) en de kopknop rechtsboven.
  */
 
 export const GELUID_SLEUTEL = 'spel.geluid'

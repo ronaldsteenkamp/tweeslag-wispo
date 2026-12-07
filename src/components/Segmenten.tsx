@@ -1,6 +1,9 @@
+import { klank, useSpelGeluid } from '../lib/spelgeluid'
+
 /**
  * Segmenten in de kop (Planning, Spel, Groep, Rad): één vorm voor 'onderdeel kiezen' in de hele app.
  * Staat als kind van <SchermKop>. Wisselen gaat met tikken; horizontaal vegen is voor de tabs.
+ * Elke ruiter tikt bij wisselen, op elk scherm hetzelfde (geluid volgt de instelling Geluid en trillen).
  */
 export function Segmenten<T extends string>({
   opties,
@@ -13,6 +16,7 @@ export function Segmenten<T extends string>({
   kies: (w: T) => void
   label: string
 }) {
+  const [geluid] = useSpelGeluid()
   return (
     <div className="schermkop__keuze">
       {/* Vijf opties (Spel): breedte naar de tekst, anders wordt 'Challenges' samengeperst */}
@@ -23,7 +27,10 @@ export function Segmenten<T extends string>({
             type="button"
             className={`segment__knop${waarde === w ? ' is-actief' : ''}`}
             aria-pressed={waarde === w}
-            onClick={() => kies(w)}
+            onClick={() => {
+              if (w !== waarde) klank('tik', geluid)
+              kies(w)
+            }}
           >
             {l}
           </button>
