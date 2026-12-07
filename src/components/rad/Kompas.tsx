@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { fractie } from '../../lib/rad'
 import { doelHoek, vakOnderPijl } from '../../lib/radwiskunde'
 import { draai, hoekRondMidden, koppelVegen, minderBeweging, tik, tril, uitslagGeluid } from '../../lib/radmotor'
@@ -111,7 +111,38 @@ export function Kompas({ lijstNaam, ...p }: MachineProps & { lijstNaam: string }
   }, [])
 
   const maat = n <= 3 ? 19 : n <= 5 ? 17 : n <= 8 ? 15 : 13
-  const breed = n <= 3 ? 40 : n <= 5 ? 30 : n <= 8 ? 25 : 20
+  // Bij vier opties staat elke optie midden in een kwart: daar is iets meer ruimte (niet tot aan de naald)
+  const breed = n <= 3 ? 40 : n === 4 ? 33 : n <= 5 ? 30 : n <= 8 ? 25 : 20
+
+  // Een lang woord (bijv. 'Appartement') eerst kleiner zetten tot het heel past; pas onder de
+  // kleinste maat mag het nog midden in het woord afbreken
+  useLayoutEffect(() => {
+    const el = kompas.current
+    if (!el) return
+    const pas = () => {
+      el.querySelectorAll<HTMLElement>('.kompas__optie').forEach((o) => {
+        o.style.removeProperty('font-size')
+        o.style.overflowWrap = 'normal'
+        let px = parseFloat(getComputedStyle(o).fontSize)
+        while (o.scrollWidth > o.clientWidth && px > 11) {
+          px -= 0.5
+          o.style.fontSize = `${px}px`
+        }
+        o.style.removeProperty('overflow-wrap')
+      })
+    }
+    pas()
+    // Opnieuw zodra Barlow geladen is: die is breder dan de letter waarmee eerst gemeten werd
+    let weg = false
+    document.fonts?.ready.then(() => !weg && pas())
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(pas)
+    ro.observe(el)
+    return () => {
+      weg = true
+      ro.disconnect()
+    }
+  }, [lijst, maat, breed])
   const koers = m.bezig
     ? { label: 'Koers zoeken', tekst: '· · ·', zin: '' }
     : uitslag
