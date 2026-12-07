@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Icoon, type IcoonNaam } from './Icoon'
 import { PISTE_KLEUREN, useData, type Kamers, type PisteKleur, type Rad as RadData } from '../lib/data'
 import { useToonNaam } from '../lib/bijnamen'
-import { lees, useOpgeslagen } from '../lib/opslag'
+import { lees, schrijf, useOpgeslagen } from '../lib/opslag'
 import { tabToetsen } from '../lib/tabbladen'
 import { BevestigDialoog } from './BevestigDialoog'
 import { deelnemers, fractie, initialen, kies, useDeelnemersKeuze, willekeurig } from '../lib/rad'
@@ -42,6 +42,27 @@ interface EigenLijst {
 }
 
 const MAX_LIJSTEN = 8
+
+/** Eigen rad: eerst Koers (wat doen we nu?), dan Ja/nee */
+const KOERS: EigenLijst = { naam: 'Koers', opties: ['Appartement', 'Après-ski', 'Nog 1 afdaling', 'Van de kaart'] }
+const LIJSTEN_SLEUTEL = 'rad.eigenLijsten'
+
+/**
+ * De standaardlijsten. Ja/nee neemt de opties over van toen er nog maar één lijst was ('rad.eigen').
+ * Staat er nog de oude standaard bewaard (alleen 'Lijst 1' met Ja en Nee, nooit aangepast), dan
+ * wordt die vervangen; zelf gemaakte of aangepaste lijsten blijven zoals ze zijn.
+ */
+function standaardLijsten(): EigenLijst[] {
+  const nieuw = [KOERS, { naam: 'Ja/nee', opties: lees<string[]>('rad.eigen', ['Ja', 'Nee']) }]
+  const oud = lees<EigenLijst[] | null>(LIJSTEN_SLEUTEL, null)
+  const onaangeraakt =
+    oud?.length === 1 && oud[0].naam === 'Lijst 1' && oud[0].opties.length === 2 && oud[0].opties[0] === 'Ja' && oud[0].opties[1] === 'Nee'
+  if (onaangeraakt) {
+    schrijf(LIJSTEN_SLEUTEL, nieuw)
+    schrijf('rad.eigenLijst', 0)
+  }
+  return nieuw
+}
 
 const hoofdletter = (s: string) => s.charAt(0).toLocaleUpperCase('nl') + s.slice(1)
 
@@ -86,9 +107,9 @@ function Rad({
   const [soort, setSoort] = useOpgeslagen<Soort>('rad.soort', 'klos')
   const [keuze] = useDeelnemersKeuze()
   const [kleuren, setKleuren] = useOpgeslagen<PisteKleur[]>('rad.kleuren', PISTE_KLEUREN)
-  // Eigen lijsten; de eerste neemt de opties over van toen er nog maar één lijst was ('rad.eigen')
-  const eersteLijst = useMemo(() => [{ naam: 'Lijst 1', opties: lees<string[]>('rad.eigen', ['Ja', 'Nee']) }], [])
-  const [lijsten, setLijsten] = useOpgeslagen<EigenLijst[]>('rad.eigenLijsten', eersteLijst)
+  // Eigen lijsten: Koers en Ja/nee, tenzij je zelf al iets gemaakt hebt (zie standaardLijsten)
+  const eersteLijsten = useMemo(standaardLijsten, [])
+  const [lijsten, setLijsten] = useOpgeslagen<EigenLijst[]>(LIJSTEN_SLEUTEL, eersteLijsten)
   const [lijstNr, setLijstNr] = useOpgeslagen('rad.eigenLijst', 0)
   const actief = Math.min(lijstNr, lijsten.length - 1)
   const eigen = lijsten[actief].opties
