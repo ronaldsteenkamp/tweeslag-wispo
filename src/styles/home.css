@@ -549,6 +549,8 @@
 .bord--rood { --kleur: var(--h-rood); }
 .bord--zwart { --kleur: var(--h-zwart); }
 .bord--licht { --kleur: var(--h-licht); color: var(--h-inkt); }
+/* Goud van het Jaccasino, met een vast donkerblauw icoon (ook in het donkere thema) */
+.bord--goud { --kleur: #f3d36b; color: #0d0058; }
 /* Activiteiten in de clubkleur: lijn op papier, of gevuld voor een hoogtepunt */
 .bord--club { --kleur: var(--h-papier); color: var(--h-inkt); box-shadow: inset 0 0 0 2px var(--h-inkt); }
 .bord--clubvol { --kleur: var(--h-inkt); color: var(--h-papier); }

@@ -48,10 +48,11 @@ const vertrek = lokaalNaarDate(config.vertrek)
 const vertrekTijd = config.vertrek.slice(11)
 
 /**
- * Kleur van een bord. Pistekleuren alleen waar ze iets betekenen (status, een echte piste); de
- * activiteiten van de dag staan in de clubkleur: 'club' (lijn) en 'clubvol' (gevuld, een hoogtepunt).
+ * Kleur van een bord. De rijen (Voor de bus, Op de berg) zijn bont: elk onderdeel een eigen kleur,
+ * nooit twee keer dezelfde onder elkaar. De activiteiten van de dag staan in de clubkleur: 'club'
+ * (lijn) en 'clubvol' (gevuld, een hoogtepunt).
  */
-type Kleur = 'groen' | 'blauw' | 'rood' | 'zwart' | 'licht' | 'club' | 'clubvol'
+type Kleur = 'groen' | 'blauw' | 'rood' | 'zwart' | 'licht' | 'goud' | 'club' | 'clubvol'
 function icoonVoor(titel: string): IcoonNaam {
   const t = titel.toLowerCase()
   if (/verzamel/.test(t)) return 'groep'
@@ -622,7 +623,7 @@ function NogInpakken({ pak, naarPaklijst }: { pak: PakStand; naarPaklijst: () =>
 function ProfielRij() {
   return (
     <Rij
-      bord={<Bord kleur="rood" icoon="groep" />}
+      bord={<Bord kleur="goud" icoon="groep" />}
       titel="Je plaatje is nog niet geplakt"
       onder="Een foto, ski of board, je piste. Wat je wilt, niets is verplicht."
       onKlik={() => openMijnProfiel()}
@@ -677,13 +678,13 @@ function OpDeBerg({
       <WeerRij nu={nu} naarWeer={naarWeer} />
       {profielOpen && <ProfielRij />}
       <Rij
-        bord={<Bord kleur="blauw" icoon="spel" vierkant />}
+        bord={<Bord kleur="groen" icoon="spel" />}
         titel="Challenges"
         onder={plek > 0 ? `Kamer ${eigenKamer} staat ${plek}e in het klassement` : 'De dagkaart van vandaag'}
         onKlik={() => naarTab('spel')}
       />
       <Rij
-        bord={<Bord kleur="blauw" icoon="rad" vierkant />}
+        bord={<Bord kleur="rood" icoon="rad" />}
         titel="Wie is de klos?"
         onder="Het rad en het Jaccasino"
         onKlik={() => {
@@ -692,7 +693,7 @@ function OpDeBerg({
         }}
       />
       <Rij
-        bord={<Bord kleur="blauw" icoon="camera" vierkant />}
+        bord={<Bord kleur="goud" icoon="camera" vierkant />}
         titel="Clubblad"
         onder="Kiekjes en stukjes van de groep"
         onKlik={() => (window.location.hash = '#fotos')}
@@ -716,7 +717,7 @@ function LiftenRij() {
   const href = p === 'ios' ? links.ios : links.android
   return (
     <a className="homerij" href={href} target="_blank" rel="noopener">
-      <Bord kleur="blauw" icoon="lift" vierkant />
+      <Bord kleur="licht" icoon="lift" vierkant />
       <span className="homerij__tekst">
         <b>Liften, pistes en webcams</b>
         <small>Wat er open is, in de officiële app van Les 2 Alpes</small>
@@ -856,7 +857,7 @@ function KamerRij({ naam, naarGroep }: { naam: string | null; naarGroep: () => v
   const anderen = kamer && naam ? kamer.bewoners.filter((b) => b !== naam) : []
   return (
     <Rij
-      bord={<Bord kleur="blauw" icoon="kamers" vierkant />}
+      bord={<Bord kleur="licht" icoon="kamers" vierkant />}
       titel={kamer ? `Kamer ${kamer.nummer}${kamer.naam ? ` · ${kamer.naam}` : ''}` : 'Kamers'}
       onder={
         kamer
