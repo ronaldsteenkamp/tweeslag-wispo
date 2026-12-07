@@ -76,11 +76,13 @@ export default function Home({
   naarWeer,
   naarInstellingen,
   naarUitreiking,
+  naarAlv,
 }: {
   naarTab: (t: Tab) => void
   naarWeer: () => void
   naarInstellingen: () => void
   naarUitreiking: () => void
+  naarAlv: () => void
 }) {
   const nu = useNu(10_000)
   const { data: planning, fout } = useData('planning')
@@ -226,7 +228,7 @@ export default function Home({
           </>
         )}
 
-        {fase === 'na' && <Terugblik naam={naam} naarStemmen={naarStemmen} />}
+        {fase === 'na' && <Terugblik naam={naam} naarStemmen={naarStemmen} naarAlv={naarAlv} />}
 
         {!planning && <DataStatus fout={fout} />}
 
@@ -840,7 +842,7 @@ function LiftenRij() {
 
 /* ---- Ná de reis ---- */
 
-function Terugblik({ naam, naarStemmen }: { naam: string | null; naarStemmen: () => void }) {
+function Terugblik({ naam, naarStemmen, naarAlv }: { naam: string | null; naarStemmen: () => void; naarAlv: () => void }) {
   const backend = useBackend()
   const aan = backend.status !== 'uit'
   const { fotos } = useFotos(8, aan)
@@ -893,6 +895,12 @@ function Terugblik({ naam, naarStemmen }: { naam: string | null; naarStemmen: ()
       <button type="button" className="home__knop" onClick={naarFotomuur}>
         Naar het clubblad
       </button>
+      <Rij
+        bord={<Bord kleur="goud" icoon="uitzenden" vierkant />}
+        titel="Terugblik voor de ALV"
+        onder="Presentatie voor de beamer: foto's, uitslagen en het podium"
+        onKlik={naarAlv}
+      />
 
       {top.length > 0 && (
         <section>
