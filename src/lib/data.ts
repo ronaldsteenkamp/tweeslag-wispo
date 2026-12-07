@@ -24,6 +24,10 @@ export interface Dag {
   titel: string
   /** Eén zin bovenaan de dag, op de toon van het clubblad (mag leeg) */
   intro?: string
+  /** Eén (grappige) zin in de kop van Home op deze dag (mag leeg) */
+  kopzin?: string
+  /** Reisdag: de kop van Home toont de tijdlijn van de dag (de vertrekdag doet dat altijd) */
+  tijdlijn?: boolean
   items: PlanningItem[]
 }
 export interface Planning {
@@ -156,6 +160,8 @@ const normaliseer: { [K in DataNaam]: (ruw: Ruw) => DataTypes[K] } = {
       datum: String(d?.datum ?? ''),
       titel: String(d?.titel ?? ''),
       intro: typeof d?.intro === 'string' && d.intro.trim() ? d.intro.trim() : undefined,
+      kopzin: typeof d?.kopzin === 'string' && d.kopzin.trim() ? d.kopzin.trim() : undefined,
+      tijdlijn: d?.tijdlijn === true || undefined,
       items: lijst<Ruw>(d?.items)
         .map((i) => {
           const tekst = (x: unknown) => (typeof x === 'string' && x.trim() ? x.trim() : undefined)
