@@ -10,6 +10,7 @@ import { useTerugSluit } from '../lib/terugknop'
 import { datumISO, datumLabel, tijdUUMM } from '../lib/tijd'
 import { BevestigDialoog } from './BevestigDialoog'
 import { Icoon } from './Icoon'
+import { puntenLabel } from '../lib/data'
 
 /*
  * Bewijs insturen in de stijl "redactietafel" (gekozen uit mockups/challenge-c.html): je kiekje gaat
@@ -245,7 +246,7 @@ export function BewijsInsturen({
           <span className="spel__caps">Kiekje voor</span>
           <h2 id="bewijs-titel">{challenge.titel}</h2>
           {challenge.omschrijving && stap !== 'kiekje' && <p>{challenge.omschrijving}</p>}
-          <b className="plakbriefje__punten">+{challenge.punten}</b>
+          <b className="plakbriefje__punten">{puntenLabel(challenge.punten)}</b>
         </div>
 
         {(stap === 'briefje' || stap === 'ontwikkelen') && (
@@ -661,7 +662,7 @@ export function StukjeSchrijven({
             <span className="spel__caps">Stukje voor</span>
             <h2 id="stukje-titel">{challenge.titel}</h2>
             {challenge.omschrijving && <p>{challenge.omschrijving}</p>}
-            <b className="plakbriefje__punten">+{challenge.punten}</b>
+            <b className="plakbriefje__punten">{puntenLabel(challenge.punten)}</b>
           </div>
         ) : (
           <div className="plakbriefje">

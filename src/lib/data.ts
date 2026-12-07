@@ -70,6 +70,9 @@ export interface Challenge {
   /** Wat voor bewijs de challenge vraagt; zonder dit veld een foto. Bij 'stukje' opent eerst het stukjesscherm. */
   bewijs?: 'foto' | 'stukje'
 }
+/** Punten op de dagkaart; 0 punten = voor de saus (telt niet mee, bijv. dagkaart 10 na de prijsuitreiking) */
+export const puntenLabel = (punten: number) => (punten > 0 ? `+${punten}` : 'saus')
+
 export interface ChallengeDag {
   datum: string
   openOm?: string

@@ -75,10 +75,12 @@ export default function Home({
   naarTab,
   naarWeer,
   naarInstellingen,
+  naarUitreiking,
 }: {
   naarTab: (t: Tab) => void
   naarWeer: () => void
   naarInstellingen: () => void
+  naarUitreiking: () => void
 }) {
   const nu = useNu(10_000)
   const { data: planning, fout } = useData('planning')
@@ -88,6 +90,7 @@ export default function Home({
   const [overgenomen] = useOpgeslagen<string | null>(NAAM_OVERGENOMEN, null)
   const pak = usePaklijstStand()
   const zuinig = useZuinig()
+  const backend = useBackend()
 
   const dagen = planning?.dagen ?? []
   const vandaag = datumISO(nu)
@@ -205,7 +208,17 @@ export default function Home({
                 naarTab={naarTab}
                 naarWeer={naarWeer}
                 profielOpen={profielOpen}
-              />
+              >
+                {/* In de terugbus (De VakanCie ziet hem de hele terugreisdag, om alvast te kijken) */}
+                {(busTerug || (dag === terugdag && (backend.beheerder || backend.redactie))) && (
+                  <Rij
+                    bord={<Bord kleur="goud" icoon="spel" vierkant />}
+                    titel="Prijsuitreiking"
+                    onder={busTerug ? 'Scherm open laten, De VakanCie klikt door' : 'Voor De VakanCie: alvast bekijken'}
+                    onKlik={naarUitreiking}
+                  />
+                )}
+              </OpDeBerg>
             )}
             <StemmingOpHome naarStemmen={naarStemmen} />
             <FotoStrip naarFotomuur={() => (window.location.hash = '#fotos')} />

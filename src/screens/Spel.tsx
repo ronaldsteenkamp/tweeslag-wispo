@@ -17,7 +17,7 @@ import { config } from '../config'
 import { backendIngesteld, useBackend } from '../lib/backend'
 import { useToonNaam } from '../lib/bijnamen'
 import { bingoScore, LIJNEN, maakKaart, MIDDEN, vakjeTekst } from '../lib/bingo'
-import { useData, type ChallengeDag, type Spel as SpelData } from '../lib/data'
+import { useData, type ChallengeDag, type Spel as SpelData, puntenLabel } from '../lib/data'
 import { testOntgrendeld, useNu } from '../lib/nu'
 import { lees, useOpgeslagen } from '../lib/opslag'
 import { useNieuweKoppen } from '../lib/nieuweKoppen'
@@ -499,7 +499,7 @@ function Challenges({
                   <span>
                     <b>Scheur open</b>
                     <small>
-                      {d.items.length} challenge{d.items.length === 1 ? '' : 's'} · samen {te} punten
+                      {d.items.length} challenge{d.items.length === 1 ? '' : 's'} · {te > 0 ? `samen ${te} punten` : 'voor de saus'}
                     </small>
                   </span>
                   <Icoon naam="pijl" grootte={30} />
@@ -547,13 +547,13 @@ function Challenges({
                                   {r.soort === 'goed' && (
                                     <Stempel nieuw={netGedaan === c.id}>
                                       Geplaatst
-                                      <b>+{r.punten || c.punten}</b>
+                                      <b>{puntenLabel(r.punten || c.punten)}</b>
                                     </Stempel>
                                   )}
                                   {r.soort === 'af' && <span className="ch__memo">Briefje</span>}
                                 </>
                               ) : (
-                                `+${c.punten}`
+                                puntenLabel(c.punten)
                               )}
                             </span>
                           </button>
@@ -575,10 +575,10 @@ function Challenges({
                           {isKlaar ? (
                             <Stempel nieuw={netGedaan === c.id}>
                               Gedaan
-                              <b>+{c.punten}</b>
+                              <b>{puntenLabel(c.punten)}</b>
                             </Stempel>
                           ) : (
-                            `+${c.punten}`
+                            puntenLabel(c.punten)
                           )}
                         </span>
                       </>
