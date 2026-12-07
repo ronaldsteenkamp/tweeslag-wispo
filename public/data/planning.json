@@ -15,11 +15,12 @@
       "datum": "2027-03-06",
       "titel": "Aankomst",
       "kopzin": "Je hebt 12 uur in een bus geslapen en je ruikt naar een natte tosti. Douchen.",
+      "tijdlijn": true,
       "items": [
         { "tijd": "09:00", "titel": "Aankomst in Les Deux Alpes", "omschrijving": "Bagage in de bagageruimte van het verblijf. Daarna ontbijten in het dorp.", "gewicht": "hoog" },
         { "tijd": "11:00", "titel": "Ski’s huren", "omschrijving": "Neem je schoenmaat en lengte mee. De verhuur is gereserveerd op naam van Tweeslag.", "locatie": "Skiverhuur in het centrum", "melding": true },
         { "tijd": "13:00", "titel": "Skipassen ophalen", "omschrijving": "De reisleiding deelt ze uit. Zet je pas direct in de app van Les 2 Alpes.", "locatie": "Kassa bij de Jandri Express", "melding": true },
-        { "tijd": "16:00", "titel": "Inchecken", "omschrijving": "Kamers zijn vanaf nu beschikbaar. Kijk in het tabblad Kamers waar je slaapt." },
+        { "tijd": "16:00", "titel": "Inchecken", "omschrijving": "Appartementen zijn vanaf nu beschikbaar. Kijk bij Groep → Appartementen waar je slaapt." },
         { "tijd": "19:00", "titel": "Welkomstdiner", "omschrijving": "Samen eten en het weekprogramma doornemen.", "melding": true, "gewicht": "hoog" }
       ]
     },
@@ -32,7 +33,7 @@
         { "tijd": "09:30", "titel": "Inskiën in groepjes", "omschrijving": "Beginners, gevorderden en de snelle groep. Rustig beginnen op de blauwe pistes.", "locatie": "Onderstation Jandri Express", "melding": true },
         { "tijd": "12:30", "titel": "Lunch op de berg", "omschrijving": "Verzamelen op het terras halverwege de berg.", "gewicht": "routine" },
         { "tijd": "16:30", "titel": "Après-ski", "omschrijving": "Eerste drankje van de week, op het terras onderaan de piste." },
-        { "tijd": "19:30", "titel": "Diner", "omschrijving": "Kookploeg: kamer 101.", "gewicht": "routine" }
+        { "tijd": "19:30", "titel": "Diner", "omschrijving": "Kookploeg: appartement 101.", "gewicht": "routine" }
       ]
     },
     {
@@ -44,7 +45,7 @@
         { "tijd": "09:30", "titel": "Vrij skiën", "omschrijving": "Ga met je eigen groepje op pad. Spreek een vast verzamelpunt af." },
         { "tijd": "14:00", "titel": "Sneeuwvolleybal", "omschrijving": "Het Tweeslag-toernooi in de sneeuw! Teams worden ter plekke gemaakt.", "locatie": "Sneeuwveld bij het centrum", "melding": true, "gewicht": "hoog" },
         { "tijd": "16:30", "titel": "Après-ski" },
-        { "tijd": "19:30", "titel": "Diner", "omschrijving": "Kookploeg: kamer 102.", "gewicht": "routine" },
+        { "tijd": "19:30", "titel": "Diner", "omschrijving": "Kookploeg: appartement 102.", "gewicht": "routine" },
         { "tijd": "21:00", "titel": "Spelletjesavond", "omschrijving": "Pubquiz in de gemeenschappelijke ruimte.", "melding": true }
       ]
     },
@@ -56,7 +57,7 @@
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:00", "titel": "Naar de gletsjer", "omschrijving": "Vroeg omhoog, dan is de sneeuw boven het mooist. Warme laag aan, het kan koud zijn op 3200 meter.", "locatie": "Jandri Express", "melding": true },
         { "tijd": "11:00", "titel": "IJsgrot", "omschrijving": "Wie wil, gaat mee naar de ijsgrot bij de gletsjer.", "locatie": "Gletsjer", "optioneel": "wie wil" },
-        { "tijd": "19:30", "titel": "Diner", "omschrijving": "Kookploeg: kamer 101.", "gewicht": "routine" }
+        { "tijd": "19:30", "titel": "Diner", "omschrijving": "Kookploeg: appartement 101.", "gewicht": "routine" }
       ]
     },
     {
@@ -78,7 +79,7 @@
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Vrij skiën" },
         { "tijd": "16:00", "titel": "Groepsfoto", "omschrijving": "Iedereen in clubkleuren! Neem je Tweeslag-shirt mee.", "locatie": "Onderaan de piste bij het centrum", "melding": true },
-        { "tijd": "19:30", "titel": "Diner", "omschrijving": "Kookploeg: kamer 102.", "gewicht": "routine" },
+        { "tijd": "19:30", "titel": "Diner", "omschrijving": "Kookploeg: appartement 102.", "gewicht": "routine" },
         { "tijd": "21:30", "titel": "Themafeest", "omschrijving": "Thema: foute skikleding uit de jaren 80.", "melding": true, "gewicht": "hoog" }
       ]
     },

@@ -45,6 +45,7 @@ import '../styles/home.css'
 type Fase = 'voor' | 'vertrekdag' | 'tijdens' | 'na'
 
 const vertrek = lokaalNaarDate(config.vertrek)
+const moment = (datum: string, tijd: string) => lokaalNaarDate(`${datum}T${tijd}`)
 const vertrekTijd = config.vertrek.slice(11)
 
 /**
@@ -97,6 +98,12 @@ export default function Home({
   const dag = index >= 0 ? dagen[index] : undefined
   // Reisdagen (de vertrekdag ook nog na het vertrek van de bus) tonen in de kop de tijdlijn van de dag
   const reisdag = index === 0 || dag?.tijdlijn === true
+  // In de bus: heen van het vertrek tot het eerste punt van de aankomstdag, terug vanaf het laatste punt
+  // van de terugreisdag (de laatste dag met tijdlijn). Heen is er busbingo, terug wordt er geslapen.
+  const busHeen = !!dagen[1]?.items[0] && nu >= vertrek && nu < moment(dagen[1].datum, dagen[1].items[0].tijd)
+  const terugdag = [...dagen].reverse().find((d, i) => i < dagen.length - 2 && d.tijdlijn)
+  const laatste = terugdag?.items[terugdag.items.length - 1]
+  const busTerug = !!terugdag && !!laatste && nu >= moment(terugdag.datum, laatste.tijd)
 
   // Naar Spel → Stemmen, eventueel meteen met één stemming open (biljet of telavond)
   const naarStemmen = (id?: string) => {
@@ -170,15 +177,7 @@ export default function Home({
             </section>
             {/* Dezelfde rijen als op de berg, met de busbingo voorop */}
             <OpDeBerg titel="Voor onderweg" naam={naam} nu={nu} naarTab={naarTab} naarWeer={naarWeer} profielOpen={profielOpen}>
-              <Rij
-                bord={<Bord kleur="licht" icoon="bus" vierkant />}
-                titel="Busbingo"
-                onder="Jouw kaart staat klaar. Wie heeft als eerste een rij vol?"
-                onKlik={() => {
-                  schrijfEnMeld('spel.onderdeel', 'bingo')
-                  naarTab('spel')
-                }}
-              />
+              <BusbingoRij naarTab={naarTab} />
             </OpDeBerg>
             <InstallatieBanner />
           </>
@@ -193,7 +192,21 @@ export default function Home({
                 <Afdaling dag={dag} nu={nu} />
               </section>
             )}
-            <OpDeBerg titel="Op de berg" naam={naam} nu={nu} naarTab={naarTab} naarWeer={naarWeer} profielOpen={profielOpen} />
+            {busHeen ? (
+              <OpDeBerg titel="Voor onderweg" naam={naam} nu={nu} naarTab={naarTab} naarWeer={naarWeer} profielOpen={profielOpen}>
+                <BusbingoRij naarTab={naarTab} />
+              </OpDeBerg>
+            ) : (
+              <OpDeBerg
+                titel={busTerug ? 'Onderweg naar huis' : 'Op de berg'}
+                terug={busTerug}
+                naam={naam}
+                nu={nu}
+                naarTab={naarTab}
+                naarWeer={naarWeer}
+                profielOpen={profielOpen}
+              />
+            )}
             <StemmingOpHome naarStemmen={naarStemmen} />
             <FotoStrip naarFotomuur={() => (window.location.hash = '#fotos')} />
             <InstallatieBanner />
@@ -712,8 +725,23 @@ function WeerRij({ nu, naarWeer }: { nu: Date; naarWeer: () => void }) {
 }
 
 /** Vertrekdag en tijdens de reis: zelfde rijen als 'Voor de bus', met het weer bovenaan */
+function BusbingoRij({ naarTab }: { naarTab: (t: Tab) => void }) {
+  return (
+    <Rij
+      bord={<Bord kleur="licht" icoon="bus" vierkant />}
+      titel="Busbingo"
+      onder="Jouw kaart staat klaar. Wie heeft als eerste een rij vol?"
+      onKlik={() => {
+        schrijfEnMeld('spel.onderdeel', 'bingo')
+        naarTab('spel')
+      }}
+    />
+  )
+}
+
 function OpDeBerg({
   titel,
+  terug = false,
   naam,
   nu,
   naarTab,
@@ -722,6 +750,8 @@ function OpDeBerg({
   children,
 }: {
   titel: string
+  /** In de bus naar huis: zonder weer, pistekaart en liften */
+  terug?: boolean
   /** Rijen vóór het weer (bijv. de busbingo op de vertrekdag) */
   children?: ReactNode
   naam: string | null
@@ -739,7 +769,7 @@ function OpDeBerg({
     <section>
       <h2 className="home__kopje">{titel}</h2>
       {children}
-      <WeerRij nu={nu} naarWeer={naarWeer} />
+      {!terug && <WeerRij nu={nu} naarWeer={naarWeer} />}
       {profielOpen && <ProfielRij />}
       <Rij
         bord={<Bord kleur="groen" icoon="spel" />}
@@ -762,13 +792,17 @@ function OpDeBerg({
         onder="Kiekjes en stukjes van de groep"
         onKlik={() => (window.location.hash = '#fotos')}
       />
-      <Rij
-        bord={<Bord kleur="zwart" icoon="kaart" vierkant />}
-        titel="Pistekaart"
-        onder="Wie is waar op de berg"
-        onKlik={() => naarTab('kaart')}
-      />
-      <LiftenRij />
+      {!terug && (
+        <>
+          <Rij
+            bord={<Bord kleur="zwart" icoon="kaart" vierkant />}
+            titel="Pistekaart"
+            onder="Wie is waar op de berg"
+            onKlik={() => naarTab('kaart')}
+          />
+          <LiftenRij />
+        </>
+      )}
     </section>
   )
 }
