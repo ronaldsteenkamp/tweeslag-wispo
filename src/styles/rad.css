@@ -962,3 +962,68 @@
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- Welk rad: vijf kaartjes boven het rad (niet als tweede rij in de Spel-kop) ----------
+ * Zelfde taal als de radinstellingen: crème kaartje met papieren rand, gekozen = donkerblauw.
+ * Het casino is altijd vilt met goud, zodat je ziet dat het een andere tafel is. */
+.radkeuze {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.radkeuze__kaart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 0 2px;
+  border: 1px solid var(--lijn);
+  border-radius: var(--rond-bord);
+  background: var(--papier-vlak);
+  color: var(--inkt);
+  font: 700 0.9rem/1 var(--font-smal);
+  letter-spacing: 0.02em;
+  touch-action: manipulation;
+  transition: transform var(--duur-tik) var(--gemak), background-color var(--duur-wissel) var(--gemak);
+}
+
+.radkeuze__kaart:active {
+  transform: scale(0.96);
+  transition-duration: 0ms;
+}
+
+.radkeuze__kaart.is-actief {
+  border-color: var(--knop);
+  background: var(--knop);
+  color: var(--op-knop);
+}
+
+.radkeuze__kaart--casino {
+  border-color: #6b3f1c;
+  background: #126b3f;
+  color: #f3d36b;
+}
+
+.radkeuze__kaart--casino.is-actief {
+  border-color: #f3d36b;
+  background: #0b4f2d;
+  color: #f8e49a;
+  box-shadow: inset 0 0 0 2px #f3d36b;
+}
+
+.radkeuze__kaart:disabled {
+  opacity: 0.55;
+}
+
+.radkeuze__kaart.is-actief:disabled {
+  opacity: 1;
+}
+
+.radkeuze__kaart:focus-visible {
+  outline: 3px solid var(--ijsblauw);
+  outline-offset: 2px;
+}

@@ -34,13 +34,13 @@ import '../styles/bewijs.css'
 const spelOpen = lokaalNaarDate(config.spelOpen)
 const ONDERDELEN = [
   ['challenges', 'Challenges'],
-  ['bingo', 'Bingo'],
+  ['bingo', 'Busbingo'],
   ['rad', 'Rad'],
   ['stemmen', 'Stemmen'],
-  ['stand', 'Stand'],
+  ['stand', 'Klassement'],
 ] as const
 type Onderdeel = (typeof ONDERDELEN)[number][0]
-/** Oude bewaarde keuzes (Klassement heet nu Stand) */
+/** Oude bewaarde keuzes ('klassement' heet intern 'stand'; op het scherm heet hij Klassement) */
 const naarOnderdeel = (w: string): Onderdeel => (w === 'klassement' ? 'stand' : ONDERDELEN.some(([o]) => o === w) ? (w as Onderdeel) : 'challenges')
 const openMoment = (d: ChallengeDag) => lokaalNaarDate(`${d.datum}T${d.openOm ?? config.challengesOpenOm}`)
 /** Emoji vooraan een tekst (uit spel.json) weglaten: het Spel praat in drukwerk, niet in emoji */
@@ -92,7 +92,6 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
   const [gemarkeerd, setGemarkeerd] = useOpgeslagen<string[]>('spel.bingo.vinkjes', [])
   const [naam] = useOpgeslagen<string | null>('naam', null)
   // Bij Rad staat de keuze van het rad in de kop, op de plek van de notitie (zie RadOnderdeel)
-  const [radKeuzePlek, setRadKeuzePlek] = useState<HTMLDivElement | null>(null)
   const toon = useToonNaam()
   const [geluid, setGeluid] = useSpelGeluid()
   // Bewijs insturen (fotoVoor) of je eigen kiekje bekijken (blad), per challenge-id
@@ -178,7 +177,7 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
     // nu: af en toe opnieuw lezen, want het klassement wordt op de achtergrond bijgewerkt
   }, [nieuweKop, naam, nu])
 
-  // Zelfde totaal als bij Stand: wat je hier deed plus de bonuspunten en correcties van de beheerders
+  // Zelfde totaal als bij Klassement: wat je hier deed plus de bonuspunten en correcties van de beheerders
   // (die staan alleen op de server, in het klassement)
   const correcties = mijnPlek?.correcties ?? 0
   const totaal = challengePunten + bingo.totaal + correcties
@@ -199,7 +198,7 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
           boven={naam ? `Score van ${toon(naam)}` : 'Jouw score'}
           ondertitel={`Challenges ${challengePunten} · Busbingo ${bingo.totaal}${correcties ? ` · ${correcties > 0 ? 'Bonus' : 'Correctie'} ${correcties > 0 ? '+' : ''}${correcties}` : ''}`}
           rechts={
-            // Tik op je punten: naar de stand
+            // Tik op je punten: naar het klassement
             <button
               type="button"
               className="schermkop__knop"
@@ -212,7 +211,7 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
                 {totaal}
               </span>
               <span className="schermkop__klein">punten</span>
-              <span className="verborgen">. Naar de stand</span>
+              <span className="verborgen">. Naar het klassement</span>
             </button>
           }
         >
@@ -228,18 +227,19 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
           {/* Eén regel van vaste hoogte: de notitie, of bij Rad de keuze van het rad. Zo is de kop
               bij elk onderdeel even hoog en staan de bergen overal op dezelfde plek. */}
           <div className="spel__kopregel">
-            {onderdeel === 'rad' ? (
-              <div className="schermkop__keuze" ref={setRadKeuzePlek} />
-            ) : (
+            {
               <p className="schermkop__notitie">
-                {/* Geen plek in het klassement hier: die staat bij Stand */}
-                {onderdeel === 'stemmen'
+                {/* Geen plek in het klassement hier: die staat bij Klassement. Bij Rad staat de keuze
+                    van het rad op het rad zelf (Rad.tsx), niet als tweede rij in de kop. */}
+                {onderdeel === 'rad'
+                  ? 'Geen punten, wel eer. Werkt ook zonder bereik.'
+                  : onderdeel === 'stemmen'
                   ? 'Eén stem per vraag. Geheim, ook voor De VakanCie.'
                   : backendIngesteld
                   ? 'Je score telt mee in het klassement.'
                   : 'Je score staat alleen op deze telefoon. Laat hem zien bij de prijsuitreiking!'}
               </p>
-            )}
+            }
           </div>
         </SchermKop>
       ) : (
@@ -263,7 +263,7 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
       ) : onderdeel === 'stemmen' ? (
         <Stemmen geluid={geluid} />
       ) : onderdeel === 'rad' ? (
-        <RadOnderdeel keuzePlek={nieuweKop ? radKeuzePlek : null} />
+        <RadOnderdeel />
       ) : onderdeel === 'challenges' ? (
         <Challenges
           dagen={data.challenges}
