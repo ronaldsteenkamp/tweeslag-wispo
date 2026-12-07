@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { DataStatus } from '../components/DataStatus'
 import { Icoon, type IcoonNaam } from '../components/Icoon'
 import { SchermKop } from '../components/SchermKop'
+import { Segmenten } from '../components/Segmenten'
 import { config } from '../config'
 import { useData, type Dag } from '../lib/data'
 import { useNieuweKoppen } from '../lib/nieuweKoppen'
 import { useNu } from '../lib/nu'
 import { dagStatus, duur, isVervallen, type ItemMetStatus, type VrijeTijd } from '../lib/programma'
 import { datumISO, datumLabel, lokaalNaarDate, tijdUUMM } from '../lib/tijd'
+import { klank, useSpelGeluid } from '../lib/spelgeluid'
 import { graden, useWeer, weerSoort, weerTekst } from '../lib/weer'
 import { WeerIcoon } from '../components/WeerIcoon'
 import '../styles/barlow.css'
@@ -354,6 +356,7 @@ export default function Planning({ naarWeer }: { naarWeer: () => void }) {
   // Weer in het dorp, per datum (alleen voor dagen binnen de verwachting)
   const weerPerDag = new Map((weer?.locaties[0]?.dagen ?? []).map((d) => [d.datum, d]))
   const [weergave, setWeergave] = useState<'dag' | 'reis'>('reis')
+  const [geluid] = useSpelGeluid()
   const [gekozen, setGekozen] = useState<string | null>(null)
   // Waar de nieuwe dag vandaan komt: 1 = van rechts (later), -1 = van links (eerder)
   const [richting, setRichting] = useState<1 | -1>(1)
@@ -423,26 +426,15 @@ export default function Planning({ naarWeer }: { naarWeer: () => void }) {
   const w = dag ? weerPerDag.get(dag.datum) : undefined
 
   const keuze = (
-    <div className="schermkop__keuze">
-      <div className="segment" role="group" aria-label="Weergave">
-        {(
-          [
-            ['reis', 'Hele reis'],
-            ['dag', dagIndex >= 0 ? 'Vandaag' : 'Per dag'],
-          ] as const
-        ).map(([waarde, label]) => (
-          <button
-            key={waarde}
-            type="button"
-            className={`segment__knop${weergave === waarde ? ' is-actief' : ''}`}
-            aria-pressed={weergave === waarde}
-            onClick={() => kiesWeergave(waarde)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
+    <Segmenten
+      label="Weergave"
+      opties={[
+        ['reis', 'Hele reis'],
+        ['dag', dagIndex >= 0 ? 'Vandaag' : 'Per dag'],
+      ]}
+      waarde={weergave}
+      kies={kiesWeergave}
+    />
   )
 
   const kop = (
@@ -458,7 +450,15 @@ export default function Planning({ naarWeer }: { naarWeer: () => void }) {
       ondertitel={regel && <span role="status">{regel}</span>}
       rechts={
         weerVandaag && (
-          <button type="button" className="schermkop__knop" onClick={naarWeer} title={`${weerTekst(weerVandaag.code)} in het dorp`}>
+          <button
+            type="button"
+            className="schermkop__knop"
+            onClick={() => {
+              // Zelfde knop als de punten in Spel, dus zelfde tik
+              klank('tik', geluid)
+              naarWeer()
+            }}
+            title={`${weerTekst(weerVandaag.code)} in het dorp`}>
             <span className="schermkop__groot" aria-hidden="true">
               <WeerIcoon naam={weerSoort(weerVandaag.code)} grootte={30} />
             </span>

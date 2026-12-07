@@ -219,10 +219,7 @@ function SpelOpen({ data, nu }: { data: SpelData; nu: Date }) {
             label="Onderdeel"
             opties={ONDERDELEN}
             waarde={onderdeel}
-            kies={(o) => {
-              if (o !== onderdeel) klank('tik', geluid)
-              setOnderdeel(o)
-            }}
+            kies={setOnderdeel}
           />
           {/* Eén regel van vaste hoogte: de notitie, of bij Rad de keuze van het rad. Zo is de kop
               bij elk onderdeel even hoog en staan de bergen overal op dezelfde plek. */}
