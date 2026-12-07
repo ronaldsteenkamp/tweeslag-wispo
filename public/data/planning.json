@@ -90,7 +90,7 @@
       "items": [
         { "tijd": "08:30", "titel": "Ontbijt", "gewicht": "routine" },
         { "tijd": "09:30", "titel": "Laatste volle skidag", "omschrijving": "Nog één keer naar boven. Geniet ervan!", "gewicht": "hoog" },
-        { "tijd": "16:30", "titel": "Après-ski en prijsuitreiking", "omschrijving": "Uitslag van het spel en het sneeuwvolleybaltoernooi.", "melding": true, "gewicht": "hoog" },
+        { "tijd": "16:30", "titel": "Après-ski en volleybaluitslag", "omschrijving": "Uitslag van het sneeuwvolleybaltoernooi. De prijsuitreiking van het spel is in de terugbus.", "melding": true, "gewicht": "hoog" },
         { "tijd": "19:30", "titel": "Afscheidsdiner", "melding": true, "gewicht": "hoog" }
       ]
     },
@@ -103,7 +103,7 @@
         { "tijd": "09:00", "titel": "Ski’s inleveren", "omschrijving": "Of skiën tot de middag en daarna inleveren. Uiterlijk 15:00.", "locatie": "Skiverhuur in het centrum", "melding": true },
         { "tijd": "10:00", "titel": "Uitchecken", "omschrijving": "Kamer leeg, bedden afgehaald, sleutel bij de reisleiding. Bagage in de bagageruimte.", "melding": true },
         { "tijd": "17:00", "titel": "Douchen en omkleden", "omschrijving": "In de sanitaire ruimte van het verblijf.", "gewicht": "routine" },
-        { "tijd": "19:00", "titel": "Vertrek bus", "omschrijving": "Tel je tassen: ski’s, schoenen, helm, rugzak.", "melding": true, "gewicht": "hoog" }
+        { "tijd": "19:00", "titel": "Vertrek bus", "omschrijving": "Tel je tassen: ski’s, schoenen, helm, rugzak. In de bus: de prijsuitreiking van het spel, met De VakanCie.", "melding": true, "gewicht": "hoog" }
       ]
     },
     {

@@ -28,6 +28,7 @@ import { useBackend } from './lib/backend'
 import { useFotos } from './lib/fotos'
 import Spel from './screens/Spel'
 import Weer from './screens/Weer'
+import Uitreiking from './screens/Uitreiking'
 import Instellingen from './screens/Instellingen'
 import VakanCie from './screens/VakanCie'
 
@@ -37,8 +38,8 @@ const Verdelen = lazy(() => import('./screens/Verdelen'))
 const Beheer = lazy(() => import('./screens/Beheer'))
 
 /** Alle schermen: de tabs van de balk en de subschermen daaronder */
-type Scherm = Tab | 'verdelen' | 'weer' | 'beheer' | 'instellingen' | 'vakancie'
-const SCHERMEN: Scherm[] = ['home', 'planning', 'paklijst', 'kaart', 'fotos', 'spel', 'groep', 'verdelen', 'weer', 'beheer', 'instellingen', 'vakancie']
+type Scherm = Tab | 'verdelen' | 'weer' | 'beheer' | 'instellingen' | 'vakancie' | 'uitreiking'
+const SCHERMEN: Scherm[] = ['home', 'planning', 'paklijst', 'kaart', 'fotos', 'spel', 'groep', 'verdelen', 'weer', 'beheer', 'instellingen', 'vakancie', 'uitreiking']
 
 /** vanScherm: een subscherm geopend vanuit een ander subscherm (de VakanCie vanuit Instellingen) */
 type Stap = { subscherm?: boolean; tabStap?: boolean; van?: Tab; vanScherm?: Scherm } | null
@@ -279,8 +280,11 @@ export default function App() {
             naarTab={kies}
             naarWeer={() => kies('weer')}
             naarInstellingen={() => kies('instellingen')}
+            naarUitreiking={() => kies('uitreiking')}
           />
         )
+      case 'uitreiking':
+        return <Uitreiking terug={() => kies('home')} />
       case 'weer':
         return <Weer terug={() => kies(basisTab('weer'))} />
       case 'instellingen':
