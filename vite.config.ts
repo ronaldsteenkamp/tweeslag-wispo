@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { splashLijst, splashPng } from './scripts/splash/opstartplaatjes'
 
 // GitHub Pages zet de site op https://<gebruiker>.github.io/<repo-naam>/.
 // De workflow geeft de repo-naam mee via BASE_PATH; lokaal valt hij terug op '/tweeslag-wispo/'.
@@ -45,10 +46,26 @@ export default defineConfig({
             })),
       },
     },
+    {
+      // iOS-opstartplaatjes in de opbouw van het laadscherm (zie scripts/splash/opstartplaatjes.ts):
+      // links in index.html, en bij de build de plaatjes zelf in dist/
+      name: 'ios-opstartplaatjes',
+      transformIndexHtml: () =>
+        splashLijst().map(({ bestand, media }) => ({
+          tag: 'link',
+          attrs: { rel: 'apple-touch-startup-image', media, href: `${base}${bestand}` },
+          injectTo: 'head' as const,
+        })),
+      async generateBundle() {
+        for (const { bestand, breedte, hoogte, schaal } of splashLijst()) {
+          this.emitFile({ type: 'asset', fileName: bestand, source: await splashPng(breedte, hoogte, schaal) })
+        }
+      },
+    },
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
-      // Iconen en iOS-splashscreens worden gemaakt uit public/logo.svg (zie pwa-assets.config.ts)
+      // Iconen worden gemaakt uit public/logo.svg (zie pwa-assets.config.ts); iOS-opstartplaatjes hierboven
       pwaAssets: { config: true, overrideManifestIcons: false },
       manifest: {
         // Vaste identiteit van de app (gelijk aan de oude start_url, dus geïnstalleerde apps blijven dezelfde)
