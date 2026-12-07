@@ -9,7 +9,7 @@ export const config = {
   /** Vertrek van de bus: hierheen telt de aftelklok op het beginscherm */
   vertrek: '2027-03-05T19:30',
   /** Verwachte thuiskomst: daarna toont Home "Welkom thuis" */
-  thuiskomst: '2027-03-14T12:00',
+  thuiskomst: '2027-03-14T08:00',
   /** Vanaf dit moment is het spel open (en begint het echte spel) */
   spelOpen: '2027-03-05T18:00',
   /**
