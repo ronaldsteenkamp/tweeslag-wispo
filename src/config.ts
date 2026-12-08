@@ -90,6 +90,11 @@ export const config = {
      * (GPS-hoogte is te onbetrouwbaar). Het midden ligt tussen Jandri 3200 en Puy Salié 3400.
      */
     gletsjer: { lat: 44.9975, lon: 6.215, straalMeter: 1300 },
+    /**
+     * 🪀 Lift-jojo: het dorp (ca. 1650 m), als cirkel rond de dalstations van Jandri, Diable en
+     * Belle Étoile. Klein genoeg om niet tot ver op de pistes te reiken.
+     */
+    dorp: { lat: 45.0095, lon: 6.1255, straalMeter: 900 },
   },
 
   /** Alleen deze namen zien de knop 'Kamerverdeling maken'. Let op: geen echte beveiliging, iedereen kan in de app elke naam kiezen. */
