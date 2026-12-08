@@ -40,7 +40,7 @@ export const config = {
    * 'test': alleen wie de app één keer opent met #nieuwpodium achter het adres (met #oudpodium weer terug).
    * 'aan': iedereen ziet de nieuwe prijsuitreiking.
    */
-  nieuwePrijsuitreiking: 'test' as 'uit' | 'test' | 'aan',
+  nieuwePrijsuitreiking: 'aan' as 'uit' | 'test' | 'aan',
   /**
    * Namen die beheerder mogen zijn: alles (berichten aan iedereen, stemmingen, punten corrigeren,
    * deelnemers, kamers, bijnamen wissen, foto's op de VakanCie-pagina). Beheerfuncties staan alleen
