@@ -1,0 +1,528 @@
+/*
+ * Podium van de nieuwe prijsuitreiking (components/PodiumShow.tsx), op de donkere ondergrond van
+ * .podiumdia (styles/uitreiking.css). Goud, zilver en brons zoals het oude podium; alleen transform
+ * en opacity bewegen, zodat het ook op oudere telefoons vloeiend blijft.
+ */
+
+.p2 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.p2__boven {
+  min-height: 13px;
+  margin-bottom: 8px;
+  animation: dia-in var(--duur-wissel) var(--gemak) both;
+}
+
+.p2__boven.is-spanning {
+  color: #f3d36b;
+}
+
+/* ---- Eervolle vermeldingen (plek 5 en 4) ---- */
+
+.p2__eervol {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.p2__eervol li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 8px 8px;
+  border-radius: var(--rond-blok);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.p2__eervol li.is-nieuw {
+  animation: p2-schuif 560ms var(--gemak) both;
+  animation-delay: calc(var(--i, 0) * 900ms + 200ms);
+}
+
+@keyframes p2-schuif {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+
+.p2__eervolplek {
+  flex: none;
+  width: 1.4em;
+  text-align: center;
+  color: var(--op-lucht-zacht);
+  font: 800 26px/1 var(--font-smal);
+}
+
+.p2__eervolnaam {
+  flex: 1;
+  min-width: 0;
+  font: 800 18px/1.1 var(--font-smal);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.p2__eervolpunten {
+  flex: none;
+  font: 800 20px/1 var(--font-smal);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Toneel: drie kolommen (2 · 1 · 3) op één vloer ---- */
+
+.p2__toneel {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  padding-top: 8px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.p2__kolom {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.p2__plaats {
+  position: relative;
+  min-height: 178px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  padding-bottom: 8px;
+  text-align: center;
+}
+
+.p2__vraag {
+  color: rgba(255, 255, 255, 0.32);
+  font: 800 38px/1 var(--font-smal);
+}
+
+.p2__niemand {
+  color: var(--op-lucht-zacht);
+  font: 700 13px/1.15 var(--font-smal);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Aftellen: één groot cijfer per tel, in het ritme van de roffel */
+.p2__tel {
+  color: #f3d36b;
+  font: 800 72px/1 var(--font-smal);
+  animation: p2-tel 420ms var(--veer) both;
+}
+
+@keyframes p2-tel {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* ---- Het blok: zit onder de vloer en komt omhoog ---- */
+
+.p2__voet {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px 10px 0 0;
+}
+
+.p2__kolom--1 .p2__voet {
+  height: 158px;
+}
+
+.p2__kolom--2 .p2__voet {
+  height: 116px;
+}
+
+.p2__kolom--3 .p2__voet {
+  height: 84px;
+}
+
+/* De omtrek van het blok dat nog moet komen */
+.p2__spook {
+  position: absolute;
+  inset: 0;
+  border: 2px dashed rgba(255, 255, 255, 0.22);
+  border-bottom: 0;
+  border-radius: inherit;
+}
+
+.p2__kolom.is-spanning .p2__spook {
+  border-color: rgba(243, 211, 107, 0.75);
+  animation: p2-roffel 80ms linear infinite alternate;
+}
+
+@keyframes p2-roffel {
+  from {
+    transform: translateX(-1.5px);
+  }
+  to {
+    transform: translateX(1.5px);
+  }
+}
+
+.p2__blok {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding-top: 8px;
+  border-radius: inherit;
+  color: var(--lucht);
+  font: 800 40px/1 var(--font-smal);
+  transform: translateY(101%);
+}
+
+.p2__kolom--1 .p2__blok {
+  background: linear-gradient(180deg, #fbe58f, #f3d36b 40%, #e0b947);
+}
+
+.p2__kolom--2 .p2__blok {
+  background: linear-gradient(180deg, #eef0f5, #d9dde8 45%, #c2c8d6);
+}
+
+.p2__kolom--3 .p2__blok {
+  background: linear-gradient(180deg, #e8b884, #d9a066 45%, #c08550);
+}
+
+.p2__kolom.is-open .p2__blok {
+  transform: none;
+}
+
+.p2__kolom.is-leeg.is-open .p2__blok {
+  opacity: 0.4;
+}
+
+.p2__kolom.is-nieuw .p2__blok {
+  animation: p2-op 620ms var(--gemak) both;
+}
+
+.p2__kolom--1.is-nieuw .p2__blok {
+  animation-duration: 820ms;
+}
+
+@keyframes p2-op {
+  from {
+    transform: translateY(101%);
+  }
+}
+
+/* Gouden glans die één keer over het blok van nummer 1 strijkt */
+.p2__kolom--1 .p2__blok::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 60%;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.75) 50%, transparent 80%);
+  transform: translateX(-120%) skewX(-12deg);
+  opacity: 0;
+}
+
+.p2__kolom--1.is-nieuw .p2__blok::after {
+  animation: p2-glans 1100ms ease-in-out 900ms both;
+}
+
+@keyframes p2-glans {
+  from {
+    opacity: 1;
+    transform: translateX(-120%) skewX(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(260%) skewX(-12deg);
+  }
+}
+
+/* ---- Wie er op het blok staat ---- */
+
+.p2__wie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.p2__kolom.is-nieuw .p2__smoelen {
+  animation: p2-land 560ms var(--veer) 480ms both;
+}
+
+.p2__kolom--1.is-nieuw .p2__smoelen {
+  animation-delay: 680ms;
+}
+
+@keyframes p2-land {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) scale(0.6);
+  }
+}
+
+.p2__kolom.is-nieuw .p2__namen,
+.p2__kolom.is-nieuw .p2__punten {
+  animation: dia-in var(--duur-blad) var(--gemak) 760ms both;
+}
+
+.p2__kolom--1.is-nieuw .p2__namen,
+.p2__kolom--1.is-nieuw .p2__punten {
+  animation-delay: 960ms;
+}
+
+.p2__smoelen {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.p2__smoelen.is-gedeeld .p2__smoel + .p2__smoel {
+  margin-left: -14px;
+}
+
+.p2__smoel {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ijsblauw);
+  color: #fff;
+  font: 800 24px/1 var(--font-smal);
+}
+
+.p2__kolom--1 .p2__smoel {
+  width: 88px;
+  height: 88px;
+  border-color: #f3d36b;
+  font-size: 30px;
+}
+
+.p2__smoelen.is-gedeeld .p2__smoel {
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
+}
+
+.p2__smoelen--klein .p2__smoel {
+  width: 36px;
+  height: 36px;
+  border-width: 2px;
+  font-size: 13px;
+}
+
+.p2__smoel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--duur-wissel) var(--gemak);
+}
+
+.p2__smoel img.is-geladen {
+  opacity: 1;
+}
+
+.p2__meer {
+  background: var(--lucht);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.p2__namen {
+  display: grid;
+  gap: 1px;
+  max-width: 100%;
+}
+
+.p2__naam {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font: 800 19px/1.05 var(--font-smal);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.p2__kolom--1 .p2__naam {
+  color: #f3d36b;
+  font-size: 23px;
+}
+
+.p2__smoelen.is-gedeeld ~ .p2__namen .p2__naam {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  font-size: 15px;
+}
+
+.p2__namen small,
+.p2__punten small {
+  color: var(--op-lucht-zacht);
+  font-size: 0.78rem;
+}
+
+.p2__punten {
+  color: var(--op-lucht-zacht);
+  font: 700 14px/1 var(--font-smal);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.p2__getal {
+  color: #fff;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Medaille aan een lint, zwaait in ---- */
+
+.p2__medaille {
+  position: absolute;
+  right: -14px;
+  bottom: -4px;
+  width: 36px;
+  height: 58px;
+  transform-origin: 50% 0;
+}
+
+.p2__kolom.is-nieuw .p2__medaille {
+  animation: p2-zwaai 1400ms ease-out 1100ms both;
+}
+
+@keyframes p2-zwaai {
+  0% {
+    opacity: 0;
+    transform: rotate(-80deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  35% {
+    transform: rotate(26deg);
+  }
+  55% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+.p2__lint {
+  position: absolute;
+  left: 7px;
+  top: 0;
+  width: 22px;
+  height: 30px;
+  background: linear-gradient(90deg, var(--ijsblauw) 0 30%, #fff 30% 70%, var(--ijsblauw) 70%);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+}
+
+.p2__munt {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6c8, #f3d36b 45%, #c99a22);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--lucht);
+  font: 800 20px/1 var(--font-smal);
+}
+
+/* ---- Sneeuwbui bij nummer 1 ---- */
+
+.p2__bui {
+  position: absolute;
+  inset: -60px -10px 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.p2__bui span {
+  position: absolute;
+  top: -30px;
+  display: block;
+  opacity: 0;
+  animation-name: p2-bui;
+  animation-timing-function: cubic-bezier(0.3, 0.5, 0.6, 1);
+  animation-fill-mode: forwards;
+}
+
+.p2__bui svg {
+  width: 100%;
+  height: 100%;
+  stroke-width: 2.2;
+}
+
+@keyframes p2-bui {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0);
+  }
+  10%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--opzij), 360px) rotate(var(--draai));
+  }
+}
+
+/* Alvast laden, niet zichtbaar */
+.p2__vooraf {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- Minder beweging (of Zuinig): dezelfde volgorde, alleen vervagen ---- */
+
+@keyframes p2-vervaag {
+  from {
+    opacity: 0;
+  }
+}
+
+.p2.is-rustig .p2__kolom.is-nieuw .p2__blok,
+.p2.is-rustig .p2__kolom.is-nieuw .p2__smoelen,
+.p2.is-rustig .p2__kolom.is-nieuw .p2__namen,
+.p2.is-rustig .p2__kolom.is-nieuw .p2__punten,
+.p2.is-rustig .p2__kolom.is-nieuw .p2__medaille,
+.p2.is-rustig .p2__eervol li.is-nieuw,
+.p2.is-rustig .p2__tel {
+  animation: p2-vervaag 500ms linear both !important;
+}
+
+.p2.is-rustig .p2__kolom.is-spanning .p2__spook,
+.p2.is-rustig .p2__kolom--1 .p2__blok::after {
+  animation: none !important;
+}

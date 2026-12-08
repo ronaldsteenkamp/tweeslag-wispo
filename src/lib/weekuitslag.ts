@@ -103,5 +103,5 @@ export function useWeekUitslag() {
       .slice(0, 6)
   }, [badges, kamers, toon])
 
-  return { personen, appartementen, cijfers, uitslagen, zeldzaam }
+  return { personen, appartementen, cijfers, uitslagen, zeldzaam, klassement, toon, kamerLabel }
 }

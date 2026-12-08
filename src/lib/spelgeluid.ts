@@ -107,4 +107,62 @@ export function krasGeluid(aanzetten: boolean, aan: boolean) {
   }
 }
 
+/*
+ * Prijsuitreiking: tromgeroffel tijdens de spanning en een korte fanfare voor nummer 1.
+ * Alles met Web Audio (geen bestanden). Geeft een stopfunctie terug, zodat het roffelen ophoudt
+ * als iemand al verder klikt.
+ */
+export function roffel(duurMs: number, aan: boolean): () => void {
+  if (!aan) return () => {}
+  const c = audio()
+  if (!c) return () => {}
+  const begin = c.currentTime + 0.02
+  const eind = begin + duurMs / 1000
+  const versterk = c.createGain()
+  versterk.gain.value = 1
+  versterk.connect(c.destination)
+  // Slagen die steeds sneller en harder gaan, als een roffel op een snaartrom
+  let t = begin
+  while (t < eind) {
+    const deel = (t - begin) / (eind - begin)
+    const s = c.createBufferSource()
+    const buf = c.createBuffer(1, Math.floor(c.sampleRate * 0.05), c.sampleRate)
+    const d = buf.getChannelData(0)
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 2
+    s.buffer = buf
+    const f = c.createBiquadFilter()
+    f.type = 'bandpass'
+    f.frequency.value = 1800 + deel * 600
+    f.Q.value = 0.7
+    const g = c.createGain()
+    g.gain.value = 0.05 + deel * 0.12
+    s.connect(f).connect(g).connect(versterk)
+    s.start(t)
+    t += 0.11 - deel * 0.07
+  }
+  // Slotklap
+  toon(c, eind, 'sine', 110, 50, 0.3, 0.35, versterk)
+  return () => {
+    versterk.gain.setTargetAtTime(0, c.currentTime, 0.02)
+  }
+}
+
+/** Korte fanfare (drieklank omhoog) voor de winnaar */
+export function fanfare(aan: boolean) {
+  if (!aan) return
+  const c = audio()
+  if (!c) return
+  const t = c.currentTime + 0.02
+  const noten: [number, number, number][] = [
+    [0, 523.25, 0.16],
+    [0.16, 659.25, 0.16],
+    [0.32, 783.99, 0.16],
+    [0.5, 1046.5, 0.7],
+  ]
+  for (const [d, f, duur] of noten) {
+    toon(c, t + d, 'triangle', f, 0, duur, 0.18)
+    toon(c, t + d, 'square', f / 2, 0, duur, 0.03)
+  }
+}
+
 export { minderBeweging }

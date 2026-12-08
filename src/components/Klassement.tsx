@@ -212,7 +212,7 @@ function StandSoorten({
   )
 }
 
-interface Rij {
+export interface Rij {
   sleutel: string
   punten: number
   eigen: boolean
@@ -221,7 +221,7 @@ interface Rij {
 }
 
 /** Ranglijst met gedeelde plekken (4=), pijltjes en rijen die naar hun nieuwe plek schuiven */
-function RangLijst({ rijen, vorige, leeg }: { rijen: Rij[]; vorige?: Record<string, number>; leeg: string }) {
+export function RangLijst({ rijen, vorige, leeg }: { rijen: Rij[]; vorige?: Record<string, number>; leeg: string }) {
   const lijst = useRef<HTMLOListElement>(null)
   const posities = useRef(new Map<string, number>())
   const punten = rijen.map((r) => r.punten)

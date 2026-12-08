@@ -34,6 +34,14 @@ export const config = {
    */
   nieuweKoppen: 'aan' as 'uit' | 'test' | 'aan',
   /**
+   * Nieuwe prijsuitreiking: podium dat van laag naar hoog onthult, met spanning, foto's en een
+   * eindbeeld met het hele klassement (zie components/PodiumShow.tsx).
+   * 'uit': de oude prijsuitreiking, alles zoals het was.
+   * 'test': alleen wie de app één keer opent met #nieuwpodium achter het adres (met #oudpodium weer terug).
+   * 'aan': iedereen ziet de nieuwe prijsuitreiking.
+   */
+  nieuwePrijsuitreiking: 'aan' as 'uit' | 'test' | 'aan',
+  /**
    * Namen die beheerder mogen zijn: alles (berichten aan iedereen, stemmingen, punten corrigeren,
    * deelnemers, kamers, bijnamen wissen, foto's op de VakanCie-pagina). Beheerfuncties staan alleen
    * aan als je op deze telefoon bent ingelogd met een e-mailadres uit de tabel beheerders ÉN een van
