@@ -1,6 +1,6 @@
 import { Bergen, MEIJE, rondTop } from '../components/Bergen'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { kijkNaarPlek } from '../lib/badgesTelefoon'
+import { kijkNaarPlek, verdwaaldTik } from '../lib/badgesTelefoon'
 import { BevestigDialoog } from '../components/BevestigDialoog'
 import { Icoon } from '../components/Icoon'
 import { ZoomKaart, type KaartFocus, type KaartMarker } from '../components/ZoomKaart'
@@ -278,7 +278,7 @@ export default function Kaart({ terug }: { terug?: () => void } = {}) {
                   <BladKop titel="Jij" ondertitel={`${bijWelkePlek(mijnPlek)} · ${geleden(new Date(mijnPlek.tijd).toISOString(), nu)}`} rond="jij" onSluit={sluit} />
                   <p>De stip staat er ongeveer: de pistekaart is een tekening, geen kaart op schaal. Reken op zo’n 50 meter speling.</p>
                   {kanDelen && <DeelSchakelaar aan={deelAan} naam={naam} onZet={zetDelen} />}
-                  <GoogleMapsKnop plek={mijnPlek} />
+                  <GoogleMapsKnop plek={mijnPlek} eigen />
                 </>
               )
             ) : (
@@ -380,9 +380,10 @@ function DeelSchakelaar({ aan, naam, onZet }: { aan: boolean; naam: string | nul
   )
 }
 
-function GoogleMapsKnop({ plek }: { plek: { lat: number; lon: number } }) {
+function GoogleMapsKnop({ plek, eigen = false }: { plek: { lat: number; lon: number }; eigen?: boolean }) {
   return (
-    <a className="kaartblad__extern" href={googleMaps(plek)} target="_blank" rel="noopener">
+    // eigen: je eigen plek opvragen telt voor de raadselbadge Verdwaald (alleen het feit, niet de plek)
+    <a className="kaartblad__extern" href={googleMaps(plek)} target="_blank" rel="noopener" onClick={eigen ? verdwaaldTik : undefined}>
       <Icoon naam="extern" grootte={20} />
       <span>
         Precies op Google Maps

@@ -11,6 +11,8 @@ import { config } from '../config'
 import { vakancie as tekst } from '../content/vakancie'
 import { useBackend } from '../lib/backend'
 import { BADGES } from '../lib/badgeregels'
+import { GROUPIE_NAAM } from '../lib/badgeregels'
+import { groupieTik, speurTik } from '../lib/badgesTelefoon'
 import { PANORAMA } from '../lib/bergen-data'
 import { useToonNaam } from '../lib/bijnamen'
 import { alleDeelnemers, useData } from '../lib/data'
@@ -308,7 +310,8 @@ function Lid({ naam, rol }: { naam: string; rol: string }) {
 
   const inhoud = (
     <>
-      <span className="vk-pasfoto">
+      {/* 🌟 Groupie: tikken op één pasfoto telt voor een raadselbadge (verder niet aanklikbaar) */}
+      <span className="vk-pasfoto" onClick={sleutel(naam) === sleutel(GROUPIE_NAAM) ? groupieTik : undefined}>
         {url ? (
           <img src={url} alt="" />
         ) : (
@@ -524,7 +527,8 @@ function Colofon() {
   return (
     <footer className="vk-colofon">
       <p className="vk-klein">Colofon</p>
-      <p>
+      {/* 🔍 Speurneus: wie hier blijft tikken, krijgt een badge (geen knop: het is een geheimpje) */}
+      <p onClick={speurTik}>
         {config.appNaam} · versie {__BOUWDATUM__.split('-').reverse().join('/')}
       </p>
       <p>
