@@ -19,6 +19,7 @@ import { minderBeweging, useSpelGeluid } from '../lib/spelgeluid'
 import { useGeplaatsteStukjes, useStukjesWachtrij, type Stukje } from '../lib/stukjes'
 import { useTerugSluit } from '../lib/terugknop'
 import { datumISO, datumLabel, tijdUUMM } from '../lib/tijd'
+import { useStandVerborgen } from '../lib/klassementDicht'
 import { useKlassement, type Klassement } from '../lib/scorebord'
 import {
   kamerVanDeDag,
@@ -132,6 +133,8 @@ export default function Fotomuur({ terug, naarSpel, keuze }: { terug?: () => voi
   const stukjes = DEMO ? DEMO.stukjes : echteStukjes
   const echtKlassement = useKlassement(backend.status !== 'uit' && !DEMO).klassement
   const klassement = DEMO ? DEMO.klassement : echtKlassement
+  // De laatste dagen geen top 3 op de voorpagina: de uitslag is voor de prijsuitreiking
+  const standVerborgen = useStandVerborgen()
   const jury = backend.redactie || !!DEMO?.beheerder
   const wachtendeStukjes = useStukjesWachtrij()
   const [schrijven, setSchrijven] = useState(false)
@@ -307,7 +310,7 @@ export default function Fotomuur({ terug, naarSpel, keuze }: { terug?: () => voi
                   key={blad.datum}
                   {...blad}
                   // De uitslag alleen op de pagina van vandaag: de server kent geen stand per dag
-                  stand={i === 0 && blad.datum === vandaagISO ? (klassement?.personen ?? []).slice(0, 3) : []}
+                  stand={i === 0 && blad.datum === vandaagISO && !standVerborgen ? (klassement?.personen ?? []).slice(0, 3) : []}
                   kamerLabel={kamerLabel}
                   onOpen={(f) => openFoto(f)}
                 />
