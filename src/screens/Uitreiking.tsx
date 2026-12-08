@@ -4,7 +4,7 @@ import { RangLijst } from '../components/Klassement'
 import { PodiumShow, plekBijStand, type PodiumLid, type PodiumStand } from '../components/PodiumShow'
 import { SchermKop } from '../components/SchermKop'
 import { BadgeDia, CijferDia, PodiumDia, StemmenDia } from '../components/WeekDias'
-import { useNieuwePrijsuitreiking } from '../lib/nieuwePrijsuitreiking'
+import { useAvondPrijsuitreiking, useNieuwePrijsuitreiking } from '../lib/nieuwePrijsuitreiking'
 import { useOpgeslagen } from '../lib/opslag'
 import { deelIn } from '../lib/podiumplekken'
 import { sleutel, useProfielen } from '../lib/profiel'
@@ -59,6 +59,7 @@ function wachtNa(dia: Dia): number {
 
 export default function Uitreiking({ terug }: { terug: () => void }) {
   const nieuw = useNieuwePrijsuitreiking()
+  const avond = useAvondPrijsuitreiking()
   const DIAS = nieuw ? DIAS_NIEUW : DIAS_OUD
   const { stap, samen, bediener, naar, fout } = useUitreiking(DIAS.length)
   const dia = DIAS[stap]
@@ -167,7 +168,7 @@ export default function Uitreiking({ terug }: { terug: () => void }) {
         </div>
       )}
 
-      <section className={`podiumdia${dia.soort === 'show' ? ' podiumdia--show' : ''}`} aria-live="polite" key={stap}>
+      <section className={`podiumdia${dia.soort === 'show' ? ` podiumdia--show${avond ? ' podiumdia--avond' : ''}` : ''}`} aria-live="polite" key={stap}>
         {dia.soort === 'intro' && (
           <div className="podiumdia__midden">
             <p className="podiumdia__boven">Wispo 2027 · Les Deux Alpes</p>
@@ -198,6 +199,7 @@ export default function Uitreiking({ terug }: { terug: () => void }) {
             speel={speelt.current}
             geluid={geluid}
             herhaling={herhaling}
+            avond={avond}
             onKlaar={() => setKlaarStap(stap)}
           />
         )}

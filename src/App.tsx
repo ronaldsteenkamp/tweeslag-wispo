@@ -13,7 +13,7 @@ import { config } from './config'
 import { haalAllesVooraf } from './lib/data'
 import { reisFase, tabsVoor, type Tab } from './lib/navigatie'
 import { verwerkKopSchakelaar } from './lib/nieuweKoppen'
-import { verwerkPodiumSchakelaar } from './lib/nieuwePrijsuitreiking'
+import { verwerkAvondSchakelaar, verwerkPodiumSchakelaar } from './lib/nieuwePrijsuitreiking'
 import { bekijkWelkom, isTestmodus, useNu, useTestVersie, welkomInBeeld } from './lib/nu'
 import { lees, schrijfEnMeld, useOpgeslagen } from './lib/opslag'
 import { useSchermWakker } from './lib/wakker'
@@ -62,8 +62,8 @@ function hoofdTab(s: Scherm, tabs: Tab[]): Tab {
 function tabUitAdres(tabs: Tab[]): Scherm {
   const h = window.location.hash.slice(1)
   // #nieuwekop / #oudekop: schakelaar voor de nieuwe schermkoppen (zie lib/nieuweKoppen.ts)
-  // #nieuwpodium / #oudpodium: idem voor de nieuwe prijsuitreiking (zie lib/nieuwePrijsuitreiking.ts)
-  if (verwerkKopSchakelaar(h) || verwerkPodiumSchakelaar(h)) {
+  // #nieuwpodium / #oudpodium en #avondpodium / #gewoonpodium: idem voor de prijsuitreiking (zie lib/nieuwePrijsuitreiking.ts)
+  if (verwerkKopSchakelaar(h) || verwerkPodiumSchakelaar(h) || verwerkAvondSchakelaar(h)) {
     const { pathname, search } = window.location
     window.history.replaceState(null, '', `${pathname}${search}#home`)
     return 'home'
