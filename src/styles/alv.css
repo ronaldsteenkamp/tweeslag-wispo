@@ -1,0 +1,242 @@
+/* Terugblik voor de ALV (screens/Alv.tsx): een presentatie op een vast podium van 960 × 540 */
+
+.alv {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #07002f;
+  color: var(--op-lucht);
+  overflow: hidden;
+  user-select: none;
+}
+
+.alv__podium {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+}
+
+.alv__dia {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 44px 64px;
+  background: var(--lucht);
+  color: var(--op-lucht);
+  overflow: hidden;
+  animation: alv-in 420ms var(--gemak) both;
+}
+
+@keyframes alv-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Koppen in de kleur van de dia (niet de inktkleur van het papier) */
+.alv h1,
+.alv h2 {
+  color: inherit;
+}
+
+/* De dia's van de week (components/WeekDias.tsx) op het grote scherm wat ruimer */
+.alv .podiumdia__kop {
+  font-size: 44px;
+  margin-bottom: 26px;
+}
+
+.alv .podiumdia__groot {
+  font-size: 84px;
+}
+
+.alv .podiumdia__tekst {
+  font-size: 22px;
+}
+
+.alv .cijfers,
+.alv .uitslagen {
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 40px;
+  row-gap: 16px;
+}
+
+.alv .cijfers b {
+  font-size: 56px;
+}
+
+.alv .cijfers span,
+.alv .uitslagen b {
+  font-size: 24px;
+}
+
+.alv .zeldzaam {
+  grid-template-columns: repeat(2, 1fr);
+  column-gap: 32px;
+}
+
+.alv .podium {
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.alv .podium__naam b {
+  font-size: 26px;
+}
+
+.alv .podium__trede--1.is-open .podium__naam b {
+  font-size: 32px;
+}
+
+/* ---- Titel met de groepsfoto erachter ---- */
+
+.alv__achter {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+.alv__titel {
+  position: relative;
+  text-shadow: 0 2px 18px rgba(7, 0, 47, 0.8);
+}
+
+/* ---- Foto's ---- */
+
+.alv__dia--foto {
+  padding: 0;
+  background: #07002f;
+}
+
+.alv__foto {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 280px;
+}
+
+.alv__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  animation: alv-zoom 7s linear both;
+}
+
+@keyframes alv-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+.alv__foto figcaption {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 32px 28px;
+  background: var(--lucht);
+}
+
+.alv__foto figcaption b {
+  font: 800 32px/1 var(--font-smal);
+  text-transform: uppercase;
+}
+
+.alv__foto figcaption span {
+  color: var(--op-lucht-zacht);
+  font: 700 16px/1.3 var(--font-smal);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.alv__foto figcaption q {
+  font-size: 20px;
+  line-height: 1.35;
+  quotes: '“' '”';
+}
+
+/* ---- Bediening ---- */
+
+.alv__tik {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.alv__tik--terug {
+  left: 0;
+  cursor: w-resize;
+}
+
+.alv__tik--verder {
+  right: 0;
+  cursor: e-resize;
+}
+
+.alv__balk {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font: 700 13px/1 var(--font-smal);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.35;
+  transition: opacity var(--duur-wissel) var(--gemak);
+}
+
+.alv__balk:hover,
+.alv__balk:focus-within {
+  opacity: 1;
+}
+
+.alv__balk span {
+  padding: 0 8px;
+}
+
+.alv__balk button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.alv__balk button[aria-pressed='true'] {
+  background: #f3d36b;
+  color: var(--lucht);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alv__dia,
+  .alv__foto img {
+    animation: none;
+  }
+}
