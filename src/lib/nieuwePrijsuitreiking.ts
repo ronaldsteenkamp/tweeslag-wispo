@@ -23,3 +23,22 @@ export function useNieuwePrijsuitreiking(): boolean {
   if (config.nieuwePrijsuitreiking === 'aan') return true
   return config.nieuwePrijsuitreiking === 'test' && test
 }
+
+// ---------- Avondceremonie (config.avondPrijsuitreiking) ----------
+
+const AVOND = 'avondPrijsuitreiking.test'
+
+/** Verwerkt #avondpodium of #gewoonpodium uit het adres. Geeft true als het adres zo'n schakelaar was. */
+export function verwerkAvondSchakelaar(hash: string): boolean {
+  if (config.avondPrijsuitreiking !== 'test') return false
+  if (hash !== 'avondpodium' && hash !== 'gewoonpodium') return false
+  schrijfEnMeld(AVOND, hash === 'avondpodium')
+  return true
+}
+
+/** Toont het podium de avondceremonie? */
+export function useAvondPrijsuitreiking(): boolean {
+  const [test] = useOpgeslagen<boolean>(AVOND, false)
+  if (config.avondPrijsuitreiking === 'aan') return true
+  return config.avondPrijsuitreiking === 'test' && test
+}

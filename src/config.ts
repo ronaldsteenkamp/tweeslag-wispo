@@ -42,6 +42,14 @@ export const config = {
    */
   nieuwePrijsuitreiking: 'aan' as 'uit' | 'test' | 'aan',
   /**
+   * Avondceremonie voor de nieuwe prijsuitreiking: het podium 's avonds op de piste, met sneeuwblokken,
+   * schijnwerpers, de bergen in nachtkleuren en een feestbui bij nummer 1 (styles/podium-avond.css).
+   * Alleen als nieuwePrijsuitreiking aan staat.
+   * 'uit': het gewone podium. 'test': alleen na #avondpodium achter het adres (met #gewoonpodium weer terug).
+   * 'aan': iedereen.
+   */
+  avondPrijsuitreiking: 'test' as 'uit' | 'test' | 'aan',
+  /**
    * Namen die beheerder mogen zijn: alles (berichten aan iedereen, stemmingen, punten corrigeren,
    * deelnemers, kamers, bijnamen wissen, foto's op de VakanCie-pagina). Beheerfuncties staan alleen
    * aan als je op deze telefoon bent ingelogd met een e-mailadres uit de tabel beheerders ÉN een van
