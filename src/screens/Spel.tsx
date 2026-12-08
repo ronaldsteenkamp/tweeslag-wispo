@@ -19,6 +19,7 @@ import { useToonNaam } from '../lib/bijnamen'
 import { bingoScore, LIJNEN, maakKaart, MIDDEN, vakjeTekst } from '../lib/bingo'
 import { useData, type ChallengeDag, type Spel as SpelData, puntenLabel } from '../lib/data'
 import { testOntgrendeld, useNu } from '../lib/nu'
+import { dagkaartGeopend } from '../lib/badgesTelefoon'
 import { lees, useOpgeslagen } from '../lib/opslag'
 import { useNieuweKoppen } from '../lib/nieuweKoppen'
 import { KLASSEMENT_CACHE, type Klassement as KlassementData } from '../lib/scorebord'
@@ -447,6 +448,7 @@ function Challenges({
     klank('scheur', geluid)
     trilSpel('tik', geluid)
     setScheurt(d.datum)
+    dagkaartGeopend(d.datum)
     window.setTimeout(
       () => {
         setGezien((oud) => (oud.includes(d.datum) ? oud : [...oud, d.datum]))

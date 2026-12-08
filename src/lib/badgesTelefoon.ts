@@ -4,15 +4,33 @@ import { config } from '../config'
 import {
   BERG_NAUWKEURIGHEID_M,
   CASINO_FICHES_NODIG,
+  POOL_GRADEN,
+  GROUPIE_TIKKEN,
+  ONGEDULDIG_TIKKEN,
+  isLaatbloeier,
+  SPEURNEUS_TIKKEN,
+  WISSEL_PAUZE_MS,
+  WISSELS_NODIG,
   inGebied,
+  isComeback,
   isEersteLift,
   isEigenaar,
+  isLiftJojo,
+  isMiddernacht,
+  isNachtbus,
   isNachtuil,
+  klok,
   kouAanBerg,
+  mistNu,
   opReis,
+  opSkidag,
+  sneeuwtNu,
+  tik,
+  uurNu,
   volgendeEigenaar,
   type BadgeId,
   type Eigenaar,
+  type JojoLog,
   type Reis,
 } from './badgeregels'
 import { isGeinstalleerd } from './installatie'
@@ -54,12 +72,14 @@ export function useVerdiend(): Verdiend {
   return useMemo(() => ({ ...lokaal, ...spel }), [lokaal, spel])
 }
 
-const REIS: Reis = {
+/** De momenten van de reis (ook voor de vensters in het badge-overzicht) */
+export const REIS: Reis = {
   vertrek: lokaalNaarDate(config.vertrek).getTime(),
   thuiskomst: lokaalNaarDate(config.thuiskomst).getTime(),
   spelBegint: spelBegint.getTime(),
   testperiode: config.spelTestperiode,
   tijdzone: config.tijdzone,
+  bingoDicht: lokaalNaarDate(config.bingoDicht).getTime(),
 }
 
 /** Is het nu (of op dit moment) de reis? Vóór vertrek staat bij deze badges "Te halen tijdens de reis". */
@@ -70,13 +90,30 @@ export const voorVertrek = (moment = nu().getTime()) => moment < REIS.vertrek
 function kijkNaarTijd() {
   // Echte tijd: badges gaan naar de server, ook in testmodus met een verzette app-tijd
   const moment = echteNu().getTime()
+  // 📆 📅 De dag onthouden (per naam): Aftellen en Trouwe fan tellen die
+  const vandaag = klok(moment, config.tijdzone).datum
+  const dagen = lees<string[]>(DAGEN, [])
+  if (!dagen.includes(vandaag)) schrijfEnMeld(DAGEN, [...dagen, vandaag].slice(-400))
+  if (isMiddernacht(moment, config.tijdzone)) verdien('middernachtskind')
   if (!opReis(moment, REIS)) return
   if (isEersteLift(moment, REIS)) verdien('eerste-lift')
   if (isNachtuil(moment, REIS)) verdien('nachtuil')
+  if (isNachtbus(moment, REIS)) verdien('nachtbus')
   const weer = lees<Weer | null>('weer.laatste', null)
   const berg = weer?.locaties?.find((l) => l.id === 'gletsjer')
   if (berg && kouAanBerg(berg.uren, moment, config.weer.tijdzone)) verdien('ijskonijn')
+  if (!opSkidag(moment, REIS) || !weer?.locaties) return
+  // Het weer van nu op elke plek (dorp, halverwege, gletsjer); alleen een bericht met dit uur erin telt
+  const nuOp = (id: string) => uurNu(weer.locaties.find((l) => l.id === id)?.uren, moment, config.weer.tijdzone)
+  if (sneeuwtNu([nuOp('dorp'), nuOp('midden'), nuOp('gletsjer')])) verdien('sneeuwpop')
+  if (mistNu([nuOp('midden'), nuOp('gletsjer')])) verdien('whiteout')
+  if (berg && kouAanBerg(berg.uren, moment, config.weer.tijdzone, POOL_GRADEN)) verdien('poolreiziger')
 }
+
+/** Dagen waarop de app open was (per naam, zie persoonsdataregels.ts) */
+export const DAGEN = 'badges.dagen'
+/** 🪀 Lift-jojo: dagen in het dorp en op de gletsjer. Alleen op deze telefoon, gaat nergens heen. */
+const JOJO = 'badges.jojo'
 
 /**
  * ⛰️ Bergbeklimmer: de pistekaart geeft door waar je bent, maar alleen als je dat daar zelf
@@ -85,7 +122,64 @@ function kijkNaarTijd() {
 export function kijkNaarPlek(p: { lat: number; lon: number; nauwkeurigheid?: number | null }) {
   if (!opReis(echteNu().getTime(), REIS) || !eigenaarGekozen()) return
   if ((p.nauwkeurigheid ?? 0) > BERG_NAUWKEURIGHEID_M) return
-  if (inGebied(p.lat, p.lon, config.badges.gletsjer)) verdien('bergbeklimmer')
+  const gletsjer = inGebied(p.lat, p.lon, config.badges.gletsjer)
+  const dorp = inGebied(p.lat, p.lon, config.badges.dorp)
+  if (gletsjer) verdien('bergbeklimmer')
+  if (!gletsjer && !dorp) return
+  // Alleen de datum en welk van de twee; de positie zelf wordt niet bewaard
+  const datum = klok(echteNu().getTime(), config.tijdzone).datum
+  const log = lees<JojoLog>(JOJO, { dorp: [], gletsjer: [] })
+  const plek = gletsjer ? 'gletsjer' : 'dorp'
+  if (!log[plek].includes(datum)) {
+    const nieuw = { ...log, [plek]: [...log[plek], datum] }
+    schrijfEnMeld(JOJO, nieuw)
+    if (isLiftJojo(nieuw)) verdien('lift-jojo')
+  }
+}
+
+/**
+ * 🔍 Speurneus: elke tik op de verborgen plek (zie VakanCie.tsx). Te lang gewacht tussen twee tikken:
+ * opnieuw tellen. Alleen voor de eigenaar van de telefoon, net als de andere telefoonbadges.
+ */
+/** Een teller voor een raadselbadge: snel achter elkaar tikken of wisselen */
+function teller(id: BadgeId, nodig: number, pauze?: number) {
+  let reeks: number[] = []
+  return () => {
+    reeks = tik(reeks, Date.now(), pauze)
+    if (reeks.length >= nodig && eigenaarGekozen()) {
+      reeks = []
+      verdien(id)
+    }
+  }
+}
+
+export const speurTik = teller('speurneus', SPEURNEUS_TIKKEN)
+/** 🌟 Groupie: tik op de pasfoto (VakanCie.tsx, alleen bij dat ene lid) */
+export const groupieTik = teller('groupie', GROUPIE_TIKKEN)
+/** 🧹 Sneeuwschuiver en 🦎 Kameleon: elke wissel van de sneeuw of het thema (zie startBadges) */
+/** 🗺️ Verdwaald: je eigen plek op Google Maps geopend (de positie zelf blijft hier) */
+export const verdwaaldTik = teller('verdwaald', 1)
+/** ⏳ Ongeduldig: tik op de klok van het aftellen (Home) */
+export const ongeduldTik = teller('ongeduldig', ONGEDULDIG_TIKKEN)
+
+/** 🌸 Laatbloeier: een dagkaart is opengescheurd (Spel.tsx) */
+export function dagkaartGeopend(kaartDatum: string) {
+  if (isLaatbloeier(kaartDatum, echteNu().getTime(), config.tijdzone) && opReis(echteNu().getTime(), REIS) && eigenaarGekozen()) verdien('laatbloeier')
+}
+
+/** 🔄 Draaikont: liggend op een telefoon (aanraakscherm); een computerscherm is altijd liggend */
+const LIGGEND = '(orientation: landscape) and (pointer: coarse)'
+function kijkNaarStand() {
+  if (typeof window.matchMedia === 'function' && window.matchMedia(LIGGEND).matches && document.visibilityState === 'visible' && eigenaarGekozen())
+    verdien('draaikont')
+}
+
+const sneeuwWissel = teller('sneeuwschuiver', WISSELS_NODIG, WISSEL_PAUZE_MS)
+const themaWissel = teller('kameleon', WISSELS_NODIG, WISSEL_PAUZE_MS)
+
+/** 🏁 Startklaar (BadgeMelding weet welke badges je hebt): alleen voor de eigenaar */
+export function verdienStartklaar() {
+  if (eigenaarGekozen()) verdien('startklaar')
 }
 
 /** Zie volgendeEigenaar in badgeregels.ts */
@@ -114,6 +208,7 @@ function kijk() {
 function kijkNaarSpel() {
   if (lees('casino.fiches', 0) >= CASINO_FICHES_NODIG) verdien('high-roller', 'spel')
   if (lees('casino.geleend', 0) > 0) verdien('blut', 'spel')
+  if (isComeback(lees('casino.fiches', 0), lees('casino.geleend', 0))) verdien('comeback', 'spel')
   // Al ingepakt vóór deze versie van de app: dan is het moment onbekend, nu dus
   if (lees('paklijst.ingepakt', false) && lees<number | null>('paklijst.ingepaktOp', null) === null) {
     schrijfEnMeld('paklijst.ingepaktOp', Date.now())
@@ -131,6 +226,10 @@ export function startBadges() {
   abonneer('casino.fiches', kijk)
   abonneer('casino.geleend', kijk)
   abonneer('naam', kijk)
+  abonneer('sneeuw.aan', sneeuwWissel)
+  kijkNaarStand()
+  window.matchMedia?.(LIGGEND).addEventListener?.('change', kijkNaarStand)
+  abonneer('thema', themaWissel)
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') kijk()
   })

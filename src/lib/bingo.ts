@@ -63,3 +63,19 @@ export function bingoScore(
     totaal: vakjes * punten.bingoVakje + lijnen * punten.bingoRij + (vol ? punten.bingoVolleKaart : 0),
   }
 }
+
+/**
+ * 🏳️ Raadselbadge Tweeslag: een 2 zoals in het logo, als blokletter op de 5x5-kaart
+ *   ■ ■ ■ ■ ■
+ *   · · · · ■
+ *   ■ ■ ■ ■ ■   (het midden is het vrije vakje)
+ *   ■ · · · ·
+ *   ■ ■ ■ ■ ■
+ */
+export const TWEE = [0, 1, 2, 3, 4, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 23, 24]
+
+/** Precies de 2 afgevinkt, en verder niets (zo teken je hem echt, en niet per ongeluk met een volle kaart) */
+export function isTwee(aan: (i: number) => boolean) {
+  for (let i = 0; i < 25; i++) if (i !== MIDDEN && aan(i) !== TWEE.includes(i)) return false
+  return true
+}

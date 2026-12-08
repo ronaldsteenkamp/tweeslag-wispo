@@ -18,6 +18,7 @@ import { useFotos } from '../lib/fotos'
 import { heeftIets, useMijnProfiel } from '../lib/profiel'
 import { platform } from '../lib/installatie'
 import { useNu } from '../lib/nu'
+import { ongeduldTik } from '../lib/badgesTelefoon'
 import { lees, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
 import { testDataAan, testFiches } from '../lib/testdata'
 import { dagStatus, duur, type ItemMetStatus } from '../lib/programma'
@@ -313,7 +314,8 @@ function Aftellen() {
   return (
     <>
       {groot}
-      <span className="homekop__klok" aria-hidden="true">
+      {/* ⏳ Ongeduldig: wie blijft tikken op de klok, krijgt een raadselbadge */}
+      <span className="homekop__klok" aria-hidden="true" onClick={ongeduldTik}>
         {r.dagen >= 1 ? (
           <>
             <Klep>{tweeCijfers(r.uren)}</Klep>

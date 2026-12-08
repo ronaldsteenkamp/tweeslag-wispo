@@ -13,7 +13,7 @@ import {
 import { useDialoogFocus } from '../lib/dialoogFocus'
 import { useData, type Kamers } from '../lib/data'
 import { useKamerNaam } from '../lib/kamernamen'
-import { useOpgeslagen } from '../lib/opslag'
+import { lees, schrijfEnMeld, useOpgeslagen } from '../lib/opslag'
 import { useTerugSluit } from '../lib/terugknop'
 import {
   heeftIets,
@@ -737,6 +737,12 @@ function Bekijk({ naam, melding, onSluit }: { naam: string; melding?: string; on
 
   const eigen = mijnNaam !== null && sleutel(mijnNaam) === sleutel(naam)
   const rij = perNaam.get(sleutel(naam))
+  // 🦋 Socialite: onthouden wiens profiel je bekeken hebt (per naam, alleen de sleutel van de naam)
+  useEffect(() => {
+    if (!mijnNaam || eigen) return
+    const al = lees<string[]>('badges.bekeken', [])
+    if (!al.includes(sleutel(naam))) schrijfEnMeld('badges.bekeken', [...al, sleutel(naam)])
+  }, [mijnNaam, eigen, naam])
   const p: Bekeken = eigen && mijn ? vanProfiel(mijn) : !eigen && rij ? rij : leegPlaatje(naam)
   const leeg = !heeftIets(p)
   const { kamer } = plaatjeInfo(naam, data)

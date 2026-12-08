@@ -31,6 +31,12 @@ export const PERSOONLIJK: Readonly<Record<string, Strategie>> = {
   'badges.spel': 'unie',
   'badges.telefoon': 'unie',
   'badges.gezien': 'unie',
+  /** Wanneer je een badge voor het eerst had (het vroegste moment wint) */
+  'badges.sinds': 'unie',
+  /** Dagen waarop de app open was (📆 Aftellen, 📅 Trouwe fan) */
+  'badges.dagen': 'unie',
+  /** Profielen van anderen die je bekeken hebt (🦋 Socialite) */
+  'badges.bekeken': 'unie',
   // Foto's die je groot hebt geopend
   'fotos.gezien': 'unie',
   // Spel
@@ -58,9 +64,9 @@ export const PERSOONLIJK: Readonly<Record<string, Strategie>> = {
 /**
  * Ophogen als er sleutels bij PERSOONLIJK komen: dan haalt elke telefoon de stand van zijn naam
  * nog een keer op en voegt samen, zodat de nieuwe sleutels (die hier al stonden) naar de server gaan.
- * 2: eigen raderen erbij.
+ * 2: eigen raderen erbij. 3: badges.sinds, badges.dagen en badges.bekeken erbij.
  */
-export const REGELS_VERSIE = 2
+export const REGELS_VERSIE = 3
 
 export const PERSOONLIJKE_SLEUTELS = Object.keys(PERSOONLIJK)
 

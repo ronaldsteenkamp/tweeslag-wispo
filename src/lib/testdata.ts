@@ -303,3 +303,38 @@ export function testPortret(naam: string): string | null {
 
 /** Fiches in het Jaccasino als testdata (anders je eigen stand) */
 export const testFiches = () => Math.round(400 + hash(String(Math.floor(nu().getTime() / 864e5))) * 2400)
+
+// ---------- badges van de anderen ----------
+
+/** Telefoonbadges die vóór de reis al kunnen, en die er tijdens de reis bij komen */
+const TEST_BADGES_VOOR = ['vaste-gast', 'wekker', 'socialite', 'aftellen', 'middernachtskind', 'speurneus', 'kameleon']
+const TEST_BADGES_REIS = ['nachtbus', 'eerste-lift', 'sneeuwpop', 'whiteout', 'lift-jojo', 'bergbeklimmer', 'nachtuil', 'kingmaker']
+
+/**
+ * Een badgestand van de server zoals badges.ts die ophaalt, maar dan verzonnen: per naam een vaste
+ * greep uit de telefoonbadges, soms ingepakt, en de punten van het testklassement. Alleen in het
+ * geheugen, nooit naar de server, en alleen in de testmodus met testdata (zoals de rest hier).
+ */
+export function testBadgeStand() {
+  const t = nu().getTime()
+  const vertrek = lokaalNaarDate(`${REISDAGEN[0]}T19:30`).getTime()
+  const totalen = new Map(testKlassement().personen.map((p) => [p.naam.toLowerCase(), p.totaal]))
+  const personen = deelnemers().map(({ naam }) => {
+    const telefoon: Record<string, number> = {}
+    for (const id of [...TEST_BADGES_VOOR, ...(t >= vertrek ? TEST_BADGES_REIS : [])]) if (hash(`${naam}${id}`) < 0.35) telefoon[id] = 1
+    const r = hash(`pak${naam}`)
+    const ingepaktOp = r < 0.5 ? Math.min(t, vertrek - Math.round(r * 80) * 864e5) : null
+    return {
+      naam,
+      challenges: 0,
+      challengeIds: [] as string[],
+      bingoVakjes: 0,
+      bingoPunten: 0,
+      ingepakt: ingepaktOp !== null,
+      ingepaktOp,
+      telefoon,
+      totaal: totalen.get(naam.toLowerCase()) ?? 0,
+    }
+  })
+  return { versie: 3, personen, fotos: {} as Record<string, number>, rad: {} as Record<string, number>, radDagen: {}, opgehaald: t }
+}

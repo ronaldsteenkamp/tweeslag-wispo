@@ -4705,6 +4705,27 @@ html[data-zuinig] .sneeuw {
   --badge-inkt: #fff;
 }
 
+/* Raadsels: goud met donkerblauw, als een zegel */
+.badge--raadsel {
+  --badge-kleur: #f3d36b;
+  --badge-inkt: #0d0058;
+}
+
+/* Nog niet behaald: een lege plek met stippelrand, zoals in een plaatjesalbum */
+.badge.is-leeg {
+  border: 2px dashed #8f89b0;
+  background: transparent;
+  box-shadow: none;
+  color: #6f7391;
+}
+
+.badge__vraag {
+  font-family: var(--font-kop);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
 /* Net als stickers: niet allemaal precies recht */
 .badgerij__lijst li:nth-child(3n + 1) .badge {
   transform: rotate(-5deg);
@@ -4943,15 +4964,183 @@ button.badge {
   margin-bottom: 12px;
 }
 
-/* Nog niet verdiend: een lege plek met stippelrand, zoals in een plaatjesalbum */
-.badgekaart__item:not(.is-verdiend) .badge {
-  border: 2px dashed #8f89b0;
-  background: transparent;
-  box-shadow: none;
-  color: #6f7391;
+/* Nog niet verdiend: naam wat zachter, de tekst blijft goed leesbaar */
+.badgekaart__item:not(.is-verdiend) strong {
+  color: var(--tekst-zacht);
 }
 
-.badgekaart__item:not(.is-verdiend) strong {
+/* Elke badge in het overzicht is een knop naar de popup */
+.badgekaart__knop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.badgekaart__knop .badge {
+  cursor: inherit;
+}
+
+.badgekaart__knop:active .badge {
+  transform: scale(0.94);
+}
+
+/* Groepen: Behaald, Nu al te halen, Tijdens de reis, Raadsels, Niet meer te halen */
+.badgekaart__groep {
+  padding-top: 12px;
+  border-top: 1px solid var(--rand);
+}
+
+.badgekaart__kopje,
+.badgekaart__groep summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-family: var(--font-kop);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.badgekaart__groep summary {
+  cursor: pointer;
+}
+
+.badgekaart__groep:not([open]) summary {
+  margin-bottom: 0;
+}
+
+.badgekaart__aantal {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--tekst-zacht);
+}
+
+/* Vanaf wanneer: een klein label, als een stempel op het plaatje */
+.badgelabel {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 1px 8px;
+  border: 1px solid var(--rand);
+  border-radius: 999px;
+  font-family: var(--font-kop) !important;
+  font-size: 0.74rem !important;
+  letter-spacing: 0.01em;
+  color: var(--tekst-zacht);
+}
+
+/* Voortgang bij tellende badges: een dun balkje met het aantal ernaast */
+.badgevoortgang {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.badgevoortgang__balk {
+  flex: 1;
+  max-width: 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--rand);
+  overflow: hidden;
+}
+
+.badgevoortgang__balk > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ijsblauw);
+}
+
+.badgevoortgang__tekst {
+  font-family: var(--font-kop) !important;
+  font-size: 0.78rem !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.badgeballon__regel {
+  font-size: 0.82rem;
+  color: var(--tekst-zacht);
+}
+
+/* De popup bij één badge (boven het profielvenster) */
+.badgepopup-achter {
+  z-index: 60;
+}
+
+.badgepopup {
+  gap: 14px;
+}
+
+.badgepopup__kop {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.badgepopup__kop .badge {
+  width: 64px;
+  height: 64px;
+  transform: rotate(-5deg);
+}
+
+.badgepopup__kop .badge__vraag {
+  font-size: 1.8rem;
+}
+
+.badgepopup__status {
+  margin: 0;
+  font-family: var(--font-kop);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tekst-zacht);
+}
+
+.badgepopup.is-verdiend .badgepopup__status {
+  color: var(--piste-groen);
+}
+
+.badgepopup__naam {
+  margin: 2px 0 0;
+  font-size: 1.35rem;
+}
+
+.badgepopup__zin {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.badgepopup__regel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px dashed var(--rand);
+  border-radius: 14px;
+}
+
+.badgepopup__regel p {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.badgepopup__kopje {
+  font-family: var(--font-kop);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--tekst-zacht);
 }
 

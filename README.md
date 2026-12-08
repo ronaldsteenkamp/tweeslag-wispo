@@ -340,40 +340,98 @@ Migratie: `supabase/migrations/0013_kamernamen.sql` (uitvoeren na 0012, mag vake
 Migratie: `supabase/migrations/0010_bijnamen.sql` (uitvoeren na 0009, mag vaker). Iedereen kan bij *Jouw profiel* (en in het welkomstscherm) een bijnaam invullen; de app toont die overal in plaats van de gewone naam: kamers, klassement, stemmen, rad, casino, fotomuur, kaart. De gewone naam uit `kamers.json` blijft de sleutel voor scores en stemmen. Bij het kiezen van je naam en in beheerlijsten staat de echte naam erbij. Een bijnaam mag niet de naam van een ander zijn en twee mensen kunnen niet dezelfde hebben. Een beheerder kan een ongepaste bijnaam wissen via het profielkaartje (*Bijnaam wissen (beheer)*). De uitslagmelding van de stemmingen gebruikt ook de bijnaam (Edge Function `meldingen`).
 
 ### Badges
-Kleine badges op het profielkaartje en in *Jouw profiel* (onder de naam; tik erop voor de uitleg) die je vanzelf krijgt. De regels en alle drempels staan bovenaan `src/lib/badgeregels.ts` (getest met `npm test`); het ophalen staat in `src/lib/badges.ts` en wat alleen de telefoon ziet in `src/lib/badgesTelefoon.ts`. De volgorde hieronder is de volgorde op het profiel.
+Kleine badges op het profielkaartje en in *Jouw profiel* die je vanzelf krijgt. Alle badges zijn **altijd zichtbaar**, ook vóór de reis: in *Jouw profiel → Alle badges* staan ze gegroepeerd (*Behaald*, *Nu al te halen*, *Tijdens de reis*, *Raadsels*, ingeklapt *Niet meer te halen*), met per badge het icoon, de naam, een zinnetje, hoe je hem haalt, een label wanneer hij te verdienen is (bv. *Te verdienen vanaf 5 maart*, *Alleen op de berg*) en bij tellende badges je voortgang (bv. *3 / 10*). Tik op een badge (ook een vergrendelde) voor de uitleg; behaalde badges tonen de datum. Zichtbaar zijn verandert niets aan het verdienen: de regels en tijdvensters zijn dezelfde.
 
-| Badge | Hoe je hem haalt | Soort |
+De regels, drempels en vensters staan bovenaan `src/lib/badgeregels.ts` (getest met `npm test`: `scripts/badges.test.mjs` en `scripts/badges-nieuw.test.mjs`, met gesimuleerde datums in december, op 5 maart, midden in de reis en na 14 maart); het ophalen staat in `src/lib/badges.ts` en wat alleen de telefoon ziet in `src/lib/badgesTelefoon.ts`. Er zijn geen handmatige badges: alles bepaalt de app zelf.
+| Badge | Hoe je hem haalt | Te verdienen | Soort |
+|---|---|---|---|
+| ✍️ Open boek | Profiel helemaal ingevuld, met foto | nu al | blijft |
+| 🏷️ Bijnaam | Een bijnaam gekozen | nu al | blijft |
+| 📲 Vaste gast | De app staat op het beginscherm | nu al | blijft |
+| 🔔 Wekker | Meldingen van de app staan aan | nu al | blijft, server |
+| 🎒 Ingepakt | De hele paklijst afgevinkt | nu al | blijft |
+| 🐦 Vroege vogel | Als eerste van de groep de hele paklijst afgevinkt | nu al | blijft, server |
+| 🧳 Overvoorbereid | De hele paklijst afgevinkt, minstens 30 dagen vóór vertrek | nu al, tot vertrek (tot 30 dagen ervoor) | blijft, **nieuw** |
+| 📆 Aftellen | De app op 30 verschillende dagen vóór vertrek geopend | nu al, tot vertrek | blijft, **nieuw** |
+| 🦋 Socialite | Het profiel van iedereen in de groep bekeken | nu al | blijft, **nieuw** |
+| 🏁 Startklaar | Vóór vertrek alle zeven badges van de voorbereiding: Open boek, Bijnaam, Vaste gast, Wekker, Ingepakt, Aftellen en Socialite | nu al, tot vertrek | blijft, **nieuw** |
+| 🎯 Challenge-jager | 10 challenges gedaan | vanaf 5 maart (reis) | blijft |
+| 🗓️ Dag uitgespeeld | Alle challenges van één dagkaart gehaald | vanaf 5 maart (reis) | blijft, **nieuw** |
+| 🚌 Bingo! | Een rij op de busbingo | nu al te oefenen, telt in de bus (tot de busbingo dichtgaat) | blijft |
+| ↘️ Schuin door de sneeuw | Een bingo via een van de twee diagonalen | nu al te oefenen, telt in de bus (tot de busbingo dichtgaat) | blijft, **nieuw** |
+| 🏆 Volle kaart | De hele busbingokaart vol | nu al te oefenen, telt in de bus (tot de busbingo dichtgaat) | blijft |
+| 👑 Stem van de dag | Een dagelijkse stemming gewonnen | vanaf 5 maart (reis) | blijft, server |
+| 🗳️ Stemvee | Op elke stemming gestemd | vanaf 5 maart (reis) | blijft, server |
+| 🔮 Waarzegger | Minstens 3 keer gestemd op wie de stemming won | vanaf 5 maart (reis) | blijft, server |
+| ⚖️ Kingmaker | Op de winnaar van een stemming gestemd, die won met hooguit één stem verschil | vanaf 5 maart (reis) | blijft, server, **nieuw** |
+| 🎗️ Lintjesregen | 3 dagstemmingen gewonnen | vanaf 5 maart (reis) | blijft, server |
+| 🍲 Smaakmaker | Je appartement won een stemming | vanaf 5 maart (reis) | blijft, server |
+| 📸 Fotograaf | De meeste foto’s in het clubblad | nu al | wisselt, server |
+| 🎰 High roller | 5.000 fiches gehaald in het casino | nu al te oefenen, telt vanaf 5 maart | blijft, spel |
+| 🦅 Comeback | Na een bak bij de bank weer boven de 1.000 fiches | nu al te oefenen, telt vanaf 5 maart | blijft, spel, **nieuw** |
+| 🎡 Lot uit de loterij | 3 keer door het klos-rad gekozen | vanaf 5 maart (reis) | blijft, server |
+| 🌙 Nachtbus | De app geopend in de nachtbus (vanaf vertrek tot 09:00 de ochtend erna) | vanaf 5 maart (reis) | blijft, **nieuw** |
+| 📅 Trouwe fan | De app geopend op elke dag van de reis (10 dagen, vertrekdag en thuiskomst meegeteld) | vanaf 5 maart (reis) | blijft, **nieuw** |
+| ⛰️ Bergbeklimmer | Op de gletsjer geweest (boven 3000 m), met je plek op de pistekaart | alleen op de berg (skidagen) | blijft |
+| 🪀 Lift-jojo | Op één skidag zowel in het dorp als op de gletsjer geweest, met je plek op de pistekaart | alleen op de berg (skidagen) | blijft, **nieuw** |
+| 🌅 Eerste lift | De app geopend vóór 09:00 op een skidag | alleen op de berg (skidagen) | blijft |
+| ⛄ Sneeuwpop | De app geopend op een skidag terwijl het sneeuwt in Les Deux Alpes (volgens het weerbericht) | alleen op de berg (skidagen) | blijft, **nieuw** |
+| 🌫️ Whiteout | De app geopend op een skidag bij mist op de berg of minder dan 200 m zicht (volgens het weerbericht) | alleen op de berg (skidagen) | blijft, **nieuw** |
+| 🥶 IJskonijn | De app geopend toen het op de berg -10° of kouder was | vanaf 5 maart (reis) | blijft |
+| 🐧 Poolreiziger | De app geopend op een skidag toen het op de berg -15° of kouder was | alleen op de berg (skidagen) | blijft, **nieuw** |
+| 🥇 Koploper | Nu de nummer 1 van het klassement | nu al te oefenen, telt vanaf 5 maart | wisselt, server |
+| 🛌 Kamerkampioen | Je kamer heeft samen de meeste punten | nu al te oefenen, telt vanaf 5 maart | wisselt, server |
+| 🥉 Podiumplek | In de top 3 van het eindklassement (vanaf thuiskomst) | na de reis | blijft, server, **nieuw** |
+| 🏅 Badgejager | 15 badges gehaald | nu al | blijft, **nieuw** |
+| 💸 Blut | Fiches moeten lenen bij de bank van het casino | nu al te oefenen, telt vanaf 5 maart | blijft, spel, lach |
+| 🦉 Nachtuil | De app geopend tussen 02:00 en 05:00 's nachts | vanaf 5 maart (reis) | blijft, lach |
+| 😱 Paniekpakker | De paklijst pas in de laatste 24 uur vóór vertrek helemaal afgevinkt | vanaf 24 uur vóór vertrek | blijft, lach, **nieuw** |
+| 🧲 Magneet | Twee dagen achter elkaar door het klos-rad gekozen | vanaf 5 maart (reis) | blijft, server, lach, **nieuw** |
+| 🚡 De Gouden Gondel | Reiziger van de week: de hoofdprijs van het eindgala | op het eindgala | blijft, server |
+| 🏮 De Rode Lantaarn | De meeste pech van de week, en het mooist gedragen | op het eindgala | blijft, server |
+
+**Raadsels** (in de app alleen de hint; de oplossing staat hieronder ingeklapt):
+
+| Badge | Hint | Te verdienen |
 |---|---|---|
-| ✍️ Open boek | Profiel helemaal ingevuld, met foto | blijft |
-| 🏷️ Bijnaam | Een bijnaam gekozen | blijft |
-| 📲 Vaste gast | De app geopend vanaf het beginscherm (geïnstalleerd) | blijft |
-| 🔔 Wekker | Meldingen aangezet | blijft, server |
-| 🎒 Ingepakt | De hele paklijst ooit afgevinkt | blijft |
-| 🐦 Vroege vogel | Als eerste van de groep de hele paklijst afgevinkt | blijft, server |
-| 🎯 Challenge-jager | 10 challenges (`CHALLENGES_NODIG`) | blijft |
-| 🚌 Bingo! | Een rij op de busbingo | blijft |
-| 🏆 Volle kaart | De hele busbingokaart vol | blijft |
-| 👑 Stem van de dag | Een dagelijkse stemming gewonnen (×2 enz.) | blijft, server |
-| 🗳️ Stemvee | Op elke (echte, gesloten) stemming gestemd; mis je er één, dan is hij weg | server |
-| 🔮 Waarzegger | Minstens 3 keer (`WAARZEGGER_NODIG`) gestemd op wie won (×N) | blijft, server |
-| 📸 Fotograaf | De meeste foto's op de fotomuur, minstens 3 (`FOTOS_NODIG`) | wisselt, server |
-| 🎰 High roller | 5.000 fiches (`CASINO_FICHES_NODIG`) in het casino | blijft (spel) |
-| 🎡 Lot uit de loterij | 3 keer (`RAD_NODIG`) door het klos-rad gekozen | blijft, server |
-| ⛰️ Bergbeklimmer | Op de gletsjer (cirkel `config.badges.gletsjer`) met je plek aan op de pistekaart | reis |
-| 🌅 Eerste lift | De app open tussen 05:00 en 09:00 op een skidag | reis |
-| 🥶 IJskonijn | De app open terwijl het volgens het weerbericht op de gletsjer -10° of kouder is | reis |
-| 🥇 Koploper | Nummer 1 van het klassement | wisselt, server |
-| 🛌 Kamerkampioen | Je kamer (volgens `kamers.json`) heeft samen de meeste punten | wisselt, server |
-| 💸 Blut | Een bak getrokken voor nieuwe fiches in het casino | blijft (spel) |
-| 🦉 Nachtuil | De app open tussen 02:00 en 05:00 | reis |
+| 🕛 Middernachtskind | *Als de dag wisselt van jas.* | nu al |
+| 🔍 Speurneus | *Wie blijft kloppen op de kleine lettertjes, wordt binnengelaten.* | nu al |
+| 🌟 Groupie | *Tien keer aankloppen bij wie de reclame maakt.* | nu al |
+| 🧹 Sneeuwschuiver | *Laat het sneeuwen. Nee, toch niet. Toch wel.* | nu al |
+| 🦎 Kameleon | *Dag, nacht, dag, nacht. En nog eens.* | nu al |
+| 🗺️ Verdwaald | *De kaart is een tekening. Waar sta je nou écht?* | nu al |
+| ⏳ Ongeduldig | *Sneller gaat het niet, al tik je nog zo hard.* | nu al, tot vertrek |
+| 🔄 Draaikont | *Alles ziet er gekanteld anders uit.* | nu al |
+| 🌸 Laatbloeier | *Gisteren is pas voorbij als je hem gezien hebt.* | vanaf 5 maart (reis) |
+| 2️⃣ Tweeslag | *Zet de club op de kaart.* | nu al te oefenen, telt in de bus (tot de busbingo dichtgaat) |
 
-- **blijft**: eenmaal gehaald blijft hij. **wisselt**: gaat naar wie voorop staat; bij gelijke stand krijgen ze hem allebei. **server**: alleen te halen met de backend (zonder backend staan ze niet in de lijst). **reis**: alleen tussen vertrek en thuiskomst (`config.vertrek`/`config.thuiskomst`), nooit in de testperiode; vóór vertrek staat er *Te halen tijdens de reis*. **spel**: wordt net als de fiches gewist als het echte spel begint.
-- Voor Bergbeklimmer wordt niet om je locatie gevraagd: alleen als je zelf op de pistekaart *Waar ben ik?* tikt of je locatie deelt. GPS-hoogte wordt niet gebruikt (te onbetrouwbaar), alleen of je binnen de cirkel bent.
-- Op het profiel staan de badges altijd op één regel (badges die wisselen voorop). Passen ze er niet op, dan staan er vijf en een rondje *+N*: dat opent in hetzelfde venster het overzicht met alle badges (bij een ander met uitleg; bij jezelf ook *Nog te halen*, met je voortgang). Bij je eigen profiel staat er anders een tekstknop *Alle badges en wat je nog kunt halen*. Haal je een nieuwe, dan komt er een melding met confetti; tik erop voor je profiel. Na een update met nieuwe soorten badges worden de badges die je al zou hebben één keer stil onthouden (`badges.gezien` met een versie), zodat er geen stapel meldingen komt.
-- Je eigen badges komen van je telefoon (meteen, ook zonder bereik); die van anderen van de server. Wat alleen de telefoon kan zien (beginscherm, meldingen, casino, je eigen stemmen, de reisbadges) stuurt hij mee in `voortgang.badges`.
+<details>
+<summary>Oplossingen van de raadsels (alleen voor beheerders)</summary>
+
+- **Middernachtskind**: De app open tussen 0:00 en 0:01.
+- **Speurneus**: 7 keer snel achter elkaar op het versienummer in het colofon van De VakanCie getikt.
+- **Groupie**: 10 keer snel achter elkaar op de pasfoto van Selma getikt, bij De VakanCie.
+- **Sneeuwschuiver**: De sneeuw in de app 6 keer snel achter elkaar aan en uit gezet.
+- **Kameleon**: 6 keer snel achter elkaar gewisseld tussen licht en donker in Instellingen.
+- **Verdwaald**: Op de pistekaart bij je eigen plek op "Precies op Google Maps" getikt.
+- **Ongeduldig**: 10 keer snel achter elkaar op de klok van het aftellen op Home getikt.
+- **Draaikont**: De app liggend gebruikt op een telefoon.
+- **Laatbloeier**: Een dagkaart pas de dag erna opengescheurd (vóór de nieuwe kaart om 7:00 opengaat).
+- **Tweeslag**: Op de busbingokaart precies de 16 vakjes afgevinkt die samen een 2 vormen, zoals in het logo (en verder niets).
+
+</details>
+
+- **blijft**: eenmaal gehaald blijft hij. **wisselt**: gaat naar wie voorop staat; bij gelijke stand krijgen ze hem allebei. **server**: alleen te halen met de backend (zonder backend staan ze er wel, met *Alleen met verbinding met de server*). **spel**: wordt net als de fiches gewist als het echte spel begint. **lach**: een knipoog. Reisbadges tellen alleen tussen vertrek en thuiskomst (`config.vertrek`/`config.thuiskomst`), nooit in de testperiode; *alleen op de berg* betekent op een skidag (niet de reisdagen).
+- **Raadsels** hebben een gouden sticker met een vraagteken zolang je ze niet hebt; de app toont alleen de hint, nooit de oplossing.
+- **Privacy:** bij het profiel van een ander zie je dezelfde lijst, maar alleen wat nu al zichtbaar is: zijn behaalde badges en de regels; geen voortgang of datums van een ander.
+- **Locatie en sensoren:** voor Bergbeklimmer en Lift-jojo wordt nooit om je locatie gevraagd: alleen als je zelf op de pistekaart *Waar ben ik?* tikt of je locatie deelt. De plek wordt alleen op de telefoon vergeleken met de cirkels `config.badges.dorp` en `config.badges.gletsjer`; `badges.jojo` (alleen lokaal) onthoudt alleen datums, nooit een positie. Naar de server gaat alleen *badge behaald*. Draaikont gebruikt alleen de schermstand, geen bewegingssensor.
+- Haal je een nieuwe, dan komt er een melding met confetti; tik erop voor je profiel. Na een update met nieuwe soorten badges worden de badges die je al zou hebben één keer stil onthouden (`badges.gezien`, versie 3), zonder melding en zonder verzonnen datum. De datum van behalen staat in `badges.sinds`.
+- Je eigen badges komen van je telefoon (meteen, ook zonder bereik); die van anderen van de server. Wat alleen de telefoon kan zien (beginscherm, meldingen, casino, je eigen stemmen, reis- en raadselbadges) stuurt hij als vlaggetjes mee in `voortgang.badges`. Per naam meegesynchroniseerd: `badges.sinds`, `badges.dagen` (op welke dagen de app open was) en `badges.bekeken` (welke profielen je bekeek).
+- **Testmodus** (`?test=1` → *Vul met testdata*): de badges van anderen komen dan uit herkenbare testdata in het geheugen (`testBadgeStand()` in `src/lib/testdata.ts`); er wordt niets opgeslagen of verstuurd en er komen geen meldingen.
 - Migraties (SQL Editor → New query → plak het bestand → Run; mogen vaker):
   - `0011_badges.sql` (na 0010): kolom `ingepakt` in `voortgang`.
   - **`0012_meer_badges.sql` (na 0011): kolommen `badges` en `ingepakt_op` in `voortgang` en de tabel `rad_uitslagen`.** Zonder deze migratie werkt de app gewoon, maar zien anderen de badges van je telefoon niet en zijn 🐦 Vroege vogel en 🎡 Lot uit de loterij niet te halen.
+  - De nieuwe badges (december 2026) hebben **geen nieuwe migratie** nodig: ze passen in de bestaande kolom `voortgang.badges` (ruim onder de limiet van 2000 bytes).
 ### Lawinebulletin
 Edge Function: `supabase/functions/lawine/` (alleen `index.ts`). Op de Weer-pagina staat het officiële lawinebulletin (BERA) van Météo-France voor het massief **Oisans** (nummer 15), waar Les Deux Alpes onder valt: het risico boven en onder de hoogtegrens (Europese schaal, in de officiële kleuren), de hellingen waar het het grootst is, de verwachting voor morgen en de samenvatting in het Frans. Geen eigen oordeel: alleen wat Météo-France zegt, met de link naar het hele bulletin. Het laatste bulletin blijft op de telefoon bewaard (ook zonder bereik), met uitgifte en geldigheid erbij; de app vraagt hooguit eens per half uur een nieuw, de functie onthoudt het 20 minuten.
 

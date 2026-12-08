@@ -3,21 +3,30 @@ import { config } from '../config'
 import { abonneerBackend, backendIngesteld, backendStand, supabase } from './backend'
 import {
   BADGES,
+  afteldagen,
   badgesUit,
+  besteDag,
   eigenStemmen,
   feitenUitTelefoon,
+  isMagneet,
+  isPodium,
   kamerKampioenen,
+  pakmoment,
+  radDagen,
   radTelling,
+  reisdagenOpen,
   vroegsteVogels,
   type Feiten,
   type TelefoonBadges,
   isEigenaar,
   type Eigenaar,
 } from './badgeregels'
-import { EIGENAAR, useVerdiend } from './badgesTelefoon'
+import { DAGEN, EIGENAAR, REIS, useVerdiend } from './badgesTelefoon'
 import { useEigenBijnaam, useToonNaam } from './bijnamen'
-import { bingoScore, maakKaart } from './bingo'
+import { LIJNEN, bingoScore, isTwee, maakKaart } from './bingo'
 import { useData, type Spel } from './data'
+import { nu } from './nu'
+import { testBadgeStand, testDataAan } from './testdata'
 import { lees, schrijfEnMeld, useOpgeslagen } from './opslag'
 import { isAf, sleutel, useMijnProfiel, useProfielen } from './profiel'
 import { useStemmingen, winnaars } from './stemming'
@@ -45,11 +54,13 @@ export const TE_HALEN = BADGES.filter((b) => backendIngesteld || !b.server)
 // ---------- Van de server ----------
 
 /** Ophoger als er iets nieuws in de stand komt: BadgeMelding wacht daarop bij het bijwerken van de app */
-export const STAND_VERSIE = 2
+export const STAND_VERSIE = 3
 
 interface ServerPersoon {
   naam: string
   challenges: number
+  /** Welke challenges (voor 🗓️ Dag uitgespeeld) */
+  challengeIds: string[]
   bingoVakjes: number
   bingoPunten: number
   ingepakt: boolean
@@ -67,6 +78,8 @@ interface ServerStand {
   fotos: Record<string, number>
   /** Hoe vaak door het klos-rad gekozen, per naam (kleine letters) */
   rad: Record<string, number>
+  /** Dagen waarop iemand door het rad gekozen is, per naam (kleine letters) */
+  radDagen?: Record<string, string[]>
   opgehaald: number
 }
 
@@ -84,6 +97,7 @@ export function haalBadgeStand(): Promise<void> {
 const leegPersoon = (naam: string, totaal = 0): ServerPersoon => ({
   naam,
   challenges: 0,
+  challengeIds: [],
   bingoVakjes: 0,
   bingoPunten: 0,
   ingepakt: false,
@@ -125,6 +139,7 @@ async function haal() {
       if (!d?.naam) continue
       const p = perNaam.get(sleutel(d.naam)) ?? leegPersoon(d.naam)
       p.challenges = rij.challenges?.length ?? 0
+      p.challengeIds = (rij.challenges ?? []).filter((c): c is string => typeof c === 'string')
       p.bingoVakjes = rij.bingo?.length ?? 0
       p.bingoPunten = rij.bingo_punten ?? 0
       p.ingepakt = rij.ingepakt === true
@@ -138,8 +153,10 @@ async function haal() {
     // Uitslagen uit de testperiode tellen niet
     const vanaf = config.spelTestperiode ? spelBegint.getTime() : 0
     const uitslagen = r.error ? [] : ((r.data ?? []) as { naam: string; gedraaid: string }[])
-    const rad = Object.fromEntries(radTelling(uitslagen.map((u) => ({ naam: u.naam, gedraaid: Date.parse(u.gedraaid) })), vanaf))
-    schrijfEnMeld<ServerStand>(CACHE, { versie: STAND_VERSIE, personen: [...perNaam.values()], fotos, rad, opgehaald: Date.now() })
+    const momenten = uitslagen.map((u) => ({ naam: u.naam, gedraaid: Date.parse(u.gedraaid) }))
+    const rad = Object.fromEntries(radTelling(momenten, vanaf))
+    const dagen = Object.fromEntries(radDagen(momenten, vanaf, config.tijdzone))
+    schrijfEnMeld<ServerStand>(CACHE, { versie: STAND_VERSIE, personen: [...perNaam.values()], fotos, rad, radDagen: dagen, opgehaald: Date.now() })
   } catch {
     // Dan blijft de bewaarde stand staan
   }
@@ -177,14 +194,21 @@ function lijnenUitPunten(vakjes: number, punten: number, p: Spel['punten'] | und
  * als de verbinding terugkomt). Niet actief: alleen de bewaarde stand gebruiken.
  */
 export function useBadges(actief = false) {
-  const [stand] = useOpgeslagen<ServerStand | null>(CACHE, null)
-  const { data: spel } = useData('spel')
+  const [opgeslagen] = useOpgeslagen<ServerStand | null>(CACHE, null)
   const { data: kamers } = useData('kamers')
+  // Testmodus met testdata: de anderen krijgen verzonnen badges (alleen in het geheugen)
+  const test = testDataAan()
+  const testStand = useMemo(() => (test ? (testBadgeStand() as ServerStand) : null), [test, opgeslagen, kamers])
+  const stand = testStand ?? opgeslagen
+  const { data: spel } = useData('spel')
   const [naam] = useOpgeslagen<string | null>('naam', null)
   const [gedaan] = useOpgeslagen<string[]>('spel.challenges', [])
   const [vinkjes] = useOpgeslagen<string[]>('spel.bingo.vinkjes', [])
   const [kaart] = useOpgeslagen<unknown>('spel.bingo.kaart', null)
   const [ingepakt] = useOpgeslagen<boolean>('paklijst.ingepakt', false)
+  const [ingepaktOp] = useOpgeslagen<number | null>('paklijst.ingepaktOp', null)
+  const [dagen] = useOpgeslagen<string[]>(DAGEN, [])
+  const [bekeken] = useOpgeslagen<string[]>('badges.bekeken', [])
   const [fiches] = useOpgeslagen<number>('casino.fiches', 1000)
   const verdiend = useVerdiend()
   const [eigenaar] = useOpgeslagen<Eigenaar | null>(EIGENAAR, null)
@@ -237,9 +261,9 @@ export function useBadges(actief = false) {
     // De stemmen horen bij dit apparaat: alleen meetellen voor de eigenaar van de telefoon
     const mijnStemmen = backendIngesteld && isEigenaar(eigenaar, naam)
       ? eigenStemmen(stemmingen, stemstand?.mijn ?? {}, stemstand?.uitslagen ?? {}, Date.now())
-      : { geweest: 0, gemist: 0, stemvee: false, waarzegger: 0 }
+      : { geweest: 0, gemist: 0, stemvee: false, waarzegger: 0, kingmaker: 0 }
 
-    const server = backendIngesteld ? stand : null
+    const server = backendIngesteld || testStand ? stand : null
     const serverPer = new Map((server?.personen ?? []).map((p) => [sleutel(p.naam), p]))
     const ikSleutel = naam ? sleutel(naam) : null
 
@@ -253,8 +277,22 @@ export function useBadges(actief = false) {
       const ids = new Set(spel.challenges.flatMap((d) => d.items.map((c) => c.id)))
       const k = kaart ? maakKaart(spel.bingo.vakjes, kaart) : []
       const b = k.length ? bingoScore(k, new Set(vinkjes), spel.punten) : null
-      return { challenges: gedaan.filter((id) => ids.has(id)).length, lijnen: b?.lijnen ?? 0, vol: b?.vol ?? false }
+      return {
+        challenges: gedaan.filter((id) => ids.has(id)).length,
+        lijnen: b?.lijnen ?? 0,
+        vol: b?.vol ?? false,
+        // ↘️ De laatste twee lijnen van LIJNEN zijn de diagonalen
+        schuin: !!b && LIJNEN.slice(-2).some((l) => l.every(b.aan)),
+        twee: !!b && isTwee(b.aan),
+      }
     })()
+
+    // 🦋 Socialite: iedereen uit de kamerverdeling behalve jezelf
+    const groep = [...new Set((kamers?.kamers ?? []).flatMap((k) => k.bewoners.filter(Boolean).map(sleutel)))].filter((n) => n !== ikSleutel)
+    const gezienSet = new Set(bekeken)
+    const profielenGezien = groep.filter((n) => gezienSet.has(n)).length
+    const alleTotalen = (server?.personen ?? []).map((p) => p.totaal)
+    const moment = nu().getTime()
 
     // 🛌 Kamerkampioen: de punten per kamer volgens de kamerverdeling (kamers.json) en het klassement
     const kampioenen = server ? kamerKampioenen(kamers?.kamers ?? [], (n) => serverPer.get(sleutel(n))?.totaal ?? 0) : new Set<string>()
@@ -283,8 +321,32 @@ export function useBadges(actief = false) {
             eersteLift: !!verdiend['eerste-lift'],
             ijskonijn: !!verdiend.ijskonijn,
             nachtuil: !!verdiend.nachtuil,
+            kingmaker: mijnStemmen.kingmaker > 0,
+            comeback: !!verdiend.comeback,
+            nachtbus: !!verdiend.nachtbus,
+            liftJojo: !!verdiend['lift-jojo'],
+            sneeuwpop: !!verdiend.sneeuwpop,
+            whiteout: !!verdiend.whiteout,
+            poolreiziger: !!verdiend.poolreiziger,
+            middernacht: !!verdiend.middernachtskind,
+            speurneus: !!verdiend.speurneus,
+            groupie: !!verdiend.groupie,
+            sneeuwschuiver: !!verdiend.sneeuwschuiver,
+            kameleon: !!verdiend.kameleon,
+            verdwaald: !!verdiend.verdwaald,
+            laatbloeier: !!verdiend.laatbloeier,
+            ongeduldig: !!verdiend.ongeduldig,
+            draaikont: !!verdiend.draaikont,
+            startklaar: !!verdiend.startklaar,
+            schuin: !!mijnSpel?.schuin,
+            twee: !!mijnSpel?.twee,
+            socialite: groep.length > 0 && profielenGezien === groep.length,
+            aftellenDagen: afteldagen(dagen, REIS),
+            reisdagenOpen: reisdagenOpen(dagen, REIS),
           }
         : feitenUitTelefoon(sp?.telefoon)
+      const isIngepakt = eigen ? ingepakt : !!sp?.ingepakt
+      const pak = pakmoment(isIngepakt, eigen ? ingepaktOp : sp?.ingepaktOp, REIS.vertrek)
       return {
         ...telefoon,
         profielVol,
@@ -304,6 +366,13 @@ export function useBadges(actief = false) {
         totaal: sp?.totaal ?? 0,
         kamerkampioen: kampioenNamen.has(s),
         prijzen: prijzen.get(s) ?? [],
+        overvoorbereid: pak.overvoorbereid,
+        paniekpakker: pak.paniekpakker,
+        besteDag: spel ? besteDag(eigen ? gedaan : (sp?.challengeIds ?? []), spel.challenges) : undefined,
+        magneet: isMagneet(server?.radDagen?.[s] ?? []),
+        podium: !!sp && isPodium(sp.totaal, alleTotalen, moment, REIS.thuiskomst),
+        // Voortgang alleen van jezelf
+        ...(eigen ? { profielenGezien, groepsgrootte: groep.length } : {}),
       }
     }
 
@@ -332,6 +401,9 @@ export function useBadges(actief = false) {
     vinkjes,
     kaart,
     ingepakt,
+    ingepaktOp,
+    dagen,
+    bekeken,
     fiches,
     verdiend,
     eigenaar,
