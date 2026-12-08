@@ -237,6 +237,46 @@
   font-size: 22px;
 }
 
+/* ---- Nieuwe prijsuitreiking: opties onder de dia en het klassement in het eindbeeld ---- */
+
+.podiumdia--show {
+  padding: 16px 14px 0;
+  overflow: hidden;
+}
+
+.podiumopties {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.podiumopties__knop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--rand);
+  border-radius: 999px;
+  background: var(--papier-vlak);
+  color: var(--inkt);
+  font: 700 15px/1 var(--font-smal);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.podiumopties__knop[aria-pressed='true'] {
+  border-color: var(--inkt);
+  background: var(--inkt);
+  color: var(--papier-vlak);
+}
+
+.podiumstand {
+  margin-top: 16px;
+}
+
 /* ---- Knoppen onderaan ---- */
 
 .podiumknoppen {
