@@ -255,7 +255,8 @@ export function testKlassement(): Klassement {
     return { ...k, kamer_bonus: bonus, totaal: Math.round(k.personen_punten / Math.max(1, k.aantal)) + bonus }
   })
   kamersStand.sort((a, b) => b.totaal - a.totaal || a.kamer.localeCompare(b.kamer))
-  return podiumGeval({ personen, kamers: kamersStand, correcties: [], opgehaald: Date.now() })
+  // Per minuut afgerond: een nieuwe tijd bij elke render liet Klassement eindeloos opnieuw tekenen
+  return podiumGeval({ personen, kamers: kamersStand, correcties: [], opgehaald: Math.floor(Date.now() / 60_000) * 60_000 })
 }
 
 // ---------- randgevallen voor het podium (prijsuitreiking) ----------
