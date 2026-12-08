@@ -30,7 +30,11 @@ interface TestStand {
   data: boolean
   /** Paneel ingeklapt */
   klein: boolean
+  /** Randgeval voor het podium van de prijsuitreiking (zie lib/testdata.ts) */
+  podium?: PodiumTest
 }
+
+export type PodiumTest = 'gewoon' | 'gelijk' | 'weinig' | 'leeg' | 'lang'
 
 function leesTest(): TestStand | null {
   try {
@@ -169,6 +173,7 @@ export function zetAppTijd(doel: number | null) {
 }
 export const zetTestData = (aan: boolean) => wijzig({ data: aan })
 export const zetPaneelKlein = (klein: boolean) => wijzig({ klein })
+export const zetPodiumTest = (podium: PodiumTest) => wijzig({ podium })
 
 /**
  * Het welkomstscherm van de QR-code opnieuw tonen, zonder iets te wissen. De naam die je erin

@@ -11,11 +11,22 @@ import {
   useTestVersie,
   zetAppTijd,
   zetPaneelKlein,
+  zetPodiumTest,
+  type PodiumTest,
   zetTestData,
 } from '../lib/nu'
 import { datumISO, datumLabel, lokaalNaarDate, tijdUUMM } from '../lib/tijd'
 import { BevestigDialoog } from './BevestigDialoog'
 import '../styles/testpaneel.css'
+
+/** Randgevallen voor het podium van de prijsuitreiking (testklassement) */
+const PODIUMGEVALLEN: [PodiumTest, string][] = [
+  ['gewoon', 'Podium'],
+  ['gelijk', 'Gelijk'],
+  ['weinig', 'Weinig'],
+  ['leeg', 'Geen pnt'],
+  ['lang', 'Lang'],
+]
 
 /*
  * Testmodus (alleen na één keer ?test=1, zie lib/nu.ts): een label bovenin dat je nooit vergeet
@@ -167,6 +178,16 @@ export function TestPaneel() {
             <small>Foto’s, stukjes en standen. Alleen op deze telefoon, nooit naar de server.</small>
           </span>
         </label>
+
+        {stand.data && (
+          <div className="testpaneel__tijden" role="group" aria-label="Podium bij de prijsuitreiking">
+            {PODIUMGEVALLEN.map(([geval, label]) => (
+              <button key={geval} type="button" aria-pressed={(stand.podium ?? 'gewoon') === geval} onClick={() => zetPodiumTest(geval)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="testpaneel__knoppen">
           {/* Wat je de eerste keer via de QR-code ziet; er wordt niets bewaard (zie Welkom.tsx) */}

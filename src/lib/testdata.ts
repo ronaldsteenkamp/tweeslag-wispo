@@ -255,7 +255,49 @@ export function testKlassement(): Klassement {
     return { ...k, kamer_bonus: bonus, totaal: Math.round(k.personen_punten / Math.max(1, k.aantal)) + bonus }
   })
   kamersStand.sort((a, b) => b.totaal - a.totaal || a.kamer.localeCompare(b.kamer))
-  return { personen, kamers: kamersStand, correcties: [], opgehaald: Date.now() }
+  return podiumGeval({ personen, kamers: kamersStand, correcties: [], opgehaald: Date.now() })
+}
+
+// ---------- randgevallen voor het podium (prijsuitreiking) ----------
+
+const LANGE_NAMEN = ['Anne-Marie van der Heijden-Bosscher', 'Maximiliaan Wolfgang', 'Jan-Willem Oosterbroek']
+
+/** Past het gekozen randgeval uit het testpaneel toe op het testklassement */
+function podiumGeval(k: Klassement): Klassement {
+  const geval = testStand()?.podium ?? 'gewoon'
+  const p = k.personen.map((x) => ({ ...x }))
+  const kamersStand = k.kamers.map((x) => ({ ...x }))
+  const zet = (x: { totaal: number }, totaal: number) => {
+    x.totaal = totaal
+  }
+  if (geval === 'gelijk' && p.length >= 4 && kamersStand.length >= 2) {
+    // Gedeelde eerste plek (blok 2 blijft leeg) en een gedeelde derde plek
+    zet(p[1], p[0].totaal)
+    zet(p[3], p[2].totaal)
+    zet(kamersStand[1], kamersStand[0].totaal)
+  } else if (geval === 'weinig') {
+    // Pas twee mensen en één appartement met punten
+    p.forEach((x, i) => i >= 2 && zet(x, 0))
+    kamersStand.forEach((x, i) => i >= 1 && zet(x, 0))
+  } else if (geval === 'leeg') {
+    p.forEach((x) => zet(x, 0))
+    kamersStand.forEach((x) => zet(x, 0))
+  } else if (geval === 'lang') {
+    p.slice(0, 3).forEach((x, i) => (x.naam = LANGE_NAMEN[i]))
+  }
+  p.sort((a, b) => b.totaal - a.totaal || a.naam.localeCompare(b.naam))
+  kamersStand.sort((a, b) => b.totaal - a.totaal || a.kamer.localeCompare(b.kamer))
+  return { ...k, personen: p, kamers: kamersStand }
+}
+
+/**
+ * Een getekende testfoto als profielfoto (met TEST-stempel), voor ongeveer twee op de drie namen;
+ * de rest houdt initialen, zodat je allebei ziet. Alleen in de testmodus met testdata.
+ */
+export function testPortret(naam: string): string | null {
+  if (!testDataAan()) return null
+  const r = hash(`portret${naam}`)
+  return r < 0.66 ? teken(Math.floor(r * 1000), 240, 240) : null
 }
 
 /** Fiches in het Jaccasino als testdata (anders je eigen stand) */
