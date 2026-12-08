@@ -6,6 +6,7 @@ import { useData } from '../lib/data'
 import { useKamerNaam } from '../lib/kamernamen'
 import { useOpgeslagen } from '../lib/opslag'
 import { tabToetsen } from '../lib/tabbladen'
+import { useKlassementDicht, useStandVerborgen } from '../lib/klassementDicht'
 import { useKlassement, useSyncStatus, verwijderCorrectie, voegCorrectieToe, type Klassement as KlassementData } from '../lib/scorebord'
 import { minderBeweging } from '../lib/spelgeluid'
 import { nu } from '../lib/nu'
@@ -48,7 +49,10 @@ export function Klassement() {
     return m
   }, [kamersData, naamVanKamer])
   const eigenKamer = kamersData?.kamers.find((k) => naam && k.bewoners.includes(naam))?.nummer ?? null
-  const vorige = useVorigeStand(klassement)
+  const dicht = useKlassementDicht()
+  const verborgen = useStandVerborgen()
+  // Afgeplakt: ook niet onthouden als 'gezien', anders kloppen de pijltjes straks niet
+  const vorige = useVorigeStand(verborgen ? null : klassement)
   const kamerLabel = (nr: string | null) => (nr ? `${nr}${kamerNaam.get(nr) ? ` · ${kamerNaam.get(nr)}` : ''}` : '–')
 
   const test = testDataAan()
@@ -60,12 +64,31 @@ export function Klassement() {
 
   const geenVerbinding = backend.status !== 'verbonden' && !test
 
+  const status = (
+    <div className="spel__status">
+      <Verbinding />
+      <p>{SYNC_TEKST[sync.status]}</p>
+    </div>
+  )
+
+  if (verborgen) {
+    return (
+      <>
+        {status}
+        <Afgeplakt />
+      </>
+    )
+  }
+
   return (
     <>
-      <div className="spel__status">
-        <Verbinding />
-        <p>{SYNC_TEKST[sync.status]}</p>
-      </div>
+      {status}
+      {dicht && (
+        <p className="afgeplakt__beheer">
+          <Icoon naam="slot" grootte={18} />
+          Afgeplakt voor de rest: alleen beheerders zien de stand tot de prijsuitreiking.
+        </p>
+      )}
 
       {!klassement ? (
         <p className="laadtekst">{geenVerbinding || mislukt ? 'Geen verbinding. Het klassement verschijnt zodra er internet is.' : 'Klassement laden…'}</p>
@@ -172,6 +195,29 @@ function useVorigeStand(klassement: KlassementData | null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klassement?.opgehaald])
   return vorige && huidig && vorige.datum < huidig.datum ? vorige : null
+}
+
+/** De laatste dagen: het scorebord met tape afgeplakt, tot de prijsuitreiking in de terugbus */
+function Afgeplakt() {
+  return (
+    <section className="clubblad afgeplakt">
+      <div className="afgeplakt__bord" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="afgeplakt__regel">
+            <span className="afgeplakt__nr">{i + 1}</span>
+            <span className="afgeplakt__balk" />
+          </span>
+        ))}
+        <span className="afgeplakt__tape afgeplakt__tape--a">Niet spieken</span>
+        <span className="afgeplakt__tape afgeplakt__tape--b">De VakanCie</span>
+      </div>
+      <h2 className="afgeplakt__kop">De stand is geheim</h2>
+      <p className="afgeplakt__tekst">
+        De laatste dagen plakt De VakanCie het scorebord af. Wie er wint, hoor je in de terugbus bij de prijsuitreiking.
+      </p>
+      <p className="spel__voetnoot">Je eigen punten zie je gewoon bij de challenges. Scoren telt nog volop.</p>
+    </section>
+  )
 }
 
 /** Personen en kamers als twee tabbladen, zoals de uitslagen in het clubblad */

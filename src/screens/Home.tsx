@@ -757,7 +757,6 @@ function BusbingoRij({ naarTab }: { naarTab: (t: Tab) => void }) {
 function OpDeBerg({
   titel,
   terug = false,
-  naam,
   nu,
   naarTab,
   naarWeer,
@@ -775,11 +774,6 @@ function OpDeBerg({
   naarWeer: () => void
   profielOpen: boolean
 }) {
-  const backend = useBackend()
-  const { klassement } = useKlassement(backend.status !== 'uit')
-  const { data: kamers } = useData('kamers')
-  const eigenKamer = naam ? kamers?.kamers.find((k) => k.bewoners.includes(naam))?.nummer : undefined
-  const plek = eigenKamer && klassement ? klassement.kamers.findIndex((k) => k.kamer === eigenKamer) + 1 : 0
   return (
     <section>
       <h2 className="home__kopje">{titel}</h2>
@@ -789,7 +783,8 @@ function OpDeBerg({
       <Rij
         bord={<Bord kleur="groen" icoon="spel" />}
         titel="Challenges"
-        onder={plek > 0 ? `Kamer ${eigenKamer} staat ${plek}e in het klassement` : 'De dagkaart van vandaag'}
+        // Nooit de stand op Home: die is voor het klassement en de prijsuitreiking
+        onder="De dagkaart van vandaag"
         onKlik={() => naarTab('spel')}
       />
       <Rij

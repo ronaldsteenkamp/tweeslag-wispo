@@ -12,6 +12,12 @@ export const config = {
   thuiskomst: '2027-03-14T08:00',
   /** Vanaf dit moment is het spel open (en begint het echte spel) */
   spelOpen: '2027-03-05T18:00',
+  /**
+   * Vanaf dit moment is de stand geheim tot thuiskomst: de verrassing is voor de prijsuitreiking in
+   * de terugbus. Klassement, je plek en de top 3 op het clubblad zijn dan afgeplakt; je eigen punten
+   * blijven zichtbaar. Beheerders zien de stand wel (voor bonuspunten en correcties).
+   */
+  klassementDicht: '2027-03-12T00:00',
   /** Busbingo gaat dicht: na aankomst (09:00) met wat speling voor een late bus. Daarna telt de kaart nog wel mee */
   bingoDicht: '2027-03-06T12:00',
   /**

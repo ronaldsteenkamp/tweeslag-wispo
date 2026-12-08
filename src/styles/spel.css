@@ -1133,3 +1133,107 @@
 .spel__kopregel .schermkop__notitie {
   margin: 0;
 }
+
+/* ---- De laatste dagen: het scorebord afgeplakt (lib/klassementDicht.ts) ---- */
+
+.afgeplakt {
+  align-items: center;
+  text-align: center;
+  padding: 4px 0 8px;
+}
+
+.afgeplakt__bord {
+  position: relative;
+  width: min(300px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--papier);
+  border: 1px solid var(--lijn);
+}
+
+.afgeplakt__regel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.afgeplakt__nr {
+  width: 20px;
+  font: 700 22px/1 'Barlow Condensed', sans-serif;
+  color: var(--inkt-zacht);
+}
+
+.afgeplakt__balk {
+  flex: 1;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--lijn);
+}
+
+.afgeplakt__regel:nth-child(2) .afgeplakt__balk {
+  margin-right: 18%;
+}
+
+.afgeplakt__regel:nth-child(3) .afgeplakt__balk {
+  margin-right: 32%;
+}
+
+.afgeplakt__regel:nth-child(4) .afgeplakt__balk {
+  margin-right: 10%;
+}
+
+/* Twee stroken schilderstape over de stand heen */
+.afgeplakt__tape {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  padding: 7px 0 6px;
+  background: #f3d36b;
+  color: #0d0058;
+  font: 700 15px/1 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(13, 0, 88, 0.18);
+  clip-path: polygon(0 8%, 2% 0, 4% 10%, 6% 0, 94% 0, 96% 12%, 98% 0, 100% 8%, 100% 92%, 98% 100%, 96% 88%, 94% 100%, 6% 100%, 4% 90%, 2% 100%, 0 92%);
+}
+
+.afgeplakt__tape--a {
+  top: 25%;
+  transform: rotate(-6deg);
+}
+
+.afgeplakt__tape--b {
+  top: 58%;
+  transform: rotate(4deg);
+  background: #fbe58f;
+  font-size: 13px;
+}
+
+.afgeplakt__kop {
+  margin: 10px 0 0;
+  font: 700 28px/1.05 'Barlow Condensed', sans-serif;
+  text-transform: uppercase;
+  color: var(--inkt);
+}
+
+.afgeplakt__tekst {
+  margin: 0;
+  max-width: 32ch;
+  color: var(--inkt);
+}
+
+.afgeplakt__beheer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--papier);
+  border: 1px dashed var(--lijn);
+  color: var(--inkt-zacht);
+  font-size: 0.9rem;
+}
