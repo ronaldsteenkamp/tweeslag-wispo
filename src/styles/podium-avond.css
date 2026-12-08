@@ -1,0 +1,568 @@
+/*
+ * Avondceremonie van de prijsuitreiking (config.avondPrijsuitreiking, components/PodiumShow.tsx):
+ * het podium 's avonds op de piste. Sneeuwblokken met grote navy cijfers, een schijnwerper per blok,
+ * de eigen bergen in nachtkleuren, metalen medailles en een feestbui bij nummer 1.
+ *
+ * Ritme: spanning (traag, donkerder, de lamp flikkert) → onthulling (snel en hard: blok, flits,
+ * camera) → nagenieten (gloed die langzaam uitloopt). Alleen transform en opacity bewegen.
+ * Gekozen uit mockups/prijsuitreiking-visueel (richting A, met de tekstjes van B).
+ */
+
+.podiumdia--avond {
+  --a-goud: linear-gradient(180deg, #fff6c8 0%, #f9df7f 24%, #f0c445 47%, #d9a52e 53%, #ecc556 78%, #fbe58f 100%);
+  --a-zilver: linear-gradient(180deg, #ffffff 0%, #eef1f6 24%, #c6ccd8 47%, #a3abbd 53%, #d8dde6 78%, #f5f7fa 100%);
+  --a-brons: linear-gradient(180deg, #ffe4c8 0%, #f0b27c 24%, #cf8546 47%, #ad672d 53%, #dc9e66 78%, #f6cfa6 100%);
+  /* Uit de lucht vallen: snel weg en hard neerzetten */
+  --a-omhoog: cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(120% 60% at 50% 112%, #1b1670 0%, transparent 60%),
+    linear-gradient(180deg, #07003a 0%, #0d0058 55%, #140a6e 100%);
+}
+
+/* ---- Lagen achter het podium ---- */
+
+.p2a,
+.p2a > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.p2a__nacht {
+  inset: 34% -10% auto;
+  height: 30%;
+  z-index: 0;
+  opacity: 0.4;
+  /* De eigen bergen, in de nachtkleuren van het donkere thema (iets dieper) */
+  --berg-0: #1f1a6e;
+  --berg-0-schaduw: #181460;
+  --berg-1: #2c2a80;
+  --berg-1-schaduw: #242274;
+  --berg-2: #47509a;
+  --berg-2-schaduw: #3b438b;
+  --berg-3: #8b97c6;
+  --berg-3-schaduw: #7280b5;
+  --berg-sneeuwrand: transparent;
+}
+
+.p2a__bergen {
+  position: absolute;
+  inset: 0;
+}
+
+/* De rillen van de pistebully, in perspectief naar het podium toe */
+.p2a__piste {
+  inset: auto -20% 0;
+  height: 34%;
+  z-index: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 22px),
+    linear-gradient(180deg, transparent, rgba(159, 227, 244, 0.12));
+  transform: perspective(240px) rotateX(58deg);
+  transform-origin: bottom;
+}
+
+/* Tijdens de spanning wordt het donkerder */
+.p2a__donker {
+  z-index: 1;
+  background: rgba(3, 0, 30, 0.5);
+  opacity: 0;
+  transition: opacity 900ms ease-in-out;
+}
+
+.p2a__donker.is-aan {
+  opacity: 1;
+}
+
+/* Een schijnwerper per blok: een lichtbundel van boven, die aangaat als het blok onthuld is */
+.p2a > .p2a__spot {
+  inset: -40px auto auto;
+  z-index: 2;
+  width: 160px;
+  height: 115%;
+  background: linear-gradient(180deg, rgba(255, 249, 225, 0.6), rgba(255, 249, 225, 0.08) 70%, transparent);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  filter: blur(5px);
+  opacity: 0;
+  transition: opacity 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.p2a > .p2a__spot--2 {
+  left: -6px;
+  transform: rotate(-14deg);
+  transform-origin: top center;
+}
+
+.p2a > .p2a__spot--1 {
+  left: calc(50% - 80px);
+}
+
+.p2a > .p2a__spot--3 {
+  right: -6px;
+  transform: rotate(14deg);
+  transform-origin: top center;
+}
+
+.p2a > .p2a__spot.is-aan {
+  opacity: 0.55;
+}
+
+/* Een lamp die nog moet opwarmen: haperen, en steeds iets feller */
+.p2a > .p2a__spot.is-flikker {
+  animation: p2a-flikker 2400ms linear both;
+}
+
+@keyframes p2a-flikker {
+  0% {
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.22;
+  }
+  11% {
+    opacity: 0.04;
+  }
+  30% {
+    opacity: 0.28;
+  }
+  33% {
+    opacity: 0.08;
+  }
+  36% {
+    opacity: 0.3;
+  }
+  70% {
+    opacity: 0.18;
+  }
+  74% {
+    opacity: 0.36;
+  }
+  100% {
+    opacity: 0.3;
+  }
+}
+
+/* Gouden gloed achter nummer 1 (nagenieten: traag uitlopen) */
+.p2a > .p2a__gloed {
+  inset: 26% auto auto 50%;
+  z-index: 2;
+  width: 340px;
+  height: 340px;
+  margin-left: -170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(243, 211, 107, 0.42), rgba(243, 211, 107, 0.1) 45%, transparent 70%);
+  opacity: 0;
+}
+
+.p2a > .p2a__gloed.is-aan {
+  opacity: 1;
+}
+
+.p2a > .p2a__gloed.is-nieuw {
+  animation: p2a-gloed 2800ms cubic-bezier(0.2, 0.8, 0.2, 1) 700ms both;
+}
+
+@keyframes p2a-gloed {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Lichtflits op het moment dat de winnaar landt */
+.p2a > .p2a__flits {
+  z-index: 5;
+  background: radial-gradient(70% 45% at 50% 52%, rgba(255, 252, 235, 0.85), rgba(255, 252, 235, 0.15) 60%, transparent 80%);
+  opacity: 0;
+  animation: p2a-flits 1100ms ease-out 720ms both;
+}
+
+@keyframes p2a-flits {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Korrel: zodat het niet te schoon digitaal oogt */
+.p2a > .p2a__korrel {
+  z-index: 7;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+}
+
+.p2a__bui {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---- Wat ervoor staat ---- */
+
+.p2.is-avond > .podiumdia__boven,
+.p2.is-avond > .podiumdia__kop,
+.p2.is-avond > .p2a__protest,
+.p2.is-avond > .p2__eervol,
+.p2.is-avond > .p2__toneel {
+  position: relative;
+  z-index: 3;
+}
+
+.p2.is-avond .podiumdia__kop {
+  font-size: 34px;
+  letter-spacing: 0.01em;
+}
+
+.p2.is-avond .p2__boven {
+  letter-spacing: 0.2em;
+}
+
+/* Eindbeeld: een poster */
+.p2.is-avond.p2--stand4 > .podiumdia__boven,
+.p2.is-avond.p2--stand4 > .podiumdia__kop,
+.p2.is-avond.p2--stand4 > .p2a__protest {
+  text-align: center;
+}
+
+.p2.is-avond.p2--stand4 > .podiumdia__boven {
+  color: #f3d36b;
+}
+
+.p2.is-avond.p2--stand4 > .podiumdia__kop {
+  margin-bottom: 6px;
+  font-size: 42px;
+}
+
+.p2a__protest {
+  margin: 0;
+  color: var(--op-lucht-zacht);
+  font-size: 0.88rem;
+  font-style: italic;
+}
+
+.p2.is-avond .p2__eervol li {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Het aftellen: goud, met een gloed */
+.p2.is-avond .p2__tel {
+  font-size: 96px;
+  text-shadow: 0 0 30px rgba(243, 211, 107, 0.55);
+}
+
+.p2.is-avond .p2__vraag {
+  color: rgba(255, 255, 255, 0.22);
+}
+
+/* ---- Sneeuwblokken ---- */
+
+.p2.is-avond .p2__toneel {
+  border-bottom: 0;
+  gap: 4px;
+}
+
+.p2.is-avond .p2__voet {
+  overflow: visible;
+  /* Alleen onder de vloer afknippen: de sneeuwkap mag over de rand hangen */
+  clip-path: inset(-30px -12px 0 -12px);
+  border-radius: 0;
+}
+
+.p2.is-avond .p2__blok {
+  padding-top: 18px;
+  border-radius: 6px 6px 0 0;
+  background:
+    linear-gradient(90deg, rgba(13, 0, 88, 0.12), transparent 18%, transparent 82%, rgba(13, 0, 88, 0.16)),
+    linear-gradient(180deg, #ffffff 0%, #eef5fa 30%, #d5e4ef 100%);
+  box-shadow: inset 0 -12px 18px rgba(9, 159, 196, 0.18);
+}
+
+/* Overhangende kap van verse sneeuw */
+.p2.is-avond .p2__blok::before {
+  content: '';
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  top: -9px;
+  height: 18px;
+  border-radius: 14px 14px 50% 50% / 14px 14px 9px 9px;
+  background: #fff;
+  box-shadow: 0 3px 0 rgba(201, 222, 236, 0.9);
+}
+
+.p2.is-avond .p2__blokcijfer {
+  position: relative;
+  font: 700 60px/0.8 var(--font-smal);
+  background: linear-gradient(180deg, #0d0058, #2a2390);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
+}
+
+.p2.is-avond .p2__kolom--1 .p2__blokcijfer {
+  font-size: 92px;
+}
+
+.p2.is-avond .p2__kolom--1 .p2__voet {
+  height: 160px;
+}
+
+.p2.is-avond .p2__kolom--2 .p2__voet {
+  height: 112px;
+}
+
+.p2.is-avond .p2__kolom--3 .p2__voet {
+  height: 82px;
+}
+
+.p2.is-avond .p2__spook {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.p2.is-avond .p2__kolom.is-spanning .p2__spook {
+  border-color: rgba(243, 211, 107, 0.7);
+}
+
+.p2.is-avond .p2__kolom.is-leeg.is-open .p2__blok {
+  opacity: 0.3;
+}
+
+/* Uit de grond omhoog: snel, en hard tot stilstand */
+.p2.is-avond .p2__kolom.is-nieuw .p2__blok {
+  animation: p2-op 700ms var(--a-omhoog) both;
+}
+
+.p2.is-avond .p2__kolom--1.is-nieuw .p2__blok {
+  animation-duration: 760ms;
+}
+
+/* Glans van ijs over het blok van nummer 1 */
+.p2.is-avond .p2__kolom--1 .p2__blok::after {
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.9) 50%, transparent 80%);
+}
+
+/* ---- Wie er op staat ---- */
+
+.p2.is-avond .p2__smoel {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.p2.is-avond .p2__kolom--1 .p2__smoel {
+  width: 92px;
+  height: 92px;
+  border-width: 4px;
+  box-shadow: 0 0 0 6px rgba(243, 211, 107, 0.18), 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+
+.p2.is-avond .p2__kolom--1 .p2__naam {
+  font-size: 26px;
+  background: var(--a-goud);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.p2.is-avond .p2__naam {
+  font-size: 20px;
+}
+
+/* Landen: van boven, met een veer (de winnaar iets later en harder) */
+.p2.is-avond .p2__kolom.is-nieuw .p2__smoelen {
+  animation: p2-land 620ms var(--veer) 420ms both;
+}
+
+.p2.is-avond .p2__kolom--1.is-nieuw .p2__smoelen {
+  animation: p2a-land-1 760ms var(--veer) 560ms both;
+}
+
+@keyframes p2a-land-1 {
+  from {
+    opacity: 0;
+    transform: translateY(-120px) scale(0.4);
+  }
+}
+
+/* Naam en punten één voor één (stagger) */
+.p2.is-avond .p2__kolom.is-nieuw .p2__namen {
+  animation: dia-in var(--duur-blad) var(--gemak) 820ms both;
+}
+
+.p2.is-avond .p2__kolom.is-nieuw .p2__punten {
+  animation: dia-in var(--duur-blad) var(--gemak) 960ms both;
+}
+
+.p2.is-avond .p2__kolom--1.is-nieuw .p2__namen {
+  animation-delay: 1050ms;
+}
+
+.p2.is-avond .p2__kolom--1.is-nieuw .p2__punten {
+  animation-delay: 1200ms;
+}
+
+/* ---- Metalen medailles, met een glans die meebeweegt ---- */
+
+.p2.is-avond .p2__munt {
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.p2.is-avond .p2__medaille--1 .p2__munt {
+  background: var(--a-goud);
+}
+
+.p2.is-avond .p2__medaille--2,
+.p2.is-avond .p2__medaille--3 {
+  right: -8px;
+  bottom: -4px;
+  width: 28px;
+  height: 28px;
+}
+
+.p2.is-avond .p2__medaille--2 .p2__munt,
+.p2.is-avond .p2__medaille--3 .p2__munt {
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+}
+
+.p2.is-avond .p2__medaille--2 .p2__munt {
+  background: var(--a-zilver);
+}
+
+.p2.is-avond .p2__medaille--3 .p2__munt {
+  background: var(--a-brons);
+}
+
+.p2.is-avond .p2__kolom.is-nieuw .p2__medaille--2,
+.p2.is-avond .p2__kolom.is-nieuw .p2__medaille--3 {
+  animation: p2-tel 420ms var(--veer) 900ms both;
+}
+
+.p2.is-avond .p2__munt::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: translateX(-140%) rotate(12deg);
+  animation: p2a-munt 4200ms ease-in-out 1600ms infinite;
+}
+
+@keyframes p2a-munt {
+  0%,
+  70% {
+    transform: translateX(-140%) rotate(12deg);
+  }
+  100% {
+    transform: translateX(320%) rotate(12deg);
+  }
+}
+
+/* ---- Camera: korte klap en zoom als de winnaar landt (de bergen bewegen minder mee: diepte) ---- */
+
+.p2.is-avond.is-klap .p2__toneel {
+  animation: p2a-klap 900ms cubic-bezier(0.3, 0.7, 0.2, 1) 720ms both;
+}
+
+.p2.is-avond.is-klap .p2a__nacht {
+  animation: p2a-klap-ver 1400ms cubic-bezier(0.3, 0.7, 0.2, 1) 720ms both;
+}
+
+@keyframes p2a-klap {
+  0% {
+    transform: none;
+  }
+  10% {
+    transform: translate(0, 2px) scale(1.035);
+  }
+  18% {
+    transform: translate(-3px, -1px) scale(1.04);
+  }
+  26% {
+    transform: translate(3px, 1px) scale(1.035);
+  }
+  36% {
+    transform: translate(-1px, 0) scale(1.025);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes p2a-klap-ver {
+  0% {
+    transform: none;
+  }
+  15% {
+    transform: scale(1.012);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ---- Minder beweging (of Zuinig): dezelfde volgorde, alleen licht en vervagen ---- */
+
+.p2.is-rustig.is-avond .p2a > .p2a__spot,
+.p2.is-rustig.is-avond .p2a > .p2a__donker {
+  transition: opacity 700ms linear !important;
+}
+
+.p2.is-rustig.is-avond .p2a > .p2a__spot.is-flikker {
+  animation: none !important;
+  opacity: 0.3;
+}
+
+.p2.is-rustig.is-avond .p2a > .p2a__gloed.is-nieuw {
+  animation: p2-vervaag 1400ms linear both !important;
+}
+
+.p2.is-rustig.is-avond .p2a > .p2a__flits {
+  animation: p2a-flits 900ms linear both !important;
+}
+
+.p2.is-rustig.is-avond .p2__munt::after,
+.p2.is-rustig.is-avond.is-klap .p2__toneel,
+.p2.is-rustig.is-avond.is-klap .p2a__nacht {
+  animation: none !important;
+}
+
+.p2.is-rustig.is-avond .p2__kolom.is-nieuw .p2__medaille--2,
+.p2.is-rustig.is-avond .p2__kolom.is-nieuw .p2__medaille--3 {
+  animation: p2-vervaag 500ms linear both !important;
+}
+
+/* Dicht blok helemaal onder de vloer, ook de overhangende sneeuwkap */
+.p2.is-avond .p2__kolom:not(.is-open) .p2__blok {
+  transform: translateY(calc(101% + 12px));
+}
+
+.p2.is-avond .p2__kolom.is-nieuw .p2__blok {
+  animation-name: p2a-op;
+}
+
+@keyframes p2a-op {
+  from {
+    transform: translateY(calc(101% + 12px));
+  }
+}
