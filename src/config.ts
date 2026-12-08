@@ -48,7 +48,7 @@ export const config = {
    * 'uit': het gewone podium. 'test': alleen na #avondpodium achter het adres (met #gewoonpodium weer terug).
    * 'aan': iedereen.
    */
-  avondPrijsuitreiking: 'test' as 'uit' | 'test' | 'aan',
+  avondPrijsuitreiking: 'aan' as 'uit' | 'test' | 'aan',
   /**
    * Namen die beheerder mogen zijn: alles (berichten aan iedereen, stemmingen, punten corrigeren,
    * deelnemers, kamers, bijnamen wissen, foto's op de VakanCie-pagina). Beheerfuncties staan alleen
