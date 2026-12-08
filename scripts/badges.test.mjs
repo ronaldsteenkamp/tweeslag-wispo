@@ -78,15 +78,21 @@ test('de nieuwe badges uit de feiten, in de volgorde van BADGES', () => {
   assert.deepEqual(uit, [...uit].sort((a, b) => volgorde.indexOf(a) - volgorde.indexOf(b)))
 })
 
-test('de lachbadges staan achteraan', () => {
-  assert.deepEqual(BADGES.slice(-2).map((b) => b.id), ['blut', 'nachtuil'])
+test('de lachbadges staan achteraan (alleen de raadsels en de galaprijzen komen erna)', () => {
+  const gewoon = BADGES.filter((b) => b.soort !== 'raadsel' && b.venster !== 'gala')
+  const eersteLach = gewoon.findIndex((b) => b.lach)
+  assert.ok(eersteLach > 0)
+  assert.ok(gewoon.slice(eersteLach).every((b) => b.lach))
+  assert.deepEqual(gewoon.slice(eersteLach).map((b) => b.id), ['blut', 'nachtuil', 'paniekpakker', 'magneet'])
 })
 
 test('elke badge heeft een unieke id, soort, naam, uitleg en nogTeDoen', () => {
   assert.equal(new Set(BADGES.map((b) => b.id)).size, BADGES.length)
   for (const b of BADGES) {
-    assert.ok(['voorbereiding', 'spel', 'eer', 'berg'].includes(b.soort), b.id)
-    assert.ok(b.naam && b.uitleg, b.id)
+    assert.ok(['voorbereiding', 'spel', 'eer', 'berg', 'raadsel'].includes(b.soort), b.id)
+    assert.ok(b.naam && b.uitleg && b.zin && b.venster, b.id)
+    // Een raadsel heeft een hint, de rest niet
+    assert.equal(!!b.hint, b.soort === 'raadsel', b.id)
     assert.equal(typeof b.nogTeDoen(geenFeiten), 'string', b.id)
   }
 })
@@ -239,9 +245,9 @@ test('Stemvee en Waarzegger tellen alleen gesloten, echte stemmingen', () => {
     dag2: [{ kandidaat: 'Cas', stemmen: 3 }],
   }
   const alles = eigenStemmen(stemmingen, { dag1: 'bas', dag2: 'Cas' }, uitslagen, 500)
-  assert.deepEqual(alles, { geweest: 2, gemist: 0, stemvee: true, waarzegger: 2 })
+  assert.deepEqual(alles, { geweest: 2, gemist: 0, stemvee: true, waarzegger: 2, kingmaker: 1 })
   const gemist = eigenStemmen(stemmingen, { dag1: 'Anna' }, uitslagen, 500)
-  assert.deepEqual(gemist, { geweest: 2, gemist: 1, stemvee: false, waarzegger: 1 })
+  assert.deepEqual(gemist, { geweest: 2, gemist: 1, stemvee: false, waarzegger: 1, kingmaker: 1 })
   assert.equal(eigenStemmen(stemmingen, {}, uitslagen, 60).stemvee, false) // nog geen echte stemming geweest
 })
 
@@ -309,7 +315,7 @@ test('Stemmen fase 3: lintjesregen en prijzen uit stemmingen', () => {
   assert.equal(badgesUit({ ...geenFeiten, stemWinst: 4 }, { fotos: 0, totaal: 0 }).find((b) => b.id === 'lintjesregen')?.aantal, 4)
   assert.deepEqual(
     ids({ prijzen: ['gouden-gondel', 'smaakmaker', 'onbekend'] }).filter((i) => ['gouden-gondel', 'rode-lantaarn', 'smaakmaker'].includes(i)),
-    ['gouden-gondel', 'smaakmaker'],
+    ['smaakmaker', 'gouden-gondel'],
   )
   for (const id of ['lintjesregen', 'gouden-gondel', 'rode-lantaarn', 'smaakmaker']) assert.ok(BADGES.some((b) => b.id === id), id)
 })
