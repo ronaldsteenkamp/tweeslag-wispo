@@ -95,7 +95,7 @@
 
 .p2__plaats {
   position: relative;
-  min-height: 168px;
+  min-height: 178px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -139,15 +139,15 @@
 }
 
 .p2__kolom--1 .p2__voet {
-  height: 132px;
+  height: 158px;
 }
 
 .p2__kolom--2 .p2__voet {
-  height: 98px;
+  height: 116px;
 }
 
 .p2__kolom--3 .p2__voet {
-  height: 72px;
+  height: 84px;
 }
 
 /* De omtrek van het blok dat nog moet komen */
@@ -295,27 +295,27 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
+  width: 72px;
+  height: 72px;
   border: 3px solid #fff;
   border-radius: 50%;
   overflow: hidden;
   background: var(--ijsblauw);
   color: #fff;
-  font: 800 20px/1 var(--font-smal);
+  font: 800 24px/1 var(--font-smal);
 }
 
 .p2__kolom--1 .p2__smoel {
-  width: 70px;
-  height: 70px;
+  width: 88px;
+  height: 88px;
   border-color: #f3d36b;
-  font-size: 24px;
+  font-size: 30px;
 }
 
 .p2__smoelen.is-gedeeld .p2__smoel {
-  width: 46px;
-  height: 46px;
-  font-size: 16px;
+  width: 52px;
+  height: 52px;
+  font-size: 18px;
 }
 
 .p2__smoelen--klein .p2__smoel {
@@ -356,7 +356,7 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
   overflow: hidden;
-  font: 800 17px/1.05 var(--font-smal);
+  font: 800 19px/1.05 var(--font-smal);
   text-transform: uppercase;
   overflow-wrap: break-word;
   hyphens: auto;
@@ -364,7 +364,7 @@
 
 .p2__kolom--1 .p2__naam {
   color: #f3d36b;
-  font-size: 20px;
+  font-size: 23px;
 }
 
 .p2__smoelen.is-gedeeld ~ .p2__namen .p2__naam {
@@ -396,10 +396,10 @@
 
 .p2__medaille {
   position: absolute;
-  right: -16px;
-  bottom: -10px;
-  width: 30px;
-  height: 46px;
+  right: -14px;
+  bottom: -4px;
+  width: 36px;
+  height: 58px;
   transform-origin: 50% 0;
 }
 
@@ -431,27 +431,27 @@
 
 .p2__lint {
   position: absolute;
-  left: 9px;
+  left: 7px;
   top: 0;
-  width: 12px;
-  height: 20px;
-  background: linear-gradient(90deg, var(--ijsblauw) 0 33%, #fff 33% 66%, var(--ijsblauw) 66%);
-  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+  width: 22px;
+  height: 30px;
+  background: linear-gradient(90deg, var(--ijsblauw) 0 30%, #fff 30% 70%, var(--ijsblauw) 70%);
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
 }
 
 .p2__munt {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fff6c8, #f3d36b 45%, #c99a22);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   color: var(--lucht);
-  font: 800 17px/1 var(--font-smal);
+  font: 800 20px/1 var(--font-smal);
 }
 
 /* ---- Sneeuwbui bij nummer 1 ---- */

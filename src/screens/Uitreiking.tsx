@@ -120,7 +120,6 @@ export default function Uitreiking({ terug }: { terug: () => void }) {
       naam: week.kamerLabel(x.kamer).split(' · ')[1] ?? `Kamer ${x.kamer}`,
       punten: x.totaal,
       teken: x.kamer,
-      onder: `Kamer ${x.kamer}`,
     }))
     return { personen: deelIn(lidPersonen), kamers: deelIn(lidKamers) }
   }, [week, perNaam])
@@ -128,13 +127,45 @@ export default function Uitreiking({ terug }: { terug: () => void }) {
   const knopTekst =
     dia.soort === 'podium' && dia.open < 3
       ? 'Onthul'
-      : dia.soort === 'show' && dia.stand < 3
+      : dia.soort === 'show' && dia.stand < 3 && indeling[dia.wat].iemand
         ? `Onthul plek ${plekBijStand(dia.stand + 1)}`
         : 'Volgende'
 
   return (
     <div className="scherm uitreiking">
       <SchermKop titel="Prijsuitreiking" boven="Terugbus · De VakanCie" terug={{ label: 'Terug', onClick: terug }} />
+
+      {nieuw && (
+        <div className="podiumopties">
+          <button
+            type="button"
+            className="podiumopties__knop"
+            aria-pressed={eigenGeluid}
+            aria-label={eigenGeluid ? 'Geluid staat aan' : 'Geluid staat uit'}
+            onClick={() => {
+              const aan = !eigenGeluid
+              setEigenGeluid(aan)
+              // Een tik zet het geluid op deze telefoon vrij (browsers willen eerst een aanraking)
+              if (aan) klank('tik', true)
+            }}
+          >
+            <Icoon naam={eigenGeluid ? 'geluid' : 'stil'} grootte={20} />
+            {eigenGeluid ? 'Aan' : 'Uit'}
+          </button>
+          {kanKlikken && (
+            <button type="button" className="podiumopties__knop" aria-pressed={auto} title="Automatisch doorklikken" onClick={() => setAuto(!auto)}>
+              <Icoon naam="draai" grootte={20} />
+              {auto ? 'Auto aan' : 'Auto uit'}
+            </button>
+          )}
+          {dia.soort === 'show' && dia.stand === 4 && indeling[dia.wat].iemand && (
+            <button type="button" className="podiumopties__knop" onClick={() => setHerhaling((h) => h + 1)}>
+              <Icoon naam="herstel" grootte={20} />
+              Opnieuw
+            </button>
+          )}
+        </div>
+      )}
 
       <section className={`podiumdia${dia.soort === 'show' ? ' podiumdia--show' : ''}`} aria-live="polite" key={stap}>
         {dia.soort === 'intro' && (
@@ -178,37 +209,6 @@ export default function Uitreiking({ terug }: { terug: () => void }) {
           </div>
         )}
       </section>
-
-      {nieuw && (
-        <div className="podiumopties">
-          <button
-            type="button"
-            className="podiumopties__knop"
-            aria-pressed={eigenGeluid}
-            onClick={() => {
-              const aan = !eigenGeluid
-              setEigenGeluid(aan)
-              // Een tik zet het geluid op deze telefoon vrij (browsers willen eerst een aanraking)
-              if (aan) klank('tik', true)
-            }}
-          >
-            <Icoon naam={eigenGeluid ? 'geluid' : 'stil'} grootte={20} />
-            {eigenGeluid ? 'Geluid aan' : 'Geluid uit'}
-          </button>
-          {kanKlikken && (
-            <button type="button" className="podiumopties__knop" aria-pressed={auto} onClick={() => setAuto(!auto)}>
-              <Icoon naam="draai" grootte={20} />
-              {auto ? 'Automatisch aan' : 'Automatisch uit'}
-            </button>
-          )}
-          {dia.soort === 'show' && dia.stand === 4 && indeling[dia.wat].iemand && (
-            <button type="button" className="podiumopties__knop" onClick={() => setHerhaling((h) => h + 1)}>
-              <Icoon naam="herstel" grootte={20} />
-              Opnieuw afspelen
-            </button>
-          )}
-        </div>
-      )}
 
       {dia.soort === 'show' && dia.stand === 4 && (
         <section className="clubblad podiumstand">

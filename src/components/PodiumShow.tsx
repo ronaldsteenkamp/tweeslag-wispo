@@ -174,7 +174,9 @@ function Toneel({
           : 'Wie staan er op het podium?'
         : stand === 4
           ? 'Het podium'
-          : `Plek ${nieuwePlek}`
+          : nieuwePlek === 1
+            ? 'De winnaar'
+            : `Plek ${nieuwePlek}`
 
   // Alle smoelen alvast laden, ook die nog geheim zijn, zodat de foto er bij de onthulling al is
   const iedereen = [...indeling.podium.flatMap((p) => p?.wie ?? []), ...indeling.eervol.flatMap((p) => p.wie)]
@@ -233,7 +235,7 @@ function Toneel({
                 ) : zichtbaar && p ? (
                   <Winnaar plek={p} nr={plek} speel={nu && speel} minder={minder} />
                 ) : zichtbaar ? (
-                  <span className="p2__niemand">Gedeelde plek hierboven</span>
+                  <span className="p2__niemand">{gedeeldDoorHoger(indeling, plek) ? `Geen nr. ${plek}: plek gedeeld` : 'Niemand met punten'}</span>
                 ) : (
                   <span className="p2__vraag" aria-label="nog geheim">
                     ?
@@ -259,6 +261,11 @@ function Toneel({
       </div>
     </div>
   )
+}
+
+/** Is deze lege plek opgeslokt door een gedeelde hogere plek (1, 1, 3)? Anders is er gewoon niemand */
+function gedeeldDoorHoger(indeling: PodiumIndeling<PodiumLid>, plek: number) {
+  return indeling.podium.some((p) => p !== null && p.plek < plek && p.plek + p.wie.length > plek)
 }
 
 /** Wie er op een blok staat: smoel(en), medaille bij nummer 1, naam en oplopende punten */
