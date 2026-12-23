@@ -282,6 +282,15 @@ export function useProfielen() {
   return { perNaam, opgehaald: cache?.opgehaald ?? null }
 }
 
+/**
+ * Weten we al welke plaatjes er op de server staan? Zo niet (eerste keer opstarten, nog aan het
+ * ophalen), dan kan een leeg eigen profiel er straks toch blijken te zijn.
+ */
+export function useProfielenBekend(): boolean {
+  const [cache] = useOpgeslagen<Cache | null>(CACHE, null)
+  return !backendIngesteld || cache !== null
+}
+
 // ---------- Foto's (ook offline) ----------
 
 const fotoSleutel = (pad: string) => `${location.origin}/__profielfoto/${pad}`

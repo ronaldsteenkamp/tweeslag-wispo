@@ -15,7 +15,7 @@ import { NAAM_OVERGENOMEN, useBackend } from '../lib/backend'
 import { useToonNaam } from '../lib/bijnamen'
 import { useData, type Dag } from '../lib/data'
 import { useFotos } from '../lib/fotos'
-import { heeftIets, useMijnProfiel } from '../lib/profiel'
+import { heeftIets, useMijnProfiel, useProfielenBekend } from '../lib/profiel'
 import { platform } from '../lib/installatie'
 import { useNu } from '../lib/nu'
 import { ongeduldTik } from '../lib/badgesTelefoon'
@@ -90,6 +90,7 @@ export default function Home({
   const [naam] = useOpgeslagen<string | null>('naam', null)
   const toon = useToonNaam()
   const profiel = useMijnProfiel()
+  const profielenBekend = useProfielenBekend()
   const [overgenomen] = useOpgeslagen<string | null>(NAAM_OVERGENOMEN, null)
   const pak = usePaklijstStand()
   const zuinig = useZuinig()
@@ -118,7 +119,9 @@ export default function Home({
     naarTab('spel')
   }
   // Alleen zolang er nog helemaal niets op je plaatje staat (niets is verplicht)
-  const profielOpen = naam !== null && profiel !== null && !heeftIets(profiel)
+  // Pas als de server geantwoord heeft: anders komt de rij bij de eerste start even in beeld en gaat
+  // hij weer weg als je al een plaatje blijkt te hebben, en springt alles eronder op en neer
+  const profielOpen = profielenBekend && naam !== null && profiel !== null && !heeftIets(profiel)
 
   return (
     <div className="scherm home">
@@ -151,8 +154,9 @@ export default function Home({
             <section>
               <h2 className="home__kopje">Voor de bus</h2>
               <PaklijstRij pak={pak} naarPaklijst={() => naarTab('paklijst')} />
-              {profielOpen && <ProfielRij />}
+              {/* Boven de profielrij: die komt en gaat, je kamer blijft zo op zijn plek */}
               <KamerRij naam={naam} naarGroep={() => naarTab('groep')} />
+              {profielOpen && <ProfielRij />}
               <WeerRij nu={nu} naarWeer={naarWeer} />
               <Rij
                 bord={<Bord kleur="zwart" icoon="kaart" vierkant />}
